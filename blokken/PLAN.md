@@ -54,7 +54,7 @@ De voorbeelden zijn alleen ter inspiratie: geen merknamen (ook niet "LEGO"), gee
 
 ## Stand van zaken
 - Stap 1 (27 nov): bord, stenen met noppen, slepen, uitgangen, terug/opnieuw, sterren, Wereld 0 met 8 levels (3 tot 20 zetten).
-- Stap 2 (27 nov): Wereld 1 Opruimdag. Pa (getekend gezichtje met ballon boven het bord) zegt de tip van het level,
+- Stap 2 (27 nov): Wereld 1 Opruimdag. Pa (getekend gezichtje met ballon boven het bord; 30 nov jonger gemaakt: volle bos bruin haar met kuif, kort baardje, zwart brilletje, op verzoek van Marcel want hij leek op een opa) zegt de tip van het level,
   roept AU! bij elke zet boven het minimum en reageert op de sterren. Kauwgomsteen: roze klodder met getal = hoeveel
   andere stenen er eerst weg moeten (`plak:{C:2}` in het level); tik erop = schudden + uitleg van Pa. Stenen die bij het
   begin al voor hun deur staan tellen mee (gratis naar buiten). Wereld 1 heeft 9 levels (12 tot 23 zetten); 6x7-borden bleken te traag om te maken, dus maximaal 6x6.
