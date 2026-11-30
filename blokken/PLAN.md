@@ -90,4 +90,21 @@ De voorbeelden zijn alleen ter inspiratie: geen merknamen (ook niet "LEGO"), gee
   eerste zet: de steen knippert met een witte rand, een stippellijn waar hij heen moet, en een pijl als hij daarna de deur
   uit moet. Pa zegt er iets bij. Met een tip telt het level als minstens min+1 zetten (hooguit 2 sterren), ook voor het
   scorebord. De tip verdwijnt na de volgende zet of ↶.
-- Volgende: ideeën voor Wereld 3 (slot + sleutel of regenboogsteen), havenwereld met wisselende deuren.
+- **Wereld 3 Pakjesavond** (1 dec, idee Marcel): pakjes met letters A, B, C, D moeten op volgorde naar buiten (`volg:{C:1,F:2}`);
+  stenen zonder letter mogen altijd. Het pakje dat aan de beurt is gloeit goud; te vroeg tegen de deur = tegengehouden + Pa
+  "Ho! Eerst pakje A". Levelmaker: optie `"volgorde":n` (kiest na het zoeken welke stenen de letters krijgen, zodat het
+  het meeste extra zetten kost). Bestaande levels worden niet aangepast (afspraak met Marcel).
+- **Ideeënlijst** (1 dec, met Marcel):
+  1. Chocoladeletters (reddingslevels met een bruine letter als doel, letters van de namen B/D/M/A, samen een woord) — als slot
+     van Pakjesavond. Advies: als eerste.
+  2. Maatdeuren (idee Marcel): deur met stippen laat alleen een steen door die *precies* zo breed is; eventueel grijze
+     maatdeuren voor elke kleur.
+  3. Regenboogkamer: 8-9 kleuren, elk een klein deurtje.
+  4. Liften (uit het origineel): een stuk rand/rij schuift na elke zet een vakje op en neemt stenen mee.
+  5. Glijvloer (ijs): steen glijdt door tot hij ergens tegenaan stoot.
+  6. Verfpot-vakje: steen krijgt de kleur van de pot.
+  7. Steenmachine (uit het origineel: blokgeneratoren): na een steen eruit komt er uit een buis een nieuwe.
+  Verder nog: slot + sleutel, regenboogsteen, havenwereld met deuren die van kleur wisselen.
+- Over het origineel (App Store, 1 dec): Grand Games, 4,7 sterren uit 401K beoordelingen; heeft liften en blokgeneratoren,
+  maar ook een harde tijdslimiet (~55 s), levens en betaalde hulpmiddelen; klachten over te weinig tijd en slecht zichtbare
+  paars/blauw-deuren voor kleurenblinden. Wij: geen tijdslimiet, niets te koop, gratis tip.
