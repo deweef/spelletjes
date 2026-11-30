@@ -89,7 +89,8 @@ h1 span{display:inline-block;padding:0 1px;text-shadow:0 3px 0 rgba(0,0,0,.35)}
     <p>🩷 Een steen met <b>kauwgom</b> zit vast. Het getal zegt hoeveel andere stenen er eerst weg moeten.</p>
     <p>🛋️ In Wereld 2 (Verhuisdag) hoeft alleen het stuk <b>met de pijl</b> eruit; de rest mag blijven liggen. Zwarte dozen hebben geen deur: die kun je alleen opzij schuiven.</p>
     <p>🦶 Vanaf Wereld 1 loopt Pa op blote voeten door de kamer: elke zet meer dan nodig is een steentje waar hij op trapt.</p>
-    <p>↶ Vergist? Neem een zet terug.</p>
+    <p>↶ Vergist? Neem een zet terug. Je kunt nooit echt vastzitten: alles is terug te schuiven.</p>
+    <p>💡 Kom je er niet uit? De tip wijst de volgende goede zet aan. Met een tip haal je hooguit 2 sterren.</p>
   </div>
   <button class="knop" id="snapKnop">Snap ik!</button>
 </div>
@@ -111,6 +112,7 @@ h1 span{display:inline-block;padding:0 1px;text-shadow:0 3px 0 rgba(0,0,0,.35)}
   <div id="onder">
     <button class="knop grijs" id="ongedaan">↶ Terug</button>
     <button class="knop grijs" id="opnieuw">⟲ Opnieuw</button>
+    <button class="knop grijs" id="tipKnop">💡 Tip</button>
   </div>
 </div>
 
@@ -355,13 +357,13 @@ let huidig=null,L=null,lv=null,pos=[],anim=[],weg=[],zetten=0,stapel=[],sleep=nu
 let cs=40,ox=0,oy=0,dpr=1,cvTop=0,cvH=0;
 function start(i){
   huidig=i;L=ALLE[i];lv=maakLevel(L);pos=lv.blokken.map(b=>[b.x,b.y]);anim=pos.map(p=>({x:p[0],y:p[1],a:1,uit:null,t:0}));
-  zetten=0;stapel=[];sleep=null;klaarGemeld=false;
+  zetten=0;stapel=[];sleep=null;klaarGemeld=false;tip=null;tipGebruikt=false;
   $('menu').hidden=true;$('uitleg').hidden=true;$('klaar').hidden=true;$('spel').hidden=false;
-  $('lvNaam').textContent=`${L.id.split('-')[1]}. ${L.naam}`;const tip=$('tip');tip.className=metPa()?'pa':'';
-  if(metPa()){tip.innerHTML=PA_SVG+'<div class="ballon"></div>';tip.querySelector('.ballon').textContent=L.tip||''}else tip.textContent=L.tip||'';
+  $('lvNaam').textContent=`${L.id.split('-')[1]}. ${L.naam}`;const tipEl=$('tip');tipEl.className=metPa()?'pa':'';
+  if(metPa()){tipEl.innerHTML=PA_SVG+'<div class="ballon"></div>';tipEl.querySelector('.ballon').textContent=L.tip||''}else tipEl.textContent=L.tip||'';
   zetTekst();maat();spelt=true;
 }
-function zetTekst(){$('lvZet').textContent=`Zetten: ${zetten}   ·   ⭐⭐⭐ in ${L.min}`}
+function zetTekst(){$('lvZet').textContent=`Zetten: ${zetten}   ·   `+(tipGebruikt?'💡 met tip: max ⭐⭐':`⭐⭐⭐ in ${L.min}`)}
 function maat(){
   dpr=Math.min(window.devicePixelRatio||1,3);
   const kop=$('kop').getBoundingClientRect().bottom+8,tipH=metPa()?66:$('tip').textContent?36:6,onder=$('onder').getBoundingClientRect().height+8;
@@ -432,6 +434,13 @@ function teken(dt){
     if(i===lv.doel&&!an.uit)tekenPijl(b,ox+an.x*cs+sx,oy+an.y*cs);
     if(pos[i]&&vast(lv,pos,i))tekenKauwgom(b,ox+an.x*cs+sx,oy+an.y*cs,b.plak-pos.filter(p=>!p).length);
     ctx.restore()}
+  // tip: de steen licht op, met een stippellijn waar hij heen moet (en een pijl als hij daarna de deur uit moet)
+  if(tip&&pos[tip.i]){const b=lv.blokken[tip.i],an=anim[tip.i],a=.55+.45*Math.sin(performance.now()/160);ctx.save();
+    ctx.lineWidth=Math.max(3,cs*.08);ctx.lineCap='round';ctx.strokeStyle=`rgba(255,255,255,${a})`;randLijn(b,ox+an.x*cs,oy+an.y*cs);
+    const elders=tip.via[0]!==pos[tip.i][0]||tip.via[1]!==pos[tip.i][1];
+    if(elders){ctx.setLineDash([cs*.16,cs*.12]);ctx.strokeStyle='rgba(255,255,255,.95)';randLijn(b,ox+tip.via[0]*cs,oy+tip.via[1]*cs);ctx.setLineDash([])}
+    if(tip.uit)tekenPijl(b,ox+tip.via[0]*cs,oy+tip.via[1]*cs);
+    ctx.restore()}
   // vonkjes
   for(const v of vonk){v.t+=dt;v.x+=v.vx*dt;v.y+=v.vy*dt;v.vy+=900*dt;ctx.globalAlpha=Math.max(0,1-v.t*1.6);ctx.fillStyle=v.c;ctx.fillRect(v.x-3,v.y-3,6,6)}
   ctx.globalAlpha=1;vonk=vonk.filter(v=>v.t<.7);
@@ -452,6 +461,10 @@ function tekenPijl(b,X,Y){const u=lv.uit.find(v=>v.k===b.k);if(!u)return;const[d
   ctx.beginPath();ctx.moveTo(x+dx*s,y+dy*s);ctx.lineTo(x+px*s*.8,y+py*s*.8);ctx.lineTo(x+px*s*.32,y+py*s*.32);ctx.lineTo(x+px*s*.32-dx*s*.8,y+py*s*.32-dy*s*.8);
   ctx.lineTo(x-px*s*.32-dx*s*.8,y-py*s*.32-dy*s*.8);ctx.lineTo(x-px*s*.32,y-py*s*.32);ctx.lineTo(x-px*s*.8,y-py*s*.8);ctx.closePath();
   ctx.fillStyle='rgba(255,255,255,.92)';ctx.strokeStyle='rgba(0,0,0,.45)';ctx.lineWidth=Math.max(2,cs*.05);ctx.fill();ctx.stroke();ctx.restore()}
+function randLijn(b,X,Y){const set=new Set(b.cellen.map(c=>c+'')),h=(x,y)=>set.has(x+','+y);ctx.beginPath();
+  for(const[cx,cy]of b.cellen){const x=X+cx*cs,y=Y+cy*cs;
+    if(!h(cx,cy-1)){ctx.moveTo(x,y);ctx.lineTo(x+cs,y)}if(!h(cx,cy+1)){ctx.moveTo(x,y+cs);ctx.lineTo(x+cs,y+cs)}
+    if(!h(cx-1,cy)){ctx.moveTo(x,y);ctx.lineTo(x,y+cs)}if(!h(cx+1,cy)){ctx.moveTo(x+cs,y);ctx.lineTo(x+cs,y+cs)}}ctx.stroke()}
 function losPop(j){const b=lv.blokken[j],[cx,cy]=midden(b),x=ox+(pos[j][0]+cx)*cs,y=oy+(pos[j][1]+cy)*cs;
   for(let n=0;n<14;n++)vonk.push({x,y,vx:(Math.random()-.5)*300,vy:(Math.random()-.5)*300-120,t:0,c:n%2?'#ff7fbf':'#ffd0e8'})}
 function spat(i,u){const b=lv.blokken[i],p=pos[i]||[anim[i].x,anim[i].y],[dx,dy]=RICHTING[u.kant],kl=KLEUR[b.k];
@@ -483,26 +496,42 @@ function loslaten(e){if(!sleep||e.pointerId!==sleep.id)return;const i=sleep.i;
   if(pos[i][0]!==sleep.sx||pos[i][1]!==sleep.sy)telZet(true);
   sleep=null}
 cv.addEventListener('pointerup',loslaten);cv.addEventListener('pointercancel',loslaten);
-function telZet(telt){stapel.push({pos:sleep.voor,telt});if(telt){zetten++;if(metPa()&&zetten>L.min){geluid('au');paZegt(kies(AU),true)}}zetTekst()}
+function telZet(telt){tip=null;stapel.push({pos:sleep.voor,telt});if(telt){zetten++;if(metPa()&&zetten>L.min){geluid('au');paZegt(kies(AU),true)}}zetTekst()}
 function laatGaan(i,u){telZet(pos[i][0]!==sleep.sx||pos[i][1]!==sleep.sy);sleep=null;anim[i].uit=u;anim[i].t=0;spat(i,u);const wasVast=lv.blokken.map((b,j)=>pos[j]&&vast(lv,pos,j));pos[i]=null;geluid('plop');
   lv.blokken.forEach((b,j)=>{if(wasVast[j]&&!vast(lv,pos,j)){losPop(j);if(metPa()&&zetten<=L.min)paZegt('Hé, de kauwgom laat los!')}});
   if(lv.doel>=0?!pos[lv.doel]:pos.every(p=>!p))setTimeout(klaar,650)}
-$('ongedaan').onclick=()=>{if(!stapel.length||sleep||klaarGemeld)return;const st=stapel.pop();pos=st.pos;if(st.telt)zetten=Math.max(0,zetten-1);
+$('ongedaan').onclick=()=>{if(!stapel.length||sleep||klaarGemeld)return;const st=stapel.pop();pos=st.pos;tip=null;if(st.telt)zetten=Math.max(0,zetten-1);
   pos.forEach((p,i)=>{if(p&&anim[i].uit){anim[i].uit=null;anim[i].a=1;anim[i].x=p[0];anim[i].y=p[1]}});zetTekst()};
 $('opnieuw').onclick=()=>{if(huidig!=null)start(huidig)};
+// ===== Tip: de volgende goede zet (de oplosser rekent vanaf de huidige stand) =====
+let tip=null,tipGebruikt=false;
+function geefTip(){if(!spelt||sleep||klaarGemeld||!lv||(lv.doel>=0?!pos[lv.doel]:pos.every(p=>!p)))return;
+  // staat er een steen klaar om gratis naar buiten te duwen? Dan eerst die.
+  const g=rooster(lv,pos);
+  for(let i=0;i<pos.length;i++)if(pos[i]&&!vast(lv,pos,i)&&uitgang(lv,g,i,...pos[i])){zetTip(i,pos[i].slice(),true);return}
+  const k=$('tipKnop');k.textContent='💡 ...';k.disabled=true;
+  setTimeout(()=>{let r;try{r=los(lv,400000,{pad:true,vanaf:pos})}catch(e){r={}}k.textContent='💡 Tip';k.disabled=false;
+    if(!r.pad||!r.pad.length){if(metPa())paZegt('Hmm, hier weet zelfs ik het even niet. Schuif eens iets anders.');return}
+    const z=r.pad[0];zetTip(z.i,z.via,!z.naar)},40)}
+function zetTip(i,via,uit){tip={i,via,uit};tipGebruikt=true;zetTekst();geluid('tik');
+  if(metPa())paZegt(uit?'Die daar, de deur uit! Ik wijs alleen, ik til niks.':'Kijk, die steen daar, naar de stippellijn. Ik wijs alleen, ik til niks.')}
+$('tipKnop').onclick=geefTip;
 
 // ===== Klaar =====
 const LOF=['Opgeruimd staat netjes!','Strak werk!','Geen steentje meer om op te trappen.','Dat ging soepel.','Netjes, hoor!'];
 function klaar(){if(klaarGemeld||!spelt)return;klaarGemeld=true;geluid('klaar');
-  const s=sterrenVoor(L,zetten),oud=beste[L.id];if(oud==null||zetten<oud){beste[L.id]=zetten;bewaar();instuuren()}
+  // met een tip telt het als minstens één zet te veel (dus hooguit 2 sterren), ook op het scorebord
+  const telZ=tipGebruikt?Math.max(zetten,L.min+1):zetten;
+  const s=sterrenVoor(L,telZ),oud=beste[L.id];if(oud==null||telZ<oud){beste[L.id]=telZ;bewaar();instuuren()}
   // top 5 van dit bord: eerst de bewaarde lijst, daarna vers (na insturen, of gewoon opnieuw ophalen)
   const dit=L;tekenLvBord(dit);lvInsturen(dit).then(ok=>ok||bordHalen()).then(()=>{if(L===dit&&!$('klaar').hidden)tekenLvBord(dit)}).catch(()=>{});
   $('klaarTitel').textContent=s===3?'Perfect!':lv.doel>=0?'Verhuisd!':'Opgeruimd!';
   $('sterren').innerHTML=[0,1,2].map(n=>`<i class="${n<s?'aan':''}">⭐</i>`).join('');
-  const extra=zetten-L.min,pa=s===3?kies(lv.doel>=0?['Gelukt! Pa ploft meteen neer met een biertje.','Zonder één schram door de deur. Pa is trots.','Verhuizen kan Pa niet beter.']:
+  const extra=telZ-L.min,pa=s===3?kies(lv.doel>=0?['Gelukt! Pa ploft meteen neer met een biertje.','Zonder één schram door de deur. Pa is trots.','Verhuizen kan Pa niet beter.']:
     ['Pa kan weer veilig naar de koelkast.','Geen pleister nodig vandaag!','Pa danst op blote voeten door de kamer.']):
     `Pa trapte ${extra} keer op een steentje. ${s===2?'Hij overleeft het wel.':'Hij hinkt naar de bank.'}`;
-  $('klaarTekst').textContent=`${zetten} zetten${s===3?' (het minimum!)':`, het kan in ${L.min}`}. ${metPa()?pa:kies(LOF)}`;
+  $('klaarTekst').textContent=tipGebruikt?`${zetten} zetten, met hulp van een tip. Met een tip krijg je hooguit 2 sterren; probeer het nog eens zonder!`:
+    `${zetten} zetten${s===3?' (het minimum!)':`, het kan in ${L.min}`}. ${metPa()?pa:kies(LOF)}`;
   $('volgende').hidden=huidig>=ALLE.length-1;$('klaar').hidden=false}
 $('volgende').onclick=()=>start(huidig+1);$('nogEens').onclick=()=>start(huidig);$('naarMenu').onclick=toonMenu;
 
@@ -513,7 +542,7 @@ requestAnimationFrame(lus);
 toonMenu();
 // scorebord ophalen; lukte insturen eerder niet (geen internet), dan nu alsnog
 bordHalen().then(()=>{herstelVanBord();instuuren();lvAllesInsturen()}).catch(()=>{instuuren()});
-window.__test={get lv(){return lv},get pos(){return pos},get zetten(){return zetten},start,get cs(){return cs},get ox(){return ox},get oy(){return oy},get cvTop(){return cvTop}};
+window.__test={geefTip,get tip(){return tip},get lv(){return lv},get pos(){return pos},get zetten(){return zetten},start,get cs(){return cs},get ox(){return ox},get oy(){return oy},get cvTop(){return cvTop}};
 </script>
 </body>
 </html>

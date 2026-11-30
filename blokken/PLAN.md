@@ -85,4 +85,9 @@ De voorbeelden zijn alleen ter inspiratie: geen merknamen (ook niet "LEGO"), gee
   volgorde wel: het level blijft zoals het is. Belangrijk inzicht: **er bestaan geen doodlopende standen** (schuiven is altijd
   terug te draaien en een steen eruit maakt het bord alleen leger), dus vastlopen = de volgende zet niet zien. De oplosser kan
   nu ook de zetten teruggeven (`los(lv,max,{pad:true,vanaf})`), handig voor een tip-knop als die er ooit komt.
+- **Tip-knop** (1 dec, wens Marcel): knop 💡 Tip onderaan. Staat er een steen klaar om gratis naar buiten te duwen, dan
+  wijst hij die aan; anders rekent de oplosser vanaf de huidige stand (`los(lv,400000,{pad:true,vanaf:pos})`) en toont de
+  eerste zet: de steen knippert met een witte rand, een stippellijn waar hij heen moet, en een pijl als hij daarna de deur
+  uit moet. Pa zegt er iets bij. Met een tip telt het level als minstens min+1 zetten (hooguit 2 sterren), ook voor het
+  scorebord. De tip verdwijnt na de volgende zet of ↶.
 - Volgende: ideeën voor Wereld 3 (slot + sleutel of regenboogsteen), havenwereld met wisselende deuren.
