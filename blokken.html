@@ -251,6 +251,13 @@ const WERELDEN=[
 {id:'w2-8',naam:'Krappe gang',tip:'Krappe gang, veel dozen. Ik hou de deur wel open.',kaart:["BBBCCD", "AAEFCD", "AAEE.D", "AAGG.H", "AAGIJH", "KKII.H"],k:{A:'g',B:'k',C:'r',D:'z',E:'k',F:'r',G:'z',H:'k',I:'r',J:'r',K:'p'},doel:'A',uit:[{kant:'onder',van:1,tot:2,k:'g'},{kant:'links',van:4,tot:5,k:'r'},{kant:'rechts',van:3,tot:5,k:'z'},{kant:'rechts',van:1,tot:2,k:'p'}],min:13},
 {id:'w2-9',naam:'De E van Eten',tip:'Een gele E. Van Eten. Die gaat mee naar de nieuwe keuken.',kaart:["BAAACD", "EAFFCC", "GAAAHH", ".AIIJH", "KAAAJJ", "KLLLMN"],k:{A:'g',B:'z',C:'z',D:'k',E:'n',F:'z',G:'z',H:'b',I:'k',J:'k',K:'z',L:'k',M:'k',N:'k'},doel:'A',uit:[{kant:'boven',van:0,tot:2,k:'g'},{kant:'links',van:1,tot:2,k:'z'},{kant:'links',van:3,tot:4,k:'n'},{kant:'boven',van:3,tot:4,k:'b'}],min:15},
 {id:'w2-10',naam:'Eindbaas: de verhuiswagen',tip:'Eerst die gele kast de wagen in. Er zit natuurlijk weer kauwgom aan. Daarna: patat!',kaart:["BBCCDD", "E.FCDG", "HIFAJA", "IIFAAA", "KKKL.M", "NNNL.M"],k:{A:'g',B:'k',C:'b',D:'k',E:'o',F:'b',G:'r',H:'r',I:'b',J:'z',K:'o',L:'o',M:'k',N:'z'},plak:{G:4},doel:'A',uit:[{kant:'boven',van:3,tot:5,k:'g'},{kant:'links',van:2,tot:4,k:'b'},{kant:'boven',van:0,tot:2,k:'o'},{kant:'links',van:5,tot:5,k:'r'},{kant:'rechts',van:2,tot:3,k:'z'}],min:16}
+]},
+{naam:'Wereld 3: Pakjesavond',uitleg:'Pakjes met een letter moeten op volgorde de zak in: eerst A, dan B, dan C.',pa:true,levels:[
+{id:'w3-1',naam:'Pakjesavond',tip:'Pakjes met een letter gaan op volgorde de zak in: eerst A, dan B. De rest mag gewoon naar buiten.',kaart:["AA.BC", "DEEBC", "FEEBC", "GGHII", "G.HHI"],k:{A:'g',B:'g',C:'z',D:'g',E:'g',F:'r',G:'g',H:'z',I:'g'},volg:{I:1,E:2},uit:[{kant:'boven',van:2,tot:4,k:'g'},{kant:'links',van:1,tot:3,k:'z'},{kant:'onder',van:0,tot:1,k:'r'}],min:12},
+{id:'w3-2',naam:'Drie pakjes',tip:'A, B, C. Zelfs ik kan tot drie tellen. Meestal.',kaart:["ABBCC", "ABBCC", "ADDDE", "F.GGE", "FF.GH"],k:{A:'g',B:'b',C:'g',D:'o',E:'b',F:'b',G:'b',H:'b'},volg:{D:1,G:2,A:3},uit:[{kant:'links',van:0,tot:1,k:'b'},{kant:'rechts',van:0,tot:3,k:'g'},{kant:'links',van:3,tot:3,k:'o'}],min:12},
+{id:'w3-3',naam:'Zak vol',tip:'De zak zit propvol. Wie heeft er nou weer een fiets gevraagd?',kaart:["AABBB", "CADDD", "C.EEF", "GHHEF", "GHH.F", "GIIIJ"],k:{A:'w',B:'p',C:'b',D:'p',E:'w',F:'b',G:'w',H:'b',I:'p',J:'w'},volg:{F:1,H:2,D:3},uit:[{kant:'onder',van:0,tot:1,k:'w'},{kant:'links',van:3,tot:5,k:'b'},{kant:'rechts',van:4,tot:5,k:'p'}],min:13},
+{id:'w3-4',naam:'Gedichtjes',tip:'Ik schrijf de gedichtjes, jij doet de pakjes. Rijmt op... eh... iets.',kaart:["AABB.", "CC.BD", "CCEED", "FFEED", "GGHII", "GGHHI"],k:{A:'w',B:'k',C:'b',D:'g',E:'w',F:'w',G:'b',H:'k',I:'b'},volg:{D:1,F:2,E:3},uit:[{kant:'rechts',van:2,tot:4,k:'b'},{kant:'links',van:1,tot:3,k:'w'},{kant:'boven',van:2,tot:3,k:'k'},{kant:'onder',van:1,tot:2,k:'g'}],min:13},
+{id:'w3-5',naam:'Schoorsteen',tip:'Pakjes door de schoorsteen. Bij ons is dat gewoon de voordeur.',kaart:["A.BB.C", "AABBCC", ".DDEEF", "GDDHFF", "GGHHII", "JJKHLL"],k:{A:'g',B:'w',C:'g',D:'r',E:'r',F:'g',G:'w',H:'r',I:'r',J:'r',K:'g',L:'o'},volg:{I:1,J:2,H:3},uit:[{kant:'boven',van:3,tot:5,k:'w'},{kant:'rechts',van:2,tot:4,k:'r'},{kant:'links',van:4,tot:5,k:'o'},{kant:'onder',van:3,tot:5,k:'g'}],min:17}
 ]}
 ];
 </script>
@@ -306,7 +313,8 @@ function tekenBord(){const l=bordLijst(),ik=x=>speler&&String(x.naam).toLowerCas
 // ===== Kleuren: vulling, donker, licht =====
 const KLEUR={r:['#f0483e','#b8291f','#ff8a80'],b:['#2e9bf0','#1a68ad','#7cc6ff'],g:['#ffc21a','#c98a00','#ffe48a'],
   n:['#5ac43a','#358a1f','#9be678'],p:['#ff5fae','#c9367f','#ffa6d3'],o:['#ff8a1f','#c45a00','#ffb978'],
-  z:['#9b59e8','#6631b0','#c9a0ff'],w:['#f2f2f5','#b9b9c4','#ffffff'],k:['#43434f','#25252d','#6b6b7a']};
+  z:['#9b59e8','#6631b0','#c9a0ff'],w:['#f2f2f5','#b9b9c4','#ffffff'],k:['#43434f','#25252d','#6b6b7a'],
+  c:['#8a5530','#5a3418','#b98058']};  // c = chocolade (Pakjesavond)
 
 // ===== Menu =====
 const $=id=>document.getElementById(id);

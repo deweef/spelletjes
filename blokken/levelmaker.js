@@ -12,7 +12,12 @@ const VORMEN={
   'B32':[[0,0],[1,0],[2,0],[0,1],[1,1],[2,1]],'B23':[[0,0],[1,0],[0,1],[1,1],[0,2],[1,2]],
   'B42':[[0,0],[1,0],[2,0],[3,0],[0,1],[1,1],[2,1],[3,1]],'B24':[[0,0],[1,0],[0,1],[1,1],[0,2],[1,2],[0,3],[1,3]],
   'BL':[[0,0],[0,1],[0,2],[1,2],[2,2]],'BU':[[0,0],[2,0],[0,1],[1,1],[2,1]],'BT':[[0,0],[1,0],[2,0],[1,1],[1,2]],
-  'BE':[[0,0],[1,0],[2,0],[0,1],[0,2],[1,2],[2,2],[0,3],[0,4],[1,4],[2,4]]
+  'BE':[[0,0],[1,0],[2,0],[0,1],[0,2],[1,2],[2,2],[0,3],[0,4],[1,4],[2,4]],
+  // chocoladeletters (Pakjesavond): A van Anja, B van Ben, D van Dana, M van Marcel
+  'LA':[[1,0],[0,1],[1,1],[2,1],[0,2],[2,2],[0,3],[1,3],[2,3],[0,4],[2,4]],
+  'LB':[[0,0],[1,0],[2,0],[0,1],[2,1],[0,2],[1,2],[2,2],[0,3],[2,3],[0,4],[1,4],[2,4]],
+  'LD':[[0,0],[1,0],[2,0],[0,1],[2,1],[3,1],[0,2],[3,2],[0,3],[2,3],[3,3],[0,4],[1,4],[2,4]],
+  'LM':[[0,0],[1,0],[3,0],[4,0],[0,1],[1,1],[2,1],[3,1],[4,1],[0,2],[2,2],[4,2],[0,3],[4,3]]
 };
 const KL=['r','b','g','n','p','o','z','w','k'];
 const O=Object.assign({kleuren:2,stukken:4,min:1,max:99,aantal:3,vormen:'1,2h,2v,O,L1,L2,L3,L4',hussel:3,naHussel:40,maxStaten:600000,pogingen:3000,uitgangen:1,breedMax:3},JSON.parse(process.argv[2]||'{}'));
@@ -150,7 +155,7 @@ function pogingKlim(){let L=null,m=null;const kg=O.kauwgom;O.kauwgom=0;
 // Opties: doel (vorm, bv. "B32"), zwart (kans dat een steen een doos is), min/max (zetten), kauwgom.
 function pogingRedding(){const{w,h}=O;const kaart=Array.from({length:h},()=>Array(w).fill(null)),k={};
   const dv=VORMEN[kies(O.doel.split(','))],dw=Math.max(...dv.map(c=>c[0]))+1,dh=Math.max(...dv.map(c=>c[1]))+1;
-  const x0=Math.floor(rnd()*(w-dw+1)),y0=Math.floor(rnd()*(h-dh+1));dv.forEach(([a,b])=>kaart[y0+b][x0+a]='A');k.A='g';
+  const x0=Math.floor(rnd()*(w-dw+1)),y0=Math.floor(rnd()*(h-dh+1));dv.forEach(([a,b])=>kaart[y0+b][x0+a]='A');k.A=O.doelKleur||'g';
   for(let n=0;n<(O.leeg||0);n++){const X=Math.floor(rnd()*w),Y=Math.floor(rnd()*h);if(!kaart[Y][X])kaart[Y][X]='.'}
   const kleuren=KL.filter(c=>c!=='g'&&c!=='k').sort(()=>rnd()-.5).slice(0,O.kleuren),vormen=O.vormen.split(',');let n=1;
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){if(kaart[y][x])continue;
@@ -158,11 +163,11 @@ function pogingRedding(){const{w,h}=O;const kaart=Array.from({length:h},()=>Arra
       const ok=c.every(([cx,cy])=>{const X=x+cx-a[0],Y=y+cy-a[1];return X>=0&&Y>=0&&X<w&&Y<h&&!kaart[Y][X]});if(ok)v=c.map(([cx,cy])=>[x+cx-a[0],y+cy-a[1]])}
     if(!v)v=[[x,y]];const L=LETTERS[n++];if(!L)return telR('teVeel');v.forEach(([X,Y])=>kaart[Y][X]=L);k[L]=rnd()<(O.zwart||0)?'k':kies(kleuren)}
   const L0={kaart:kaart.map(r=>r.join('')),k,uit:[]},lv0=M.maakLevel(L0),bezet={boven:[],onder:[],links:[],rechts:[]},uit=[];
-  const metDeur=['g',...new Set(Object.values(k).filter(c=>c!=='g'&&c!=='k'))];
+  const metDeur=[k.A,...new Set(Object.values(k).filter(c=>c!==k.A&&c!=='k'))];
   for(const kl of metDeur){let gelukt=false;
     for(let t=0;t<80&&!gelukt;t++){const kant=kies(['boven','onder','links','rechts']),hor=kant==='boven'||kant==='onder',lang=hor?w:h;
       const nodig=Math.max(...lv0.blokken.filter(b=>b.k===kl).map(b=>Math.max(...b.cellen.map(c=>c[hor?0:1]))+1));if(nodig>lang)continue;
-      const len=Math.min(lang,nodig+(kl==='g'?0:Math.floor(rnd()*2))),van=Math.floor(rnd()*(lang-len+1));
+      const len=Math.min(lang,nodig+(kl===k.A?0:Math.floor(rnd()*2))),van=Math.floor(rnd()*(lang-len+1));
       if(bezet[kant].some(([a,b])=>!(van+len-1<a||van>b)))continue;bezet[kant].push([van,van+len-1]);uit.push({kant,van,tot:van+len-1,k:kl});gelukt=true}
     if(!gelukt)return telR('uitgangen')}
   let L={kaart:L0.kaart,k,uit,doel:'A'};const lv=M.maakLevel(L),p=lv.blokken.map(b=>[b.x,b.y]),g=M.rooster(lv,p),d=lv.doel;
