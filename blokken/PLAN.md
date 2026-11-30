@@ -94,6 +94,10 @@ De voorbeelden zijn alleen ter inspiratie: geen merknamen (ook niet "LEGO"), gee
   stenen zonder letter mogen altijd. Het pakje dat aan de beurt is gloeit goud; te vroeg tegen de deur = tegengehouden + Pa
   "Ho! Eerst pakje A". Levelmaker: optie `"volgorde":n` (kiest na het zoeken welke stenen de letters krijgen, zodat het
   het meeste extra zetten kost). Bestaande levels worden niet aangepast (afspraak met Marcel).
+  Wereld 3 heeft 12 levels: 1-8 pakjes (12 tot 19 zetten; 6x6 met 4 pakjes bleek te traag om te maken, dus 5x5/5x6 met 2-3
+  pakjes), 9-12 **chocoladeletters**: reddingslevels met een bruine letter als doel (kleur `c`), A van Anja (9 zetten),
+  D van Dana (10), M van Marcel (12), eindbaas B van Ben (14). Lettervormen `LA`, `LB`, `LD`, `LM` in de levelmaker
+  (`"doelKleur":"c"`); gaatjes in een letter blijven altijd leeg (een steentje daarin kan nooit meer weg).
 - **Ideeënlijst** (1 dec, met Marcel):
   1. Chocoladeletters (reddingslevels met een bruine letter als doel, letters van de namen B/D/M/A, samen een woord) — als slot
      van Pakjesavond. Advies: als eerste.

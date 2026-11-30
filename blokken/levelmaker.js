@@ -156,6 +156,12 @@ function pogingKlim(){let L=null,m=null;const kg=O.kauwgom;O.kauwgom=0;
 function pogingRedding(){const{w,h}=O;const kaart=Array.from({length:h},()=>Array(w).fill(null)),k={};
   const dv=VORMEN[kies(O.doel.split(','))],dw=Math.max(...dv.map(c=>c[0]))+1,dh=Math.max(...dv.map(c=>c[1]))+1;
   const x0=Math.floor(rnd()*(w-dw+1)),y0=Math.floor(rnd()*(h-dh+1));dv.forEach(([a,b])=>kaart[y0+b][x0+a]='A');k.A=O.doelKleur||'g';
+  // gaatjes in het doel (zoals in de B en de D) leeg laten: een steentje daarin kan nooit meer weg
+  {const vol=new Set(dv.map(c=>c+'')),buiten=new Set(),rij=[];
+    for(let y=-1;y<=dh;y++)for(let x=-1;x<=dw;x++)if(x<0||y<0||x>=dw||y>=dh){buiten.add(x+','+y);rij.push([x,y])}
+    while(rij.length){const[x,y]=rij.pop();for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=x+dx,Y=y+dy,s2=X+','+Y;
+      if(X>=0&&Y>=0&&X<dw&&Y<dh&&!vol.has(s2)&&!buiten.has(s2)){buiten.add(s2);rij.push([X,Y])}}}
+    for(let y=0;y<dh;y++)for(let x=0;x<dw;x++)if(!vol.has(x+','+y)&&!buiten.has(x+','+y))kaart[y0+y][x0+x]='.'}
   for(let n=0;n<(O.leeg||0);n++){const X=Math.floor(rnd()*w),Y=Math.floor(rnd()*h);if(!kaart[Y][X])kaart[Y][X]='.'}
   const kleuren=KL.filter(c=>c!=='g'&&c!=='k').sort(()=>rnd()-.5).slice(0,O.kleuren),vormen=O.vormen.split(',');let n=1;
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){if(kaart[y][x])continue;
