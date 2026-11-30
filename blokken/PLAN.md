@@ -62,4 +62,15 @@ De voorbeelden zijn alleen ter inspiratie: geen merknamen (ook niet "LEGO"), gee
   pas na het zoeken op welke steen een klodder het meeste extra zetten kost; probeert getallen tot plakMax+2).
   Voor 6x6 en groter werkt `"methode":"vol"` met `"kauwgom"` beter. Onoplosbare borden kosten de oplosser veel tijd:
   houd `maxStaten` laag (20.000-60.000).
-- Volgende: ideeën voor Wereld 2 (slot + sleutel of regenboogsteen).
+- Stap 3 (30 nov): **Wereld 2 Verhuisdag** = reddingslevels (idee uit voorbeeld-4): alleen het gele stuk met de pijl
+  (`doel:'A'`) moet eruit, de rest mag blijven liggen; zwarte dozen (`k`) hebben geen deur en kunnen alleen opzij.
+  De deur van het doel knippert. 10 levels (4 tot 16 zetten), vanaf level 7 ook kauwgom. Oplosser: klaar = doel weg;
+  'snel eruit' geldt dan alleen voor het doel (andere stenen eruit halen kost een zet en is niet altijd nodig).
+  Levelmaker: `"methode":"redding"` met `doel` (grote vormen B32, B23, B42, B24, BL, BT, BU, BE, O3), `zwart`, `min`, `max`.
+- **Scorebord** (30 nov), net als Fladderfeest/Pixelpikkers via `extra/scorebord.gs` (geen wijziging aan het script nodig):
+  knop 🏆 Scorebord in het menu. Onderdeel `noppen`, modus `sterren`, score = sterren × 1000 + (999 − zetten te veel),
+  op het bord getoond als "N ⭐". Automatisch insturen na een nieuw record, alleen met een gekozen naam en alleen als het
+  beter is dan `noppen_ingestuurd:<naam>`; laatste lijst in `noppen_bord` voor offline. Bij het openen wordt een eerder
+  mislukte inzending opnieuw geprobeerd. Geen herstel vanaf het bord (het bord kent alleen het totaal, niet de levels).
+  Let op: verandert de `min` van een level, dan verandert ook de sterrentelling.
+- Volgende: ideeën voor Wereld 3 (slot + sleutel of regenboogsteen), havenwereld met wisselende deuren.

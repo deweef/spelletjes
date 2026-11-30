@@ -50,6 +50,14 @@ h1 span{display:inline-block;padding:0 1px;text-shadow:0 3px 0 rgba(0,0,0,.35)}
 #sterren i.aan{filter:none;opacity:1}
 #klaar p{margin:6px 0 12px}
 @keyframes plop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+#bord .doos{max-width:420px;margin:14px auto 0;background:rgba(255,255,255,.1);border-radius:18px;padding:12px 16px}
+.bordUitleg{font-size:13px;opacity:.8;margin:4px 0 10px;line-height:1.4}
+#bordLijst ol{list-style:none;margin:0;padding:0;counter-reset:n}
+#bordLijst li{display:flex;align-items:center;gap:10px;padding:8px 10px;margin:4px 0;border-radius:12px;background:rgba(255,255,255,.08);counter-increment:n;text-align:left}
+#bordLijst li:before{content:counter(n);width:24px;font-weight:800;opacity:.7}
+#bordLijst li:nth-child(1):before{content:'🥇'}#bordLijst li:nth-child(2):before{content:'🥈'}#bordLijst li:nth-child(3):before{content:'🥉'}
+#bordLijst li span{flex:1;font-weight:700}#bordLijst li b{color:#ffe07a}
+#bordLijst li.ik{background:rgba(255,224,122,.25)}
 #uitleg .doos{max-width:420px;margin:14px auto 0;background:rgba(255,255,255,.1);border-radius:18px;padding:12px 16px;text-align:left;line-height:1.45}
 </style>
 </head>
@@ -58,8 +66,9 @@ h1 span{display:inline-block;padding:0 1px;text-shadow:0 3px 0 rgba(0,0,0,.35)}
 
 <div class="scherm" id="menu">
   <h1 id="titel"></h1>
-  <p class="sub">Schuif de steentjes naar de uitgang met hun kleur. Is het bord leeg, dan ben je klaar.</p>
+  <p class="sub">Schuif de steentjes naar de uitgang met hun kleur en ruim het bord op.</p>
   <button class="knop blauw" id="hoeKnop">Hoe werkt het?</button>
+  <button class="knop" id="bordKnop">🏆 Scorebord</button>
   <div id="werelden"></div>
   <p class="klein">Meer werelden komen eraan.<br>Een eigen spel van de familie, geen echt merk-speelgoed.</p>
 </div>
@@ -72,10 +81,21 @@ h1 span{display:inline-block;padding:0 1px;text-shadow:0 3px 0 rgba(0,0,0,.35)}
     <p>📏 Een steen past alleen als hij <b>niet breder</b> is dan de uitgang. Draaien kan niet.</p>
     <p>⭐ Hoe minder zetten, hoe meer sterren. Eén keer slepen is één zet, ook als je een bochtje maakt. Een steen die al voor zijn deur staat naar buiten duwen is gratis.</p>
     <p>🩷 Een steen met <b>kauwgom</b> zit vast. Het getal zegt hoeveel andere stenen er eerst weg moeten.</p>
+    <p>🛋️ In Wereld 2 (Verhuisdag) hoeft alleen het stuk <b>met de pijl</b> eruit; de rest mag blijven liggen. Zwarte dozen hebben geen deur: die kun je alleen opzij schuiven.</p>
     <p>🦶 Vanaf Wereld 1 loopt Pa op blote voeten door de kamer: elke zet meer dan nodig is een steentje waar hij op trapt.</p>
     <p>↶ Vergist? Neem een zet terug.</p>
   </div>
   <button class="knop" id="snapKnop">Snap ik!</button>
+</div>
+
+<div class="scherm" id="bord" hidden>
+  <h1>🏆 Scorebord</h1>
+  <div class="doos bordDoos">
+    <p class="bordUitleg">Totaal aantal sterren van alle levels. Evenveel sterren? Dan wint wie de minste zetten te veel deed.</p>
+    <div id="bordLijst"></div>
+    <p class="bordUitleg" id="bordMij"></p>
+  </div>
+  <button class="knop" id="bordTerug">Terug</button>
 </div>
 
 <div id="spel" hidden>
@@ -102,14 +122,16 @@ h1 span{display:inline-block;padding:0 1px;text-shadow:0 3px 0 rgba(0,0,0,.35)}
 <script id="motor">
 // ===== Spelregels en oplosser (ook gebruikt door blokken/levelmaker.js en blokken/controleer.js) =====
 // Een level: { naam, kaart:["AABB",...], k:{A:'r',B:'b'}, uit:[{kant:'boven'|'onder'|'links'|'rechts', van, tot, k}], min,
-//   plak:{C:2} (kauwgomsteen: zit vast tot er zoveel andere stenen weg zijn) }
+//   plak:{C:2} (kauwgomsteen: zit vast tot er zoveel andere stenen weg zijn),
+//   doel:'A' (reddingslevel: klaar zodra steen A door zijn deur is; stenen zonder deur van hun kleur kunnen alleen opzij) }
 const RICHTING={boven:[0,-1],onder:[0,1],links:[-1,0],rechts:[1,0]};
 function maakLevel(L){
   const h=L.kaart.length,w=L.kaart[0].length,groep={};
   L.kaart.forEach((rij,y)=>[...rij].forEach((ch,x)=>{if(ch!=='.'){(groep[ch]=groep[ch]||[]).push([x,y])}}));
   const blokken=Object.keys(groep).sort().map((ch,i)=>{const c=groep[ch],mx=Math.min(...c.map(p=>p[0])),my=Math.min(...c.map(p=>p[1]));
     return {id:i,letter:ch,k:L.k[ch],cellen:c.map(p=>[p[0]-mx,p[1]-my]),x:mx,y:my,plak:(L.plak&&L.plak[ch])||0}});
-  return {w,h,blokken,uit:L.uit};
+  // reddingslevel: alleen steen 'doel' hoeft eruit (de rest mag blijven liggen)
+  return {w,h,blokken,uit:L.uit,doel:L.doel?blokken.findIndex(b=>b.letter===L.doel):-1};
 }
 // zit steen i nog vast aan de kauwgom? (pos[j] == null: steen j is al weg)
 function vast(lv,pos,i){const p=lv.blokken[i].plak;if(!p)return false;let weg=0;for(const q of pos)if(!q)weg++;return weg<p}
@@ -154,17 +176,20 @@ function los(lv,max=3e6){const W=lv.w,H=lv.h,N=lv.blokken.length,WH=W*H;
   // gratis: haal alle stenen weg die vanaf hun plek meteen naar buiten kunnen (net zo lang tot er geen meer is)
   const g2=new Int16Array(WH);const gratis=p=>{let weer=true;while(weer){weer=false;g2.fill(-1);for(let i=0;i<N;i++)if(p[i]>=0)for(const c of cel[i])g2[p[i]+c]=i;
     const weg=wegVan(p);for(let i=0;i<N;i++){const up=p[i]>=0&&plak[i]<=weg&&uitPad[i][p[i]];if(up&&up.every(v=>g2[v]===-1||g2[v]===i)){p[i]=-1;weer=true;break}}}return p};
-  const start=gratis(lv.blokken.map(b=>b.y*W+b.x));if(start.every(q=>q<0))return{zetten:0,staten:1};let laag=[start];const gezien=new Set([sleutel(start)]);let d=0;
+  const doel=lv.doel??-1,klaar=p=>doel>=0?p[doel]<0:p.every(q=>q<0);
+  const start=gratis(lv.blokken.map(b=>b.y*W+b.x));if(klaar(start))return{zetten:0,staten:1};let laag=[start];const gezien=new Set([sleutel(start)]);let d=0;
   while(laag.length){const volg=[];d++;
     for(const pos of laag){g.fill(-1);for(let i=0;i<N;i++)if(pos[i]>=0)for(const c of cel[i])g[pos[i]+c]=i;
       const kind=[];let snel=null;const weg=wegVan(pos);
       for(let i=0;i<N&&!snel;i++){if(pos[i]<0||plak[i]>weg)continue;stempel++;let n=0;rij[n++]=pos[i];bezocht[pos[i]]=stempel;
         for(let q=0;q<n;q++){const a=rij[q],up=uitPad[i][a];
-          if(up&&up.every(v=>g[v]===-1||g[v]===i)){snel=pos.slice();snel[i]=-1;break}
-          if(a!==pos[i]){const k=pos.slice();k[i]=a;kind.push(k)}
+          const kanUit=up&&up.every(v=>g[v]===-1||g[v]===i);
+          // bij een gewoon level is eruit gaan altijd een beste zet; bij een reddingslevel alleen voor het doel
+          if(kanUit&&(doel<0||i===doel)){snel=pos.slice();snel[i]=-1;break}
+          if(kanUit){const k=pos.slice();k[i]=-1;kind.push(k)}else if(a!==pos[i]){const k=pos.slice();k[i]=a;kind.push(k)}
           const x=a%W;for(const b of[x+1<W?a+1:-1,x>0?a-1:-1,a+W<WH?a+W:-1,a-W>=0?a-W:-1]){if(b<0||bezocht[b]===stempel)continue;bezocht[b]=stempel;if(vrijOp(i,b))rij[n++]=b}}}
       for(const k0 of snel?[snel]:kind){const k=gratis(k0),s=sleutel(k);if(gezien.has(s))continue;gezien.add(s);
-        if(k.every(q=>q<0))return{zetten:d,staten:gezien.size};volg.push(k)}
+        if(klaar(k))return{zetten:d,staten:gezien.size};volg.push(k)}
       if(gezien.size>max)return{zetten:null,staten:gezien.size,teGroot:true}}
     laag=volg}
   return{zetten:null,staten:gezien.size}}
@@ -193,6 +218,18 @@ const WERELDEN=[
 {id:'w1-7',naam:'Hoge kast',tip:'Groter bord, grotere voeten. Pas op voor mijn tenen.',kaart:["AAABCD", "EEBBF.", "EEGBFF", "HGG.IJ", "HKGLIM", "KKNN.M"],k:{A:'o',B:'o',C:'o',D:'z',E:'n',F:'k',G:'o',H:'k',I:'o',J:'o',K:'k',L:'k',M:'z',N:'n'},plak:{I:2},uit:[{kant:'boven',van:3,tot:4,k:'n'},{kant:'rechts',van:1,tot:4,k:'o'},{kant:'onder',van:2,tot:4,k:'k'},{kant:'links',van:1,tot:2,k:'z'}],min:22},
 {id:'w1-8',naam:'Twee klodders',tip:'Twee klodders kauwgom! Ik ga een biertje pakken, dit duurt even.',kaart:["AAAB.C", "DAEBF.", "GHEBIJ", "HHEKIL", "MHKKN.", "OPQNNR"],k:{A:'k',B:'z',C:'n',D:'k',E:'n',F:'z',G:'z',H:'g',I:'g',J:'g',K:'g',L:'n',M:'k',N:'g',O:'g',P:'n',Q:'k',R:'n'},plak:{N:2,F:2},uit:[{kant:'onder',van:2,tot:3,k:'n'},{kant:'rechts',van:4,tot:5,k:'k'},{kant:'links',van:2,tot:4,k:'z'},{kant:'onder',van:4,tot:5,k:'g'}],min:23},
 {id:'w1-9',naam:'Eindbaas: de zolder',tip:'De hele zolder, en die kauwgom laat pas heel laat los. Als dit lukt, mag je de rest van de dag op de bank. Ik ook.',kaart:["AABBC.", "DEEBCF", "GGE.CF", "HIIJJJ", "HII.JK", "HLLLKK"],k:{A:'o',B:'z',C:'g',D:'o',E:'o',F:'o',G:'g',H:'z',I:'g',J:'n',K:'n',L:'z'},plak:{J:5},uit:[{kant:'links',van:2,tot:4,k:'g'},{kant:'onder',van:2,tot:5,k:'z'},{kant:'rechts',van:2,tot:4,k:'n'},{kant:'boven',van:1,tot:3,k:'o'}],min:22}
+]},
+{naam:'Wereld 2: Verhuisdag',uitleg:'Alleen het gele stuk met de pijl moet eruit. Zwarte dozen hebben geen deur.',pa:true,levels:[
+{id:'w2-1',naam:'De bank',tip:'We gaan verhuizen! Eerst de gele bank naar buiten. De rest mag blijven liggen.',kaart:["BCDEE", "BCD.E", "BCDFG", "AAAFG", "AAAFH"],k:{A:'g',B:'w',C:'n',D:'n',E:'w',F:'w',G:'w',H:'n'},doel:'A',uit:[{kant:'links',van:1,tot:2,k:'g'},{kant:'rechts',van:1,tot:3,k:'w'},{kant:'boven',van:1,tot:2,k:'n'}],min:4},
+{id:'w2-2',naam:'Luchtbed',tip:'Het luchtbed moet naar zolder. Waarom is dat ding zo groot opgeblazen?',kaart:["BBCDE", "FGCAA", ".GCAA", "HGIAA", "JJIIK"],k:{A:'g',B:'r',C:'r',D:'w',E:'w',F:'r',G:'r',H:'w',I:'w',J:'w',K:'w'},doel:'A',uit:[{kant:'onder',van:3,tot:4,k:'g'},{kant:'boven',van:0,tot:1,k:'r'},{kant:'rechts',van:1,tot:3,k:'w'}],min:6},
+{id:'w2-3',naam:'Verhuisdozen',tip:'Zwarte dozen hebben geen deur, die kun je alleen opzij schuiven. Niet tillen, Pa heeft een rug.',kaart:["BBCDE", "FFCCG", "HAAI.", "JAAI.", "KAALL", "KKMML"],k:{A:'g',B:'r',C:'r',D:'k',E:'b',F:'b',G:'b',H:'b',I:'k',J:'r',K:'k',L:'r',M:'k'},doel:'A',uit:[{kant:'links',van:1,tot:3,k:'g'},{kant:'boven',van:0,tot:1,k:'r'},{kant:'rechts',van:0,tot:1,k:'b'}],min:7},
+{id:'w2-4',naam:'De kapstok',tip:'De kapstok moet mee. Hij hangt nog vol jassen, dus voorzichtig.',kaart:["BBBCD", "EFFCD", "EEAAA", ".GHAI", "JHHAI", "JKKLI"],k:{A:'g',B:'p',C:'p',D:'w',E:'w',F:'p',G:'r',H:'r',I:'p',J:'p',K:'k',L:'w'},doel:'A',uit:[{kant:'rechts',van:1,tot:3,k:'g'},{kant:'boven',van:0,tot:3,k:'p'},{kant:'links',van:2,tot:4,k:'w'},{kant:'links',van:0,tot:1,k:'r'}],min:8},
+{id:'w2-5',naam:'Het bad',tip:'Een bad? Wie neemt er nou een bad mee? O, het is van mij.',kaart:["BBCCCD", ".BE.FD", "GAAHFI", "JAAHFI", "KAALL.", "MAANOO"],k:{A:'g',B:'w',C:'k',D:'w',E:'w',F:'k',G:'z',H:'k',I:'k',J:'r',K:'k',L:'w',M:'r',N:'k',O:'z'},doel:'A',uit:[{kant:'onder',van:0,tot:1,k:'g'},{kant:'links',van:4,tot:5,k:'w'},{kant:'boven',van:0,tot:1,k:'z'},{kant:'onder',van:2,tot:2,k:'r'}],min:10},
+{id:'w2-6',naam:'Grote kast',tip:'Die kast is breder dan de deur... nee hoor, het past precies.',kaart:["BC.DDD", "EAAAAF", "EAAAAF", ".GGHI.", "JKGHIL", "JJMMIL"],k:{A:'g',B:'k',C:'b',D:'r',E:'p',F:'k',G:'r',H:'r',I:'r',J:'k',K:'b',L:'o',M:'o'},doel:'A',uit:[{kant:'boven',van:1,tot:4,k:'g'},{kant:'onder',van:3,tot:3,k:'b'},{kant:'links',van:1,tot:4,k:'r'},{kant:'onder',van:1,tot:1,k:'p'},{kant:'rechts',van:4,tot:5,k:'o'}],min:11},
+{id:'w2-7',naam:'Hoekbank',tip:'Kauwgom op een steentje, en de hoekbank moet eruit. Ik wil niet weten wie dat was.',kaart:["BCCDEF", "BBCDD.", "GGHI.J", "AKKILM", "AKKNNO", "AAANPP"],k:{A:'g',B:'n',C:'k',D:'r',E:'r',F:'p',G:'r',H:'n',I:'k',J:'n',K:'k',L:'p',M:'r',N:'p',O:'r',P:'r'},plak:{L:4},doel:'A',uit:[{kant:'onder',van:1,tot:3,k:'g'},{kant:'boven',van:2,tot:4,k:'n'},{kant:'links',van:2,tot:3,k:'r'},{kant:'rechts',van:1,tot:2,k:'p'}],min:12},
+{id:'w2-8',naam:'Krappe gang',tip:'Krappe gang, veel dozen. Ik hou de deur wel open.',kaart:["BBBCCD", "AAEFCD", "AAEE.D", "AAGG.H", "AAGIJH", "KKII.H"],k:{A:'g',B:'k',C:'r',D:'z',E:'k',F:'r',G:'z',H:'k',I:'r',J:'r',K:'p'},doel:'A',uit:[{kant:'onder',van:1,tot:2,k:'g'},{kant:'links',van:4,tot:5,k:'r'},{kant:'rechts',van:3,tot:5,k:'z'},{kant:'rechts',van:1,tot:2,k:'p'}],min:13},
+{id:'w2-9',naam:'De E van Eten',tip:'Een gele E. Van Eten. Die gaat mee naar de nieuwe keuken.',kaart:["BAAACD", "EAFFCC", "GAAAHH", ".AIIJH", "KAAAJJ", "KLLLMN"],k:{A:'g',B:'z',C:'z',D:'k',E:'n',F:'z',G:'z',H:'b',I:'k',J:'k',K:'z',L:'k',M:'k',N:'k'},doel:'A',uit:[{kant:'boven',van:0,tot:2,k:'g'},{kant:'links',van:1,tot:2,k:'z'},{kant:'links',van:3,tot:4,k:'n'},{kant:'boven',van:3,tot:4,k:'b'}],min:15},
+{id:'w2-10',naam:'Eindbaas: de verhuiswagen',tip:'Eerst die gele kast de wagen in. Er zit natuurlijk weer kauwgom aan. Daarna: patat!',kaart:["BBCCDD", "E.FCDG", "HIFAJA", "IIFAAA", "KKKL.M", "NNNL.M"],k:{A:'g',B:'k',C:'b',D:'k',E:'o',F:'b',G:'r',H:'r',I:'b',J:'z',K:'o',L:'o',M:'k',N:'z'},plak:{G:4},doel:'A',uit:[{kant:'boven',van:3,tot:5,k:'g'},{kant:'links',van:2,tot:4,k:'b'},{kant:'boven',van:0,tot:2,k:'o'},{kant:'links',van:5,tot:5,k:'r'},{kant:'rechts',van:2,tot:3,k:'z'}],min:16}
 ]}
 ];
 </script>
@@ -208,6 +245,26 @@ const ALLE=WERELDEN.flatMap((w,wi)=>w.levels.map(l=>Object.assign(l,{wereld:wi})
 const sterrenVoor=(l,z)=>z<=l.min?3:z<=l.min+Math.max(2,Math.ceil(l.min*.3))?2:1;
 const open=i=>i===0||beste[ALLE[i-1].id]!=null;
 
+// ===== Familiescorebord (zelfde Google-script als Fladderfeest, extra/scorebord.gs) =====
+// Insturen: onderdeel 'noppen', modus 'sterren', score = sterren*1000 + (999 - zetten te veel). Het script houdt per naam de hoogste.
+// Alleen met een gekozen naam, en alleen als het beter is dan wat al ingestuurd is (noppen_ingestuurd:<naam>).
+const BORD_URL='https://script.google.com/macros/s/AKfycbzo6b4TQRiL2j1ZhEtBa6xpbNcBxmL7IIIB6e1FdYWnswDIxJ1MphWAlAjm12aK_J9U/exec';
+let bord=null;try{bord=JSON.parse(opslag.lees('noppen_bord','null'))}catch(e){}
+function bordHalen(extra=''){return fetch(BORD_URL+extra,{redirect:'follow'}).then(r=>r.json()).then(d=>{bord=d;opslag.zet('noppen_bord',JSON.stringify(d));return d})}
+const bordLijst=()=>(bord&&bord.noppen_sterren)||[];
+function mijnStand(){let sterren=0,teVeel=0;for(const l of ALLE){const b=beste[l.id];if(b==null)continue;sterren+=sterrenVoor(l,b);teVeel+=Math.max(0,b-l.min)}
+  return{sterren,teVeel,score:sterren?sterren*1000+Math.max(0,999-teVeel):0}}
+function instuuren(){const{score}=mijnStand(),sl='noppen_ingestuurd:'+speler;
+  if(!speler||!score||score<=(+opslag.lees(sl,'0')||0))return;
+  bordHalen(`?actie=opslaan&naam=${encodeURIComponent(speler)}&onderdeel=noppen&modus=sterren&score=${score}`)
+    .then(()=>{opslag.zet(sl,String(score));if(!$('bord').hidden)tekenBord()}).catch(()=>{})}
+const esc=t=>String(t).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
+function tekenBord(){const l=bordLijst(),ik=x=>speler&&String(x.naam).toLowerCase()===speler.toLowerCase();
+  $('bordLijst').innerHTML=l.length?`<ol>${l.map(x=>`<li${ik(x)?' class="ik"':''}><span>${esc(x.naam)}</span><b>${Math.floor(x.score/1000)} ⭐</b></li>`).join('')}</ol>`
+    :'<p class="bordUitleg">Nog niemand op het scorebord. Haal een level en je staat erop!</p>';
+  const m=mijnStand();$('bordMij').textContent=speler?`${speler}: ${m.sterren} ⭐ (${m.teVeel} ${m.teVeel===1?'zet':'zetten'} te veel).`:
+    'Kies op de startpagina bij "Wie speelt er?" een naam, dan kom jij er ook op.'}
+
 // ===== Kleuren: vulling, donker, licht =====
 const KLEUR={r:['#f0483e','#b8291f','#ff8a80'],b:['#2e9bf0','#1a68ad','#7cc6ff'],g:['#ffc21a','#c98a00','#ffe48a'],
   n:['#5ac43a','#358a1f','#9be678'],p:['#ff5fae','#c9367f','#ffa6d3'],o:['#ff8a1f','#c45a00','#ffb978'],
@@ -220,8 +277,10 @@ function toonMenu(){
   $('werelden').innerHTML=WERELDEN.map((w,wi)=>`<div class="wereld"><h2>${w.naam}</h2><p>${w.uitleg}</p><div class="levels">${
     w.levels.map(l=>{const i=ALLE.indexOf(l),b=beste[l.id];return `<button class="lvl" data-i="${i}" ${open(i)?'':'disabled'}>${l.id.split('-')[1]}<small>${b!=null?'★'.repeat(sterrenVoor(l,b)):open(i)?'':'🔒'}</small></button>`}).join('')}</div></div>`).join('');
   $('werelden').querySelectorAll('.lvl').forEach(k=>k.onclick=()=>start(+k.dataset.i));
-  $('menu').hidden=false;$('uitleg').hidden=true;$('spel').hidden=true;$('klaar').hidden=true;spelt=false;
+  $('menu').hidden=false;$('uitleg').hidden=true;$('bord').hidden=true;$('spel').hidden=true;$('klaar').hidden=true;spelt=false;
 }
+$('bordKnop').onclick=()=>{$('menu').hidden=true;$('bord').hidden=false;tekenBord();bordHalen().then(tekenBord).catch(()=>{})};
+$('bordTerug').onclick=()=>toonMenu();
 $('hoeKnop').onclick=()=>{$('menu').hidden=true;$('uitleg').hidden=false};
 $('snapKnop').onclick=()=>{opslag.zet('noppen_uitleg','1');if(huidig!=null&&!$('spel').hidden){$('uitleg').hidden=true}else toonMenu()};
 document.querySelector('.terug').addEventListener('click',e=>{if($('menu').hidden){e.preventDefault();toonMenu()}});
@@ -314,6 +373,8 @@ function teken(dt){
     if(u.kant==='boven'){x=ox+a;y=oy-rand;w=b;h=rand}else if(u.kant==='onder'){x=ox+a;y=oy+H;w=b;h=rand}
     else if(u.kant==='links'){x=ox-rand;y=oy+a;w=rand;h=b}else{x=ox+W;y=oy+a;w=rand;h=b}
     u._r=[x,y,w,h];const duw=sleep&&sleep.u===u;
+    if(lv.doel>=0&&u.k===lv.blokken[lv.doel].k&&pos[lv.doel]){ctx.save();ctx.globalAlpha=.35+.35*Math.sin(performance.now()/250);
+      ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.strokeRect(x-3,y-3,w+6,h+6);ctx.restore()}
     ctx.fillStyle=d;ctx.fillRect(x,y,w,h);ctx.fillStyle=duw?l:f;ctx.fillRect(x+2,y+2,w-4,h-4);
     // pijltje naar buiten
     const[dx,dy]=RICHTING[u.kant],mx=x+w/2,my=y+h/2,s=rand*.32;ctx.fillStyle='rgba(255,255,255,.9)';ctx.beginPath();
@@ -330,6 +391,7 @@ function teken(dt){
     if(deur){if(an.uit)ctx.globalAlpha=an.a;ctx.beginPath();ctx.rect(ox,oy,W,H);if(deur._r)ctx.rect(...deur._r);ctx.clip()}
     let sx=0;if(an.schud>0){an.schud-=dt;sx=Math.sin(an.schud*60)*cs*.06}
     tekenBlok(b,ox+an.x*cs+sx,oy+an.y*cs,sleep&&sleep.i===i);
+    if(i===lv.doel&&!an.uit)tekenPijl(b,ox+an.x*cs+sx,oy+an.y*cs);
     if(pos[i]&&vast(lv,pos,i))tekenKauwgom(b,ox+an.x*cs+sx,oy+an.y*cs,b.plak-pos.filter(p=>!p).length);
     ctx.restore()}
   // vonkjes
@@ -347,6 +409,11 @@ function tekenKauwgom(b,X,Y,n){const[cx,cy]=midden(b),x=X+cx*cs,y=Y+cy*cs,r=cs*.
   ctx.fillStyle='#ff7fbf';vorm();ctx.fill();ctx.restore();ctx.strokeStyle='#fff';ctx.lineWidth=Math.max(2,cs*.05);vorm();ctx.stroke();
   ctx.fillStyle='rgba(255,255,255,.5)';ctx.beginPath();ctx.ellipse(x-r*.35,y-r*.3,r*.25,r*.13,-.5,0,7);ctx.fill();
   ctx.fillStyle='#7a1e4f';ctx.font=`900 ${Math.round(cs*.32)}px system-ui,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(n,x,y+1)}
+function tekenPijl(b,X,Y){const u=lv.uit.find(v=>v.k===b.k);if(!u)return;const[dx,dy]=RICHTING[u.kant],[cx,cy]=midden(b),x=X+cx*cs,y=Y+cy*cs;
+  const s=cs*(.42+.05*Math.sin(performance.now()/200)),px=-dy,py=dx;ctx.save();ctx.lineJoin='round';
+  ctx.beginPath();ctx.moveTo(x+dx*s,y+dy*s);ctx.lineTo(x+px*s*.8,y+py*s*.8);ctx.lineTo(x+px*s*.32,y+py*s*.32);ctx.lineTo(x+px*s*.32-dx*s*.8,y+py*s*.32-dy*s*.8);
+  ctx.lineTo(x-px*s*.32-dx*s*.8,y-py*s*.32-dy*s*.8);ctx.lineTo(x-px*s*.32,y-py*s*.32);ctx.lineTo(x-px*s*.8,y-py*s*.8);ctx.closePath();
+  ctx.fillStyle='rgba(255,255,255,.92)';ctx.strokeStyle='rgba(0,0,0,.45)';ctx.lineWidth=Math.max(2,cs*.05);ctx.fill();ctx.stroke();ctx.restore()}
 function losPop(j){const b=lv.blokken[j],[cx,cy]=midden(b),x=ox+(pos[j][0]+cx)*cs,y=oy+(pos[j][1]+cy)*cs;
   for(let n=0;n<14;n++)vonk.push({x,y,vx:(Math.random()-.5)*300,vy:(Math.random()-.5)*300-120,t:0,c:n%2?'#ff7fbf':'#ffd0e8'})}
 function spat(i,u){const b=lv.blokken[i],p=pos[i]||[anim[i].x,anim[i].y],[dx,dy]=RICHTING[u.kant],kl=KLEUR[b.k];
@@ -381,7 +448,7 @@ cv.addEventListener('pointerup',loslaten);cv.addEventListener('pointercancel',lo
 function telZet(telt){stapel.push({pos:sleep.voor,telt});if(telt){zetten++;if(metPa()&&zetten>L.min){geluid('au');paZegt(kies(AU),true)}}zetTekst()}
 function laatGaan(i,u){telZet(pos[i][0]!==sleep.sx||pos[i][1]!==sleep.sy);sleep=null;anim[i].uit=u;anim[i].t=0;spat(i,u);const wasVast=lv.blokken.map((b,j)=>pos[j]&&vast(lv,pos,j));pos[i]=null;geluid('plop');
   lv.blokken.forEach((b,j)=>{if(wasVast[j]&&!vast(lv,pos,j)){losPop(j);if(metPa()&&zetten<=L.min)paZegt('Hé, de kauwgom laat los!')}});
-  if(pos.every(p=>!p))setTimeout(klaar,650)}
+  if(lv.doel>=0?!pos[lv.doel]:pos.every(p=>!p))setTimeout(klaar,650)}
 $('ongedaan').onclick=()=>{if(!stapel.length||sleep||klaarGemeld)return;const st=stapel.pop();pos=st.pos;if(st.telt)zetten=Math.max(0,zetten-1);
   pos.forEach((p,i)=>{if(p&&anim[i].uit){anim[i].uit=null;anim[i].a=1;anim[i].x=p[0];anim[i].y=p[1]}});zetTekst()};
 $('opnieuw').onclick=()=>{if(huidig!=null)start(huidig)};
@@ -389,10 +456,11 @@ $('opnieuw').onclick=()=>{if(huidig!=null)start(huidig)};
 // ===== Klaar =====
 const LOF=['Opgeruimd staat netjes!','Strak werk!','Geen steentje meer om op te trappen.','Dat ging soepel.','Netjes, hoor!'];
 function klaar(){if(klaarGemeld||!spelt)return;klaarGemeld=true;geluid('klaar');
-  const s=sterrenVoor(L,zetten),oud=beste[L.id];if(oud==null||zetten<oud){beste[L.id]=zetten;bewaar()}
-  $('klaarTitel').textContent=s===3?'Perfect!':'Opgeruimd!';
+  const s=sterrenVoor(L,zetten),oud=beste[L.id];if(oud==null||zetten<oud){beste[L.id]=zetten;bewaar();instuuren()}
+  $('klaarTitel').textContent=s===3?'Perfect!':lv.doel>=0?'Verhuisd!':'Opgeruimd!';
   $('sterren').innerHTML=[0,1,2].map(n=>`<i class="${n<s?'aan':''}">⭐</i>`).join('');
-  const extra=zetten-L.min,pa=s===3?kies(['Pa kan weer veilig naar de koelkast.','Geen pleister nodig vandaag!','Pa danst op blote voeten door de kamer.']):
+  const extra=zetten-L.min,pa=s===3?kies(lv.doel>=0?['Gelukt! Pa ploft meteen neer met een biertje.','Zonder één schram door de deur. Pa is trots.','Verhuizen kan Pa niet beter.']:
+    ['Pa kan weer veilig naar de koelkast.','Geen pleister nodig vandaag!','Pa danst op blote voeten door de kamer.']):
     `Pa trapte ${extra} keer op een steentje. ${s===2?'Hij overleeft het wel.':'Hij hinkt naar de bank.'}`;
   $('klaarTekst').textContent=`${zetten} zetten${s===3?' (het minimum!)':`, het kan in ${L.min}`}. ${metPa()?pa:kies(LOF)}`;
   $('volgende').hidden=huidig>=ALLE.length-1;$('klaar').hidden=false}
@@ -403,6 +471,8 @@ let vorige=performance.now();
 function lus(t){const dt=Math.min(.05,(t-vorige)/1000);vorige=t;if(spelt&&lv)teken(dt);requestAnimationFrame(lus)}
 requestAnimationFrame(lus);
 toonMenu();
+// scorebord ophalen; lukte insturen eerder niet (geen internet), dan nu alsnog
+bordHalen().then(()=>instuuren()).catch(()=>instuuren());
 window.__test={get lv(){return lv},get pos(){return pos},get zetten(){return zetten},start,get cs(){return cs},get ox(){return ox},get oy(){return oy},get cvTop(){return cvTop}};
 </script>
 </body>
