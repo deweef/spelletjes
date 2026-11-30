@@ -41,8 +41,8 @@ bedenk dat de site openbaar is.
   verdwijnen alle sleutels die op `:<naam>` eindigen.
 - Onderaan staat het blok "Spelletjes van Arnold": spellen op een andere website (de boerderij, https://norafarming.netlify.app/, en de motor, https://nora-motor.netlify.app/).
   Die staan in de lijst `ARNOLD` in `index.html` (niet in `spellen.json`: de service worker kan andere websites niet offline bewaren),
-  plaatje in de hoofdmap (`arnold-boerderij.jpg`, schermafbeelding 640x400; `arnold-motor.jpg` is een zelfgemaakt plaatje omdat
-  nora-motor.netlify.app vanuit de cloudomgeving niet bereikbaar is: vervang het door een echte schermafbeelding als Marcel die stuurt).
+  plaatje in de hoofdmap (`arnold-boerderij.jpg`, schermafbeelding 640x400; `arnold-motor.jpg` = titelscherm van Motor Trial; nieuwe sites
+  van Arnold moeten eerst bij Network access van de cloudomgeving worden toegestaan, anders kan Claude ze niet openen).
 - Onderaan staat het blok "🧪 Testfase" (lijst `TEST` in `index.html`, nu Pizzabaas 1.1 = `pizzabaas2.html`): openen vraagt code 9999 (`TESTCODE`; daarna
   onthouden in localStorage `testfase`). Geen echte beveiliging, alleen tegen per ongeluk openen.
 - De spellen staan in twee blokken: 3D (`"soort": "3d"` in spellen.json; mooist op de pc, maar werkt ook op een

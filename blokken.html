@@ -165,7 +165,9 @@ function bereik(lv,g,i,x0,y0){const gezien=new Set([x0+','+y0]),rij=[[x0,y0]];
 // voor zijn deur staat naar buiten duwen is gratis (net als in het spel). zetten null = niet oplosbaar.
 // Slim: kan een steen in één zet naar buiten, dan is dat altijd een beste zet (een leger bord maakt het alleen makkelijker),
 // dus dan bekijken we alleen die zet. Stenen met dezelfde vorm en kleur zijn uitwisselbaar. Plekken zijn getallen (y*w+x).
-function los(lv,max=3e6){const W=lv.w,H=lv.h,N=lv.blokken.length,WH=W*H;
+// opt.vanaf: begin bij deze stand ([x,y] of null per steen) in plaats van het begin van het level.
+// opt.pad: geef ook de zetten terug ({i, naar:[x,y] of null = eruit}); daarna gaan stenen die voor hun deur staan gratis eruit.
+function los(lv,max=3e6,opt={}){const W=lv.w,H=lv.h,N=lv.blokken.length,WH=W*H;
   const cel=lv.blokken.map(b=>b.cellen.map(([x,y])=>y*W+x)),bw=lv.blokken.map(b=>Math.max(...b.cellen.map(c=>c[0]))+1),bh=lv.blokken.map(b=>Math.max(...b.cellen.map(c=>c[1]))+1);
   // per steen en per plek: kan hij daar naar buiten (los van andere stenen) en welke vakjes moeten dan vrij zijn
   const uitPad=lv.blokken.map((b,i)=>{const r=new Array(WH).fill(null);
@@ -184,7 +186,8 @@ function los(lv,max=3e6){const W=lv.w,H=lv.h,N=lv.blokken.length,WH=W*H;
   const g2=new Int16Array(WH);const gratis=p=>{let weer=true;while(weer){weer=false;g2.fill(-1);for(let i=0;i<N;i++)if(p[i]>=0)for(const c of cel[i])g2[p[i]+c]=i;
     const weg=wegVan(p);for(let i=0;i<N;i++){const up=p[i]>=0&&plak[i]<=weg&&uitPad[i][p[i]];if(up&&up.every(v=>g2[v]===-1||g2[v]===i)){p[i]=-1;weer=true;break}}}return p};
   const doel=lv.doel??-1,klaar=p=>doel>=0?p[doel]<0:p.every(q=>q<0);
-  const start=gratis(lv.blokken.map(b=>b.y*W+b.x));if(klaar(start))return{zetten:0,staten:1};let laag=[start];const gezien=new Set([sleutel(start)]);let d=0;
+  const start=gratis(opt.vanaf?opt.vanaf.map(q=>q?q[1]*W+q[0]:-1):lv.blokken.map(b=>b.y*W+b.x));if(klaar(start))return{zetten:0,staten:1,pad:[]};
+  const ouder=opt.pad?new Map():null,xy=a=>a<0?null:[a%W,(a-a%W)/W];let laag=[start];const gezien=new Set([sleutel(start)]);let d=0;
   while(laag.length){const volg=[];d++;
     for(const pos of laag){g.fill(-1);for(let i=0;i<N;i++)if(pos[i]>=0)for(const c of cel[i])g[pos[i]+c]=i;
       const kind=[];let snel=null;const weg=wegVan(pos);
@@ -192,11 +195,15 @@ function los(lv,max=3e6){const W=lv.w,H=lv.h,N=lv.blokken.length,WH=W*H;
         for(let q=0;q<n;q++){const a=rij[q],up=uitPad[i][a];
           const kanUit=up&&up.every(v=>g[v]===-1||g[v]===i);
           // bij een gewoon level is eruit gaan altijd een beste zet; bij een reddingslevel alleen voor het doel
-          if(kanUit&&(doel<0||i===doel)){snel=pos.slice();snel[i]=-1;break}
-          if(kanUit){const k=pos.slice();k[i]=-1;kind.push(k)}else if(a!==pos[i]){const k=pos.slice();k[i]=a;kind.push(k)}
+          if(kanUit&&(doel<0||i===doel)){const k=pos.slice();k[i]=-1;snel={k,i,a,uit:1};break}
+          if(kanUit){const k=pos.slice();k[i]=-1;kind.push({k,i,a,uit:1})}else if(a!==pos[i]){const k=pos.slice();k[i]=a;kind.push({k,i,a})}
           const x=a%W;for(const b of[x+1<W?a+1:-1,x>0?a-1:-1,a+W<WH?a+W:-1,a-W>=0?a-W:-1]){if(b<0||bezocht[b]===stempel)continue;bezocht[b]=stempel;if(vrijOp(i,b))rij[n++]=b}}}
-      for(const k0 of snel?[snel]:kind){const k=gratis(k0),s=sleutel(k);if(gezien.has(s))continue;gezien.add(s);
-        if(klaar(k))return{zetten:d,staten:gezien.size};volg.push(k)}
+      for(const z of snel?[snel]:kind){const k=gratis(z.k),s=sleutel(k);if(gezien.has(s))continue;gezien.add(s);
+        if(ouder)ouder.set(s,{p:pos,i:z.i,naar:z.uit?null:xy(z.a),via:xy(z.a)});
+        if(klaar(k)){const r={zetten:d,staten:gezien.size};
+          if(ouder){r.pad=[];let t=s;while(ouder.has(t)){const o=ouder.get(t);r.pad.unshift({i:o.i,naar:o.naar,via:o.via});t=sleutel(o.p)}}
+          return r}
+        volg.push(k)}
       if(gezien.size>max)return{zetten:null,staten:gezien.size,teGroot:true}}
     laag=volg}
   return{zetten:null,staten:gezien.size}}
