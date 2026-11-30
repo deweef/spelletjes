@@ -88,6 +88,7 @@ h1 span{display:inline-block;padding:0 1px;text-shadow:0 3px 0 rgba(0,0,0,.35)}
     <p>⭐ Hoe minder zetten, hoe meer sterren. Eén keer slepen is één zet, ook als je een bochtje maakt. Een steen die al voor zijn deur staat naar buiten duwen is gratis.</p>
     <p>🩷 Een steen met <b>kauwgom</b> zit vast. Het getal zegt hoeveel andere stenen er eerst weg moeten.</p>
     <p>🛋️ In Wereld 2 (Verhuisdag) hoeft alleen het stuk <b>met de pijl</b> eruit; de rest mag blijven liggen. Zwarte dozen hebben geen deur: die kun je alleen opzij schuiven.</p>
+    <p>🎁 In Wereld 3 (Pakjesavond) hebben sommige stenen een letter: die moeten <b>op volgorde</b> naar buiten, eerst A, dan B, dan C. Stenen zonder letter mogen altijd.</p>
     <p>🦶 Vanaf Wereld 1 loopt Pa op blote voeten door de kamer: elke zet meer dan nodig is een steentje waar hij op trapt.</p>
     <p>↶ Vergist? Neem een zet terug. Je kunt nooit echt vastzitten: alles is terug te schuiven.</p>
     <p>💡 Kom je er niet uit? De tip wijst de volgende goede zet aan. Met een tip haal je hooguit 2 sterren.</p>
@@ -132,18 +133,21 @@ h1 span{display:inline-block;padding:0 1px;text-shadow:0 3px 0 rgba(0,0,0,.35)}
 // ===== Spelregels en oplosser (ook gebruikt door blokken/levelmaker.js en blokken/controleer.js) =====
 // Een level: { naam, kaart:["AABB",...], k:{A:'r',B:'b'}, uit:[{kant:'boven'|'onder'|'links'|'rechts', van, tot, k}], min,
 //   plak:{C:2} (kauwgomsteen: zit vast tot er zoveel andere stenen weg zijn),
+//   volg:{C:1,F:2} (pakjes: moeten op volgorde naar buiten, eerst 1 = A, dan 2 = B, ...; stenen zonder letter altijd),
 //   doel:'A' (reddingslevel: klaar zodra steen A door zijn deur is; stenen zonder deur van hun kleur kunnen alleen opzij) }
 const RICHTING={boven:[0,-1],onder:[0,1],links:[-1,0],rechts:[1,0]};
 function maakLevel(L){
   const h=L.kaart.length,w=L.kaart[0].length,groep={};
   L.kaart.forEach((rij,y)=>[...rij].forEach((ch,x)=>{if(ch!=='.'){(groep[ch]=groep[ch]||[]).push([x,y])}}));
   const blokken=Object.keys(groep).sort().map((ch,i)=>{const c=groep[ch],mx=Math.min(...c.map(p=>p[0])),my=Math.min(...c.map(p=>p[1]));
-    return {id:i,letter:ch,k:L.k[ch],cellen:c.map(p=>[p[0]-mx,p[1]-my]),x:mx,y:my,plak:(L.plak&&L.plak[ch])||0}});
+    return {id:i,letter:ch,k:L.k[ch],cellen:c.map(p=>[p[0]-mx,p[1]-my]),x:mx,y:my,plak:(L.plak&&L.plak[ch])||0,volg:(L.volg&&L.volg[ch])||0}});
   // reddingslevel: alleen steen 'doel' hoeft eruit (de rest mag blijven liggen)
   return {w,h,blokken,uit:L.uit,doel:L.doel?blokken.findIndex(b=>b.letter===L.doel):-1};
 }
 // zit steen i nog vast aan de kauwgom? (pos[j] == null: steen j is al weg)
 function vast(lv,pos,i){const p=lv.blokken[i].plak;if(!p)return false;let weg=0;for(const q of pos)if(!q)weg++;return weg<p}
+// mag steen i al naar buiten? (pakjes op volgorde: alle pakjes met een lagere letter moeten al weg zijn)
+function magUit(lv,pos,i){const v=lv.blokken[i].volg;if(!v)return true;return lv.blokken.every((b,j)=>!b.volg||b.volg>=v||!pos[j])}
 // rooster: per vakje het nummer van het blok of -1 (pos[i] == null: blok is al weg)
 function rooster(lv,pos){const g=new Int16Array(lv.w*lv.h).fill(-1);
   lv.blokken.forEach((b,i)=>{const p=pos[i];if(!p)return;for(const[cx,cy]of b.cellen)g[(p[1]+cy)*lv.w+p[0]+cx]=i});return g}
@@ -179,14 +183,15 @@ function los(lv,max=3e6,opt={}){const W=lv.w,H=lv.h,N=lv.blokken.length,WH=W*H;
         for(const[cx,cy]of b.cellen){let X=x+cx+dx,Y=y+cy+dy;while(X>=0&&Y>=0&&X<W&&Y<H){vak.add(Y*W+X);X+=dx;Y+=dy}}
         r[y*W+x]=[...vak]}}
     return r});
+  const volg=lv.blokken.map(b=>b.volg||0),volgOk=(p,i)=>{if(!volg[i])return true;for(let j=0;j<N;j++)if(volg[j]&&volg[j]<volg[i]&&p[j]>=0)return false;return true};
   const plak=lv.blokken.map(b=>b.plak||0),wegVan=p=>{let n=0;for(const q of p)if(q<0)n++;return n};
-  const soort=lv.blokken.map(b=>b.k+b.plak+JSON.stringify(b.cellen)),groepen=Object.values(soort.reduce((a,s,i)=>((a[s]=a[s]||[]).push(i),a),{}));
+  const soort=lv.blokken.map(b=>b.k+b.plak+'/'+b.volg+JSON.stringify(b.cellen)),groepen=Object.values(soort.reduce((a,s,i)=>((a[s]=a[s]||[]).push(i),a),{}));
   const sleutel=p=>{let s='';for(const gr of groepen){const v=gr.map(i=>p[i]+1).sort((a,b)=>a-b);s+=String.fromCharCode(...v)+'|'}return s};
   const g=new Int16Array(WH),bezocht=new Int32Array(WH);let stempel=0;const rij=new Int32Array(WH);
   const vrijOp=(i,a)=>{const x=a%W,y=(a-x)/W;if(x<0||y<0||x>W-bw[i]||y>H-bh[i])return false;for(const c of cel[i]){const v=g[a+c];if(v!==-1&&v!==i)return false}return true};
   // gratis: haal alle stenen weg die vanaf hun plek meteen naar buiten kunnen (net zo lang tot er geen meer is)
   const g2=new Int16Array(WH);const gratis=p=>{let weer=true;while(weer){weer=false;g2.fill(-1);for(let i=0;i<N;i++)if(p[i]>=0)for(const c of cel[i])g2[p[i]+c]=i;
-    const weg=wegVan(p);for(let i=0;i<N;i++){const up=p[i]>=0&&plak[i]<=weg&&uitPad[i][p[i]];if(up&&up.every(v=>g2[v]===-1||g2[v]===i)){p[i]=-1;weer=true;break}}}return p};
+    const weg=wegVan(p);for(let i=0;i<N;i++){const up=p[i]>=0&&plak[i]<=weg&&volgOk(p,i)&&uitPad[i][p[i]];if(up&&up.every(v=>g2[v]===-1||g2[v]===i)){p[i]=-1;weer=true;break}}}return p};
   const doel=lv.doel??-1,klaar=p=>doel>=0?p[doel]<0:p.every(q=>q<0);
   const start=gratis(opt.vanaf?opt.vanaf.map(q=>q?q[1]*W+q[0]:-1):lv.blokken.map(b=>b.y*W+b.x));if(klaar(start))return{zetten:0,staten:1,pad:[]};
   const ouder=opt.pad?new Map():null,xy=a=>a<0?null:[a%W,(a-a%W)/W];let laag=[start];const gezien=new Set([sleutel(start)]);let d=0;
@@ -195,7 +200,7 @@ function los(lv,max=3e6,opt={}){const W=lv.w,H=lv.h,N=lv.blokken.length,WH=W*H;
       const kind=[];let snel=null;const weg=wegVan(pos);
       for(let i=0;i<N&&!snel;i++){if(pos[i]<0||plak[i]>weg)continue;stempel++;let n=0;rij[n++]=pos[i];bezocht[pos[i]]=stempel;
         for(let q=0;q<n;q++){const a=rij[q],up=uitPad[i][a];
-          const kanUit=up&&up.every(v=>g[v]===-1||g[v]===i);
+          const kanUit=up&&volgOk(pos,i)&&up.every(v=>g[v]===-1||g[v]===i);
           // bij een gewoon level is eruit gaan altijd een beste zet; bij een reddingslevel alleen voor het doel
           if(kanUit&&(doel<0||i===doel)){const k=pos.slice();k[i]=-1;snel={k,i,a,uit:1};break}
           if(kanUit){const k=pos.slice();k[i]=-1;kind.push({k,i,a,uit:1})}else if(a!==pos[i]){const k=pos.slice();k[i]=a;kind.push({k,i,a})}
@@ -432,6 +437,7 @@ function teken(dt){
     let sx=0;if(an.schud>0){an.schud-=dt;sx=Math.sin(an.schud*60)*cs*.06}
     tekenBlok(b,ox+an.x*cs+sx,oy+an.y*cs,sleep&&sleep.i===i);
     if(i===lv.doel&&!an.uit)tekenPijl(b,ox+an.x*cs+sx,oy+an.y*cs);
+    if(b.volg&&!an.uit)tekenLetter(b,ox+an.x*cs+sx,oy+an.y*cs-(sleep&&sleep.i===i?cs*.06:0),magUit(lv,pos,i));
     if(pos[i]&&vast(lv,pos,i))tekenKauwgom(b,ox+an.x*cs+sx,oy+an.y*cs,b.plak-pos.filter(p=>!p).length);
     ctx.restore()}
   // tip: de steen licht op, met een stippellijn waar hij heen moet (en een pijl als hij daarna de deur uit moet)
@@ -465,6 +471,14 @@ function randLijn(b,X,Y){const set=new Set(b.cellen.map(c=>c+'')),h=(x,y)=>set.h
   for(const[cx,cy]of b.cellen){const x=X+cx*cs,y=Y+cy*cs;
     if(!h(cx,cy-1)){ctx.moveTo(x,y);ctx.lineTo(x+cs,y)}if(!h(cx,cy+1)){ctx.moveTo(x,y+cs);ctx.lineTo(x+cs,y+cs)}
     if(!h(cx-1,cy)){ctx.moveTo(x,y);ctx.lineTo(x,y+cs)}if(!h(cx+1,cy)){ctx.moveTo(x+cs,y);ctx.lineTo(x+cs,y+cs)}}ctx.stroke()}
+const LETTER=n=>'ABCDEFGH'[n-1]||'?';
+// pakjeslabel: wit kaartje met de letter; het pakje dat aan de beurt is licht op (goud), de rest is wat grijzer
+function tekenLetter(b,X,Y,aanDeBeurt){const[cx,cy]=midden(b),x=X+cx*cs,y=Y+cy*cs,r=cs*.3;ctx.save();
+  if(aanDeBeurt){ctx.shadowColor='rgba(255,215,64,.9)';ctx.shadowBlur=cs*(.25+.12*Math.sin(performance.now()/200))}
+  ctx.fillStyle=aanDeBeurt?'#fff6c8':'rgba(255,255,255,.85)';ctx.strokeStyle=aanDeBeurt?'#e0a800':'#555';ctx.lineWidth=Math.max(2,cs*.05);
+  ctx.beginPath();ctx.roundRect?ctx.roundRect(x-r,y-r,2*r,2*r,r*.35):ctx.rect(x-r,y-r,2*r,2*r);ctx.fill();ctx.shadowBlur=0;ctx.stroke();
+  ctx.fillStyle=aanDeBeurt?'#7a4b00':'#555';ctx.font=`900 ${Math.round(cs*.36)}px system-ui,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText(LETTER(b.volg),x,y+1);ctx.restore()}
 function losPop(j){const b=lv.blokken[j],[cx,cy]=midden(b),x=ox+(pos[j][0]+cx)*cs,y=oy+(pos[j][1]+cy)*cs;
   for(let n=0;n<14;n++)vonk.push({x,y,vx:(Math.random()-.5)*300,vy:(Math.random()-.5)*300-120,t:0,c:n%2?'#ff7fbf':'#ffd0e8'})}
 function spat(i,u){const b=lv.blokken[i],p=pos[i]||[anim[i].x,anim[i].y],[dx,dy]=RICHTING[u.kant],kl=KLEUR[b.k];
@@ -488,7 +502,11 @@ cv.addEventListener('pointermove',e=>{if(!sleep||e.pointerId!==sleep.id)return;c
     if(!gezet)break}
   if(x!==pos[i][0]||y!==pos[i][1]){pos[i]=[x,y];geluid('tik')}
   // staat hij voor zijn eigen deur en duw je verder naar buiten? Dan schuift hij de deur in; over de helft = weg.
-  const u=uitgang(lv,rooster(lv,pos),i,x,y);sleep.u=null;sleep.over=0;
+  let u=uitgang(lv,rooster(lv,pos),i,x,y);sleep.u=null;sleep.over=0;
+  // pakje dat nog niet aan de beurt is: de deur houdt hem tegen
+  if(u&&!magUit(lv,pos,i)){const[dx,dy]=RICHTING[u.kant];if((fx-x)*dx+(fy-y)*dy>.3&&!sleep.nee){sleep.nee=1;geluid('bonk');anim[i].schud=.35;
+    const vlg=lv.blokken.filter((b,j)=>b.volg&&pos[j]).map(b=>b.volg).sort((a,b)=>a-b)[0];
+    if(metPa())paZegt(`Ho! Eerst pakje ${LETTER(vlg)}, dan pas ${LETTER(lv.blokken[i].volg)}.`)}u=null}
   if(u){const[dx,dy]=RICHTING[u.kant],b=lv.blokken[i],diep=1+Math.max(...b.cellen.map(c=>dx?c[0]:c[1])),over=(fx-x)*dx+(fy-y)*dy;
     if(over>0){sleep.u=u;sleep.over=Math.min(over,diep);if(over>=diep/2)laatGaan(i,u)}}});
 function loslaten(e){if(!sleep||e.pointerId!==sleep.id)return;const i=sleep.i;
@@ -508,7 +526,7 @@ let tip=null,tipGebruikt=false;
 function geefTip(){if(!spelt||sleep||klaarGemeld||!lv||(lv.doel>=0?!pos[lv.doel]:pos.every(p=>!p)))return;
   // staat er een steen klaar om gratis naar buiten te duwen? Dan eerst die.
   const g=rooster(lv,pos);
-  for(let i=0;i<pos.length;i++)if(pos[i]&&!vast(lv,pos,i)&&uitgang(lv,g,i,...pos[i])){zetTip(i,pos[i].slice(),true);return}
+  for(let i=0;i<pos.length;i++)if(pos[i]&&!vast(lv,pos,i)&&magUit(lv,pos,i)&&uitgang(lv,g,i,...pos[i])){zetTip(i,pos[i].slice(),true);return}
   const k=$('tipKnop');k.textContent='💡 ...';k.disabled=true;
   setTimeout(()=>{let r;try{r=los(lv,400000,{pad:true,vanaf:pos})}catch(e){r={}}k.textContent='💡 Tip';k.disabled=false;
     if(!r.pad||!r.pad.length){if(metPa())paZegt('Hmm, hier weet zelfs ik het even niet. Schuif eens iets anders.');return}

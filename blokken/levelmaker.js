@@ -107,6 +107,21 @@ function kauwgomErbij(L,m,kg){const max=(O.extraMax??99),zonder=m.min;L.plak={};
       if(!bm||nm.min>bm.min||(nm.min===bm.min&&rnd()<.3)){best=N;bm=nm}}}
     if(!best||bm.min<=m.min)return telR('kauwgomZinloos');L=best;m=bm}
   m.effect=m.min-zonder;if(m.extra<O.extraMin)return telR('metKauwgomTeLaag'+m.extra);return{L,m}}
+// Pakjes op volgorde: geef stenen één voor één de letters A, B, C... en kies steeds de steen die het meeste extra zetten kost.
+function volgordeErbij(L,m,aantal){const max=(O.extraMax??99),zonder=m.min;L.volg={};
+  for(let n=1;n<=aantal;n++){let best=null,bm=null;
+    for(const c of Object.keys(L.k)){if(L.volg[c]||(L.plak&&L.plak[c])||c===L.doel)continue;
+      const N=JSON.parse(JSON.stringify(L));N.volg[c]=n;const nm=meet(N);if(!nm||nm.extra>max)continue;
+      if(!bm||nm.min>bm.min||(nm.min===bm.min&&rnd()<.3)){best=N;bm=nm}}
+    if(!best)return telR('volgordeKanNiet');L=best;m=bm}
+  m.effect=(m.effect||0)+m.min-zonder;if(m.min<=zonder)return telR('volgordeZinloos');return{L,m}}
+function pogingVolExtra(){const kg=O.kauwgom,vg=O.volgorde,e=O.extraMin;O.kauwgom=0;O.volgorde=0;O.extraMin=Math.max(0,e-3);let L;
+  try{L=pogingVol()}finally{O.kauwgom=kg;O.volgorde=vg;O.extraMin=e}
+  if(!L)return null;delete L.plak;let m=meet(L);if(!m)return telR('meetNull');
+  if(kg){const r=kauwgomErbij(L,m,kg);if(!r)return null;L=r.L;m=r.m}
+  if(vg){const r=volgordeErbij(L,m,vg);if(!r)return null;L=r.L;m=r.m}
+  if(m.extra<e)return telR('teMakkelijk'+m.extra);
+  Object.assign(L,{min:m.min,extra:m.extra,staten:m.staten});return L}
 function pogingVolKauwgom(){const kg=O.kauwgom,e=O.extraMin;O.kauwgom=0;O.extraMin=Math.max(0,e-3);let L;
   try{L=pogingVol()}finally{O.kauwgom=kg;O.extraMin=e}
   if(!L)return null;delete L.plak;const m=meet(L);if(!m)return telR('meetNull');
@@ -158,7 +173,7 @@ function pogingRedding(){const{w,h}=O;const kaart=Array.from({length:h},()=>Arra
   if(O.kauwgom){const kk=kauwgomErbij(L,m,O.kauwgom);if(!kk)return null;L=kk.L;m=kk.m;if(m.min>(O.max||99)+3)return telR('teVeelMetKauwgom')}
   Object.assign(L,{min:m.min,extra:0,staten:m.staten});return L}
 const toon=l=>{console.error(l.min+' zetten (extra '+l.extra+'), '+l.staten+' staten, uitgangen: '+l.uit.map(u=>u.kant+' '+u.van+'-'+u.tot+' '+u.k).join(', '));
-  console.error(l.kaart.map(r=>'   '+r+'   '+[...r].map(c=>c=='.'?'.':l.k[c]).join('')).join('\n')+(l.plak?'\n   kauwgom: '+JSON.stringify(l.plak):'')+(l.doel?'\n   doel: '+l.doel:''))};
-const uit=[];for(let t=0;t<O.pogingen&&uit.length<O.aantal;t++){const L=O.methode==='redding'?pogingRedding():O.methode==='klim'?pogingKlim():O.methode==='vol'?(O.kauwgom?pogingVolKauwgom():pogingVol()):poging();
+  console.error(l.kaart.map(r=>'   '+r+'   '+[...r].map(c=>c=='.'?'.':l.k[c]).join('')).join('\n')+(l.plak?'\n   kauwgom: '+JSON.stringify(l.plak):'')+(l.doel?'\n   doel: '+l.doel:'')+(l.volg?'\n   volgorde: '+JSON.stringify(l.volg):''))};
+const uit=[];for(let t=0;t<O.pogingen&&uit.length<O.aantal;t++){const L=O.methode==='redding'?pogingRedding():O.methode==='klim'?pogingKlim():O.methode==='vol'?(O.volgorde?pogingVolExtra():O.kauwgom?pogingVolKauwgom():pogingVol()):poging();
   if(L&&!uit.some(u=>u.kaart.join()===L.kaart.join())){uit.push(L);toon(L);require('fs').writeFileSync(O.uitvoer||'/dev/null',JSON.stringify(uit))}}
 console.error('afgekeurd:',JSON.stringify(reden));console.log(JSON.stringify(uit));
