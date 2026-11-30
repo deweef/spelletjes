@@ -82,6 +82,8 @@ function pogingVol(){const{w,h}=O;const kaart=Array.from({length:h},()=>Array(w)
   const p2=lv2.blokken.map(b=>[b.x,b.y]),g=M.rooster(lv2,p2);
   const meteen=lv2.blokken.filter((b,i)=>M.bereik(lv2,g,i,b.x,b.y).some(([x,y])=>M.uitgang(lv2,g,i,x,y))).length;
   if(meteen<1)return telR('geenBegin');if(meteen>(O.meteenMax||2))return telR('teMakkelijk');
+  // genoeg keus bij de start (anders voelt het als vastzitten): tel de mogelijke eerste zetten
+  if(O.minBegin){let keus=0;lv2.blokken.forEach((b,i)=>{if(!M.vast(lv2,p2,i))keus+=M.bereik(lv2,g,i,b.x,b.y).length-1});if(keus<O.minBegin)return telR('weinigKeus')}
   const r=M.los(lv2,O.maxStaten);if(r.zetten==null)return telR(r.teGroot?'teGroot':'onoplosbaar');
   const extra=r.zetten-lv2.blokken.length;if(extra<(O.extraMin||0)||extra>(O.extraMax??99))return telR('extra'+extra);
   if(O.kauwgom){const zonder=M.los(M.maakLevel({kaart:L.kaart,k,uit}),O.maxStaten);if(zonder.zetten!=null&&zonder.zetten>=r.zetten)return telR('kauwgomZinloos')}
