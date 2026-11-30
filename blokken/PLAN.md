@@ -73,4 +73,12 @@ De voorbeelden zijn alleen ter inspiratie: geen merknamen (ook niet "LEGO"), gee
   beter is dan `noppen_ingestuurd:<naam>`; laatste lijst in `noppen_bord` voor offline. Bij het openen wordt een eerder
   mislukte inzending opnieuw geprobeerd. Geen herstel vanaf het bord (het bord kent alleen het totaal, niet de levels).
   Let op: verandert de `min` van een level, dan verandert ook de sterrentelling.
+- Scorebord aangepast (1 dec, wens Marcel): het aantal zetten te veel staat niet meer op het bord (telt nog wel stil mee bij
+  gelijke sterren). **Scorebord per bord**: na elk level in het eindvenster de top 5 van dat bord (wie in hoeveel zetten).
+  Onderdeel `noppen_<level>` (w1-9 -> `noppen_w1_9`), modus `zetten`, score = 1000 - zetten (hoger is beter, dus geen
+  wijziging aan het script nodig); getoond als zetten. Ingestuurd per level in `noppen_lvIngestuurd:<naam>`; bij het
+  openen wordt wat nog niet ingestuurd is alsnog verstuurd, één voor één. `herstelVanBord`: staat je naam in de top 10
+  van een bord en mis je dat level lokaal (of is het lokaal slechter), dan wordt het teruggezet (alleen verbeteren).
+- Tips/hints: nog niet ingebouwd (zie het gesprek van 1 dec); idee: knop 💡 die de volgende beste zet aanwijst (de
+  oplosser rekent vanaf de huidige stand), maar dan maximaal 2 sterren.
 - Volgende: ideeën voor Wereld 3 (slot + sleutel of regenboogsteen), havenwereld met wisselende deuren.

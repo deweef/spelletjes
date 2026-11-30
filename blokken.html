@@ -49,6 +49,12 @@ h1 span{display:inline-block;padding:0 1px;text-shadow:0 3px 0 rgba(0,0,0,.35)}
 #sterren i{font-style:normal;filter:grayscale(1);opacity:.3}
 #sterren i.aan{filter:none;opacity:1}
 #klaar p{margin:6px 0 12px}
+#lvBord{margin:-2px 0 12px;font-size:14px}
+#lvBord h3{margin:0 0 4px;font-size:14px;color:#6b7290}
+#lvBord ol{list-style:none;margin:0;padding:0}
+#lvBord li{display:flex;justify-content:space-between;padding:3px 10px;border-radius:8px}
+#lvBord li:nth-child(odd){background:#f1f2f7}
+#lvBord li.ik{background:#ffe9a8;font-weight:800}
 @keyframes plop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
 #bord .doos{max-width:420px;margin:14px auto 0;background:rgba(255,255,255,.1);border-radius:18px;padding:12px 16px}
 .bordUitleg{font-size:13px;opacity:.8;margin:4px 0 10px;line-height:1.4}
@@ -91,7 +97,7 @@ h1 span{display:inline-block;padding:0 1px;text-shadow:0 3px 0 rgba(0,0,0,.35)}
 <div class="scherm" id="bord" hidden>
   <h1>🏆 Scorebord</h1>
   <div class="doos bordDoos">
-    <p class="bordUitleg">Totaal aantal sterren van alle levels. Evenveel sterren? Dan wint wie de minste zetten te veel deed.</p>
+    <p class="bordUitleg">Totaal aantal sterren van alle levels.</p>
     <div id="bordLijst"></div>
     <p class="bordUitleg" id="bordMij"></p>
   </div>
@@ -113,6 +119,7 @@ h1 span{display:inline-block;padding:0 1px;text-shadow:0 3px 0 rgba(0,0,0,.35)}
     <h2 id="klaarTitel">Opgeruimd!</h2>
     <div id="sterren"><i>⭐</i><i>⭐</i><i>⭐</i></div>
     <p id="klaarTekst"></p>
+    <div id="lvBord"></div>
     <button class="knop" id="volgende">Volgende ›</button><br>
     <button class="knop grijs" id="nogEens">Nog eens</button>
     <button class="knop grijs" id="naarMenu">Menu</button>
@@ -258,11 +265,28 @@ function instuuren(){const{score}=mijnStand(),sl='noppen_ingestuurd:'+speler;
   if(!speler||!score||score<=(+opslag.lees(sl,'0')||0))return;
   bordHalen(`?actie=opslaan&naam=${encodeURIComponent(speler)}&onderdeel=noppen&modus=sterren&score=${score}`)
     .then(()=>{opslag.zet(sl,String(score));if(!$('bord').hidden)tekenBord()}).catch(()=>{})}
+// Per bord: onderdeel noppen_<level> (w1-9 -> noppen_w1_9), modus 'zetten', score = 1000 - zetten (zodat hoger beter is).
+const lvSleutel=l=>'noppen_'+l.id.replace(/-/g,'_'),lvLijst=l=>(bord&&bord[lvSleutel(l)+'_zetten'])||[];
+let lvIngestuurd={};try{lvIngestuurd=JSON.parse(opslag.lees('noppen_lvIngestuurd:'+speler,'{}'))||{}}catch(e){}
+const lvBewaar=()=>opslag.zet('noppen_lvIngestuurd:'+speler,JSON.stringify(lvIngestuurd));
+function lvInsturen(l){const z=beste[l.id];if(!speler||z==null||z>=1000||(lvIngestuurd[l.id]!=null&&lvIngestuurd[l.id]<=z))return Promise.resolve(false);
+  return bordHalen(`?actie=opslaan&naam=${encodeURIComponent(speler)}&onderdeel=${lvSleutel(l)}&modus=zetten&score=${1000-z}`)
+    .then(()=>{lvIngestuurd[l.id]=z;lvBewaar();return true}).catch(()=>false)}
+// alles wat nog niet ingestuurd is (geen internet gehad, of van voor het scorebord per bord), één voor één
+async function lvAllesInsturen(){for(const l of ALLE)if(beste[l.id]!=null&&!(lvIngestuurd[l.id]<=beste[l.id]))if(!await lvInsturen(l))break}
+// nieuwe telefoon of gewiste browser: gehaalde levels terughalen van de borden (alleen als je in de top 10 staat; alleen verbeteren)
+function herstelVanBord(){if(!speler||!bord)return;let anders=false;
+  for(const l of ALLE){const mij=lvLijst(l).find(x=>String(x.naam).toLowerCase()===speler.toLowerCase());if(!mij)continue;
+    const z=1000-mij.score;if(beste[l.id]==null||z<beste[l.id]){beste[l.id]=z;anders=true}if(!(lvIngestuurd[l.id]<=z)){lvIngestuurd[l.id]=z}}
+  if(anders){bewaar();lvBewaar();if(!$('menu').hidden)toonMenu()}}
+function tekenLvBord(l){const lijst=lvLijst(l).slice(0,5),ik=x=>speler&&String(x.naam).toLowerCase()===speler.toLowerCase();
+  $('lvBord').innerHTML=lijst.length?`<h3>🏆 Top 5 op dit bord</h3><ol>${lijst.map((x,n)=>`<li${ik(x)?' class="ik"':''}><span>${n+1}. ${esc(x.naam)}</span><b>${1000-x.score} zetten</b></li>`).join('')}</ol>`
+    :(speler?'':'<h3>Kies op de startpagina een naam, dan kom je op het scorebord van dit bord.</h3>')}
 const esc=t=>String(t).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
 function tekenBord(){const l=bordLijst(),ik=x=>speler&&String(x.naam).toLowerCase()===speler.toLowerCase();
   $('bordLijst').innerHTML=l.length?`<ol>${l.map(x=>`<li${ik(x)?' class="ik"':''}><span>${esc(x.naam)}</span><b>${Math.floor(x.score/1000)} ⭐</b></li>`).join('')}</ol>`
     :'<p class="bordUitleg">Nog niemand op het scorebord. Haal een level en je staat erop!</p>';
-  const m=mijnStand();$('bordMij').textContent=speler?`${speler}: ${m.sterren} ⭐ (${m.teVeel} ${m.teVeel===1?'zet':'zetten'} te veel).`:
+  const m=mijnStand();$('bordMij').textContent=speler?`${speler}: ${m.sterren} ⭐`:
     'Kies op de startpagina bij "Wie speelt er?" een naam, dan kom jij er ook op.'}
 
 // ===== Kleuren: vulling, donker, licht =====
@@ -464,6 +488,8 @@ $('opnieuw').onclick=()=>{if(huidig!=null)start(huidig)};
 const LOF=['Opgeruimd staat netjes!','Strak werk!','Geen steentje meer om op te trappen.','Dat ging soepel.','Netjes, hoor!'];
 function klaar(){if(klaarGemeld||!spelt)return;klaarGemeld=true;geluid('klaar');
   const s=sterrenVoor(L,zetten),oud=beste[L.id];if(oud==null||zetten<oud){beste[L.id]=zetten;bewaar();instuuren()}
+  // top 5 van dit bord: eerst de bewaarde lijst, daarna vers (na insturen, of gewoon opnieuw ophalen)
+  const dit=L;tekenLvBord(dit);lvInsturen(dit).then(ok=>ok||bordHalen()).then(()=>{if(L===dit&&!$('klaar').hidden)tekenLvBord(dit)}).catch(()=>{});
   $('klaarTitel').textContent=s===3?'Perfect!':lv.doel>=0?'Verhuisd!':'Opgeruimd!';
   $('sterren').innerHTML=[0,1,2].map(n=>`<i class="${n<s?'aan':''}">⭐</i>`).join('');
   const extra=zetten-L.min,pa=s===3?kies(lv.doel>=0?['Gelukt! Pa ploft meteen neer met een biertje.','Zonder één schram door de deur. Pa is trots.','Verhuizen kan Pa niet beter.']:
@@ -479,7 +505,7 @@ function lus(t){const dt=Math.min(.05,(t-vorige)/1000);vorige=t;if(spelt&&lv)tek
 requestAnimationFrame(lus);
 toonMenu();
 // scorebord ophalen; lukte insturen eerder niet (geen internet), dan nu alsnog
-bordHalen().then(()=>instuuren()).catch(()=>instuuren());
+bordHalen().then(()=>{herstelVanBord();instuuren();lvAllesInsturen()}).catch(()=>{instuuren()});
 window.__test={get lv(){return lv},get pos(){return pos},get zetten(){return zetten},start,get cs(){return cs},get ox(){return ox},get oy(){return oy},get cvTop(){return cvTop}};
 </script>
 </body>
