@@ -81,4 +81,8 @@ De voorbeelden zijn alleen ter inspiratie: geen merknamen (ook niet "LEGO"), gee
   van een bord en mis je dat level lokaal (of is het lokaal slechter), dan wordt het teruggezet (alleen verbeteren).
 - Tips/hints: nog niet ingebouwd (zie het gesprek van 1 dec); idee: knop 💡 die de volgende beste zet aanwijst (de
   oplosser rekent vanaf de huidige stand), maar dan maximaal 2 sterren.
+- 1 dec: Marcel liep vast bij w1-8 "Twee klodders" (volle kaart, 23 zetten, weinig keus bij de start), maar vond het met de
+  volgorde wel: het level blijft zoals het is. Belangrijk inzicht: **er bestaan geen doodlopende standen** (schuiven is altijd
+  terug te draaien en een steen eruit maakt het bord alleen leger), dus vastlopen = de volgende zet niet zien. De oplosser kan
+  nu ook de zetten teruggeven (`los(lv,max,{pad:true,vanaf})`), handig voor een tip-knop als die er ooit komt.
 - Volgende: ideeën voor Wereld 3 (slot + sleutel of regenboogsteen), havenwereld met wisselende deuren.
