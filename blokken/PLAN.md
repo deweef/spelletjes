@@ -18,6 +18,11 @@ De voorbeelden zijn alleen ter inspiratie: geen merknamen (ook niet "LEGO"), gee
   kauwgomsteen (zit vast tot er 2 andere weg zijn), slot + sleutel, regenboogsteen (past in elke bak),
   verfpot (verft de buursteen), later de kat die over het bord loopt.
 - Later misschien: havenwereld met uitgangen die van kleur wisselen (thema B).
+- Idee uit `voorbeeld/voorbeeld-4.jpg` (30 nov, reclame "I can't reach yellow"): **reddingslevels**. Eén groot stuk moet
+  eruit (daar wijst een pijl naar), de rest hoeft niet weg. Er zijn ook stenen zonder deur (zwart) die alleen opzij kunnen.
+  Eigen draai: "Pa's luchtbed moet naar zolder" / "de bank moet erdoor"; het level is klaar zodra dat ene stuk door de
+  deur is. Voor de oplosser is dat makkelijk: klaar = dat stuk is weg (in plaats van: bord leeg). Kan als losse levels
+  tussendoor in elke wereld, of als eigen wereld.
 
 ## Regels in het spel
 - Slepen met de vinger (of muis): de steen volgt de vinger vakje voor vakje over lege vakjes en stopt tegen andere stenen.
