@@ -98,6 +98,10 @@ De voorbeelden zijn alleen ter inspiratie: geen merknamen (ook niet "LEGO"), gee
   pakjes), 9-12 **chocoladeletters**: reddingslevels met een bruine letter als doel (kleur `c`), A van Anja (9 zetten),
   D van Dana (10), M van Marcel (12), eindbaas B van Ben (14). Lettervormen `LA`, `LB`, `LD`, `LM` in de levelmaker
   (`"doelKleur":"c"`); gaatjes in een letter blijven altijd leeg (een steentje daarin kan nooit meer weg).
+- **Werelden gewisseld** (1 dec, wens Marcel): Pakjesavond is nu Wereld 2 en Verhuisdag Wereld 3. De level-id's zijn vaste
+  codes voor voortgang en scorebord en zijn NIET hernoemd: Pakjesavond = `w3-1..12`, Verhuisdag = `w2-1..10`. De volgorde in
+  het spel komt uit de volgorde van `WERELDEN`. Een level dat je al gehaald hebt blijft open (`open()`), ook als het level
+  ervoor (door de nieuwe volgorde) nog niet gehaald is.
 - **Ideeënlijst** (1 dec, met Marcel):
   1. Chocoladeletters (reddingslevels met een bruine letter als doel, letters van de namen B/D/M/A, samen een woord) — als slot
      van Pakjesavond. Advies: als eerste.
