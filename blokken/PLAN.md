@@ -102,6 +102,8 @@ De voorbeelden zijn alleen ter inspiratie: geen merknamen (ook niet "LEGO"), gee
   codes voor voortgang en scorebord en zijn NIET hernoemd: Pakjesavond = `w3-1..12`, Verhuisdag = `w2-1..10`. De volgorde in
   het spel komt uit de volgorde van `WERELDEN`. Een level dat je al gehaald hebt blijft open (`open()`), ook als het level
   ervoor (door de nieuwe volgorde) nog niet gehaald is.
+- **Pakjesavond is een bonuswereld** (1 dec, wens Marcel; `bonus:true` in `WERELDEN`): level 1 staat voor iedereen open,
+  daarna op volgorde. De wereld erna (Verhuisdag) wacht niet op de bonus maar op Opruimdag. Regel in `open()`.
 - **Ideeënlijst** (1 dec, met Marcel):
   1. Chocoladeletters (reddingslevels met een bruine letter als doel, letters van de namen B/D/M/A, samen een woord) — als slot
      van Pakjesavond. Advies: als eerste.

@@ -241,7 +241,7 @@ const WERELDEN=[
 {id:'w1-9',naam:'Eindbaas: de zolder',tip:'De hele zolder, en die kauwgom laat pas heel laat los. Als dit lukt, mag je de rest van de dag op de bank. Ik ook.',kaart:["AABBC.", "DEEBCF", "GGE.CF", "HIIJJJ", "HII.JK", "HLLLKK"],k:{A:'o',B:'z',C:'g',D:'o',E:'o',F:'o',G:'g',H:'z',I:'g',J:'n',K:'n',L:'z'},plak:{J:5},uit:[{kant:'links',van:2,tot:4,k:'g'},{kant:'onder',van:2,tot:5,k:'z'},{kant:'rechts',van:2,tot:4,k:'n'},{kant:'boven',van:1,tot:3,k:'o'}],min:22}
 ]},
 // Let op: de level-id's (w2-.., w3-..) zijn vaste codes voor voortgang en scorebord; Pakjesavond (w3-..) staat sinds 1 dec als Wereld 2 vóór Verhuisdag (w2-..).
-{naam:'Wereld 2: Pakjesavond',uitleg:'Pakjes met een letter moeten op volgorde de zak in: eerst A, dan B, dan C. Tot slot de chocoladeletters van de hele familie.',pa:true,levels:[
+{naam:'Wereld 2: Pakjesavond 🎁 bonus',bonus:true,uitleg:'Altijd open, ook als je nog niet zo ver bent. Pakjes met een letter moeten op volgorde de zak in: eerst A, dan B, dan C. Tot slot de chocoladeletters van de hele familie.',pa:true,levels:[
 {id:'w3-1',naam:'Pakjesavond',tip:'Pakjes met een letter gaan op volgorde de zak in: eerst A, dan B. De rest mag gewoon naar buiten.',kaart:["AA.BC", "DEEBC", "FEEBC", "GGHII", "G.HHI"],k:{A:'g',B:'g',C:'z',D:'g',E:'g',F:'r',G:'g',H:'z',I:'g'},volg:{I:1,E:2},uit:[{kant:'boven',van:2,tot:4,k:'g'},{kant:'links',van:1,tot:3,k:'z'},{kant:'onder',van:0,tot:1,k:'r'}],min:12},
 {id:'w3-2',naam:'Drie pakjes',tip:'A, B, C. Zelfs ik kan tot drie tellen. Meestal.',kaart:["ABBCC", "ABBCC", "ADDDE", "F.GGE", "FF.GH"],k:{A:'g',B:'b',C:'g',D:'o',E:'b',F:'b',G:'b',H:'b'},volg:{D:1,G:2,A:3},uit:[{kant:'links',van:0,tot:1,k:'b'},{kant:'rechts',van:0,tot:3,k:'g'},{kant:'links',van:3,tot:3,k:'o'}],min:12},
 {id:'w3-3',naam:'Zak vol',tip:'De zak zit propvol. Wie heeft er nou weer een fiets gevraagd?',kaart:["AABBB", "CADDD", "C.EEF", "GHHEF", "GHH.F", "GIIIJ"],k:{A:'w',B:'p',C:'b',D:'p',E:'w',F:'b',G:'w',H:'b',I:'p',J:'w'},volg:{F:1,H:2,D:3},uit:[{kant:'onder',van:0,tot:1,k:'w'},{kant:'links',van:3,tot:5,k:'b'},{kant:'rechts',van:4,tot:5,k:'p'}],min:13},
@@ -279,7 +279,13 @@ let beste={};try{beste=JSON.parse(opslag.lees(SL('beste'),opslag.lees('noppen_be
 const bewaar=()=>opslag.zet(SL('beste'),JSON.stringify(beste));
 const ALLE=WERELDEN.flatMap((w,wi)=>w.levels.map(l=>Object.assign(l,{wereld:wi})));
 const sterrenVoor=(l,z)=>z<=l.min?3:z<=l.min+Math.max(2,Math.ceil(l.min*.3))?2:1;
-const open=i=>i===0||beste[ALLE[i-1].id]!=null||beste[ALLE[i].id]!=null;  // een level dat je al gehaald hebt blijft open
+// Welke levels zijn open? Een gehaald level blijft open. Binnen een wereld op volgorde. Het eerste level van een
+// bonuswereld (bonus:true) is altijd open; de wereld na een bonuswereld wacht niet op de bonus maar op de wereld ervoor.
+function open(i){const l=ALLE[i];if(i===0||beste[l.id]!=null)return true;const w=WERELDEN[l.wereld];
+  if(w.levels[0]!==l)return beste[ALLE[i-1].id]!=null;
+  if(w.bonus)return true;
+  for(let v=l.wereld-1;v>=0;v--)if(!WERELDEN[v].bonus){const lv=WERELDEN[v].levels;return beste[lv[lv.length-1].id]!=null}
+  return true}
 
 // ===== Familiescorebord (zelfde Google-script als Fladderfeest, extra/scorebord.gs) =====
 // Insturen: onderdeel 'noppen', modus 'sterren', score = sterren*1000 + (999 - zetten te veel). Het script houdt per naam de hoogste.
