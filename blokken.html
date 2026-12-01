@@ -572,7 +572,7 @@ function klaar(){if(klaarGemeld||!spelt)return;klaarGemeld=true;geluid('klaar');
     `Pa trapte ${extra} keer op een steentje. ${s===2?'Hij overleeft het wel.':'Hij hinkt naar de bank.'}`;
   $('klaarTekst').textContent=tipGebruikt?`${zetten} zetten, met hulp van een tip. Met een tip krijg je hooguit 2 sterren; probeer het nog eens zonder!`:
     `${zetten} zetten${s===3?' (het minimum!)':`, het kan in ${L.min}`}. ${metPa()?pa:kies(LOF)}`;
-  $('volgende').hidden=huidig>=ALLE.length-1;$('klaar').hidden=false}
+  $('volgende').hidden=huidig>=ALLE.length-1||!open(huidig+1);/* alleen als het volgende level ook open is */$('klaar').hidden=false}
 $('volgende').onclick=()=>start(huidig+1);$('nogEens').onclick=()=>start(huidig);$('naarMenu').onclick=toonMenu;
 
 // ===== Lus =====
