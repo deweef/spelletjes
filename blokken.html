@@ -134,6 +134,7 @@ h1 span{display:inline-block;padding:0 1px;text-shadow:0 3px 0 rgba(0,0,0,.35)}
 // Een level: { naam, kaart:["AABB",...], k:{A:'r',B:'b'}, uit:[{kant:'boven'|'onder'|'links'|'rechts', van, tot, k}], min,
 //   plak:{C:2} (kauwgomsteen: zit vast tot er zoveel andere stenen weg zijn),
 //   volg:{C:1,F:2} (pakjes: moeten op volgorde naar buiten, eerst 1 = A, dan 2 = B, ...; stenen zonder letter altijd),
+//   uit met maat:true = maatdeur (steen moet precies zo breed zijn), k:'x' = grijze maatdeur voor elke kleur,
 //   doel:'A' (reddingslevel: klaar zodra steen A door zijn deur is; stenen zonder deur van hun kleur kunnen alleen opzij) }
 const RICHTING={boven:[0,-1],onder:[0,1],links:[-1,0],rechts:[1,0]};
 function maakLevel(L){
@@ -155,8 +156,13 @@ function vrij(lv,g,i,x,y){for(const[cx,cy]of lv.blokken[i].cellen){const X=x+cx,
   if(X<0||Y<0||X>=lv.w||Y>=lv.h)return false;const v=g[Y*lv.w+X];if(v!==-1&&v!==i)return false}return true}
 // kan blok i op (x,y) door een uitgang? Dan geeft dit die uitgang terug. Hij moet de rand raken, smal genoeg zijn
 // en de weg naar buiten moet vrij zijn.
-function uitgang(lv,g,i,x,y){const b=lv.blokken[i];
-  for(const u of lv.uit){if(u.k!==b.k)continue;const[dx,dy]=RICHTING[u.kant];let raakt=false,past=true;
+// Maatdeur (maat:true): alleen een steen die precies zo breed is als de deur. Grijze deur (k:'x'): elke kleur, altijd een maatdeur.
+// negeerMaat: doe alsof de maat niet uitmaakt (om in het spel te zien dat een steen bijna door een deur kon).
+function breedte(b,u){const hor=u.kant==='boven'||u.kant==='onder',v=b.cellen.map(c=>c[hor?0:1]);return Math.max(...v)-Math.min(...v)+1}
+function deurPast(b,u,negeerMaat){if(u.k!=='x'&&u.k!==b.k)return false;const n=breedte(b,u),d=u.tot-u.van+1;
+  return n<=d&&(negeerMaat||!(u.maat||u.k==='x')||n===d)}
+function uitgang(lv,g,i,x,y,negeerMaat){const b=lv.blokken[i];
+  for(const u of lv.uit){if(!deurPast(b,u,negeerMaat))continue;const[dx,dy]=RICHTING[u.kant];let raakt=false,past=true;
     for(const[cx,cy]of b.cellen){const X=x+cx,Y=y+cy,langs=dx?Y:X;if(langs<u.van||langs>u.tot){past=false;break}
       if((dx===1&&X===lv.w-1)||(dx===-1&&X===0)||(dy===1&&Y===lv.h-1)||(dy===-1&&Y===0))raakt=true;
       let XX=X+dx,YY=Y+dy;while(XX>=0&&YY>=0&&XX<lv.w&&YY<lv.h){const v=g[YY*lv.w+XX];if(v!==-1&&v!==i){past=false;break}XX+=dx;YY+=dy}
@@ -266,6 +272,19 @@ const WERELDEN=[
 {id:'w2-8',naam:'Krappe gang',tip:'Krappe gang, veel dozen. Ik hou de deur wel open.',kaart:["BBBCCD", "AAEFCD", "AAEE.D", "AAGG.H", "AAGIJH", "KKII.H"],k:{A:'g',B:'k',C:'r',D:'z',E:'k',F:'r',G:'z',H:'k',I:'r',J:'r',K:'p'},doel:'A',uit:[{kant:'onder',van:1,tot:2,k:'g'},{kant:'links',van:4,tot:5,k:'r'},{kant:'rechts',van:3,tot:5,k:'z'},{kant:'rechts',van:1,tot:2,k:'p'}],min:13},
 {id:'w2-9',naam:'De E van Eten',tip:'Een gele E. Van Eten. Die gaat mee naar de nieuwe keuken.',kaart:["BAAACD", "EAFFCC", "GAAAHH", ".AIIJH", "KAAAJJ", "KLLLMN"],k:{A:'g',B:'z',C:'z',D:'k',E:'n',F:'z',G:'z',H:'b',I:'k',J:'k',K:'z',L:'k',M:'k',N:'k'},doel:'A',uit:[{kant:'boven',van:0,tot:2,k:'g'},{kant:'links',van:1,tot:2,k:'z'},{kant:'links',van:3,tot:4,k:'n'},{kant:'boven',van:3,tot:4,k:'b'}],min:15},
 {id:'w2-10',naam:'Eindbaas: de verhuiswagen',tip:'Eerst die gele kast de wagen in. Er zit natuurlijk weer kauwgom aan. Daarna: patat!',kaart:["BBCCDD", "E.FCDG", "HIFAJA", "IIFAAA", "KKKL.M", "NNNL.M"],k:{A:'g',B:'k',C:'b',D:'k',E:'o',F:'b',G:'r',H:'r',I:'b',J:'z',K:'o',L:'o',M:'k',N:'z'},plak:{G:4},doel:'A',uit:[{kant:'boven',van:3,tot:5,k:'g'},{kant:'links',van:2,tot:4,k:'b'},{kant:'boven',van:0,tot:2,k:'o'},{kant:'links',van:5,tot:5,k:'r'},{kant:'rechts',van:2,tot:3,k:'z'}],min:16}
+]},
+{naam:'Wereld 4: De kledingkast',uitleg:'Maatdeuren! Een deur met stippen laat alleen een steen door die precies zo breed is: ● ● is maat 2. Grijze deuren zijn voor elke kleur, als de maat klopt. Tot slot de regenboogkamer.',pa:true,levels:[
+{id:'w4-1',naam:'Maatje S, maatje M',tip:'Kijk naar de stippen op de deur: ● ● laat alleen een steen door die precies 2 breed is. Niet smaller, niet breder.',kaart:["A.C", "BBC", "..."],k:{A:'r',B:'r',C:'r'},uit:[{kant:'boven',van:0,tot:1,k:'r',maat:true},{kant:'rechts',van:2,tot:2,k:'r',maat:true},{kant:'links',van:1,tot:2,k:'r',maat:true}],min:3},
+{id:'w4-2',naam:'De grijze deur',tip:'Een grijze deur laat elke kleur door, als de maat maar precies klopt.',kaart:["CC.", "A.B", "A.B"],k:{A:'r',B:'b',C:'r'},uit:[{kant:'boven',van:0,tot:0,k:'r',maat:true},{kant:'rechts',van:0,tot:1,k:'b',maat:true},{kant:'onder',van:1,tot:2,k:'x'}],min:3},
+{id:'w4-3',naam:'De sokkenla',tip:'Elke sok zoekt zijn maatje. Deze stenen ook.',kaart:["ABCC", "ABD.", "EEF."],k:{A:'r',B:'r',C:'b',D:'r',E:'b',F:'r'},uit:[{kant:'boven',van:0,tot:1,k:'b'},{kant:'onder',van:2,tot:2,k:'r',maat:true}],min:8},
+{id:'w4-4',naam:'Truien op stapel',tip:'Twee deuren voor jou? Kies de deur die het beste uitkomt.',kaart:["AABC", "DEBC", "DEFF", "GGHI"],k:{A:'p',B:'w',C:'p',D:'w',E:'p',F:'w',G:'w',H:'w',I:'p'},uit:[{kant:'links',van:0,tot:2,k:'w'},{kant:'rechts',van:1,tot:2,k:'p',maat:true},{kant:'rechts',van:0,tot:0,k:'x'}],min:12},
+{id:'w4-5',naam:'Het hanggedeelte',tip:'Grijs is de deur voor iedereen. Maar alleen in de goede maat.',kaart:["AABB", "CDEF", "CDGF", "HIJJ"],k:{A:'w',B:'w',C:'p',D:'p',E:'p',F:'p',G:'p',H:'w',I:'w',J:'w'},uit:[{kant:'boven',van:1,tot:1,k:'p',maat:true},{kant:'onder',van:0,tot:2,k:'w'},{kant:'links',van:2,tot:2,k:'x'}],min:13},
+{id:'w4-6',naam:'De onderbroekenla',tip:'Niet te strak, niet te wijd. Precies goed.',kaart:["ABCD", "AECD", "FGHI", "JGKK"],k:{A:'w',B:'w',C:'z',D:'w',E:'z',F:'w',G:'z',H:'z',I:'w',J:'w',K:'w'},uit:[{kant:'rechts',van:0,tot:2,k:'z'},{kant:'boven',van:1,tot:1,k:'w',maat:true},{kant:'onder',van:0,tot:1,k:'x'}],min:16},
+{id:'w4-7',naam:'Pa\'s feestoverhemd',tip:'Past nog. Zegt hij. Als hij zijn buik inhoudt.',kaart:["AAABB", "CCCDE", "FGGDH", "FI.JH"],k:{A:'g',B:'r',C:'g',D:'g',E:'p',F:'p',G:'g',H:'g',I:'p',J:'p'},uit:[{kant:'rechts',van:0,tot:2,k:'p'},{kant:'onder',van:2,tot:3,k:'r',maat:true},{kant:'boven',van:2,tot:2,k:'g',maat:true},{kant:'rechts',van:3,tot:3,k:'x'}],min:16},
+{id:'w4-8',naam:'De schoenendoos',tip:'Wie heeft er nou drie paar sportschoenen nodig?',kaart:["A.BCD", "EEEFD", "GHHHI", "JKKLI"],k:{A:'b',B:'r',C:'r',D:'b',E:'b',F:'b',G:'r',H:'r',I:'b',J:'r',K:'r',L:'o'},uit:[{kant:'rechts',van:0,tot:1,k:'r'},{kant:'links',van:1,tot:2,k:'o'},{kant:'boven',van:1,tot:1,k:'b',maat:true},{kant:'rechts',van:2,tot:2,k:'x'},{kant:'rechts',van:3,tot:3,k:'x'}],min:17},
+{id:'w4-9',naam:'Winterjassen',tip:'Dikke jassen, smalle deurtjes. Denk eerst even na.',kaart:["ABBCD", "AEEED", "FFGH.", "IJKKK"],k:{A:'b',B:'b',C:'o',D:'z',E:'z',F:'z',G:'o',H:'o',I:'b',J:'z',K:'b'},uit:[{kant:'rechts',van:1,tot:2,k:'b'},{kant:'onder',van:0,tot:3,k:'z'},{kant:'boven',van:2,tot:2,k:'o',maat:true},{kant:'links',van:1,tot:3,k:'x'}],min:21},
+{id:'w4-10',naam:'De regenboogkamer',tip:'Zes kleuren, elk een eigen deurtje. Let op de stippen!',kaart:["AABCC", "DDEFG", "HIEFG", "H.JJK"],k:{A:'p',B:'b',C:'b',D:'p',E:'r',F:'g',G:'z',H:'o',I:'p',J:'z',K:'b'},uit:[{kant:'onder',van:2,tot:4,k:'b'},{kant:'links',van:0,tot:2,k:'z'},{kant:'boven',van:1,tot:2,k:'o'},{kant:'onder',van:0,tot:0,k:'r',maat:true},{kant:'links',van:3,tot:3,k:'p',maat:true},{kant:'rechts',van:1,tot:2,k:'g',maat:true}],min:20},
+{id:'w4-11',naam:'Eindbaas: de regenboogkast',tip:'Zeven kleuren! Wie dit opruimt mag de rest van de week op de bank.',kaart:["ABBBC", "ADEFC", "ADEFG", "HDIII", "HJJJ."],k:{A:'p',B:'r',C:'r',D:'z',E:'b',F:'p',G:'n',H:'w',I:'o',J:'r'},uit:[{kant:'rechts',van:0,tot:1,k:'b'},{kant:'links',van:1,tot:1,k:'n',maat:true},{kant:'onder',van:2,tot:4,k:'r'},{kant:'links',van:3,tot:3,k:'o',maat:true},{kant:'boven',van:0,tot:0,k:'w',maat:true},{kant:'boven',van:3,tot:4,k:'p'},{kant:'onder',van:0,tot:0,k:'z'}],min:16}
 ]}
 ];
 </script>
@@ -328,7 +347,7 @@ function tekenBord(){const l=bordLijst(),ik=x=>speler&&String(x.naam).toLowerCas
 const KLEUR={r:['#f0483e','#b8291f','#ff8a80'],b:['#2e9bf0','#1a68ad','#7cc6ff'],g:['#ffc21a','#c98a00','#ffe48a'],
   n:['#5ac43a','#358a1f','#9be678'],p:['#ff5fae','#c9367f','#ffa6d3'],o:['#ff8a1f','#c45a00','#ffb978'],
   z:['#9b59e8','#6631b0','#c9a0ff'],w:['#f2f2f5','#b9b9c4','#ffffff'],k:['#43434f','#25252d','#6b6b7a'],
-  c:['#8a5530','#5a3418','#b98058']};  // c = chocolade (Pakjesavond)
+  c:['#8a5530','#5a3418','#b98058'],x:['#a3a3ad','#70707c','#d4d4dc']};  // x = grijze maatdeur (Kledingkast)  // c = chocolade (Pakjesavond)
 
 // ===== Menu =====
 const $=id=>document.getElementById(id);
@@ -370,6 +389,8 @@ const PA_SVG=`<svg viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27
 <circle cx="21" cy="27.4" r="1.6" fill="#2b2b2b"/><circle cx="33" cy="27.4" r="1.6" fill="#2b2b2b"/>
 <path d="M13.6 32Q15 45 27 45.5Q39 45 40.4 32Q38.5 40 33 40.5Q30 37.5 27 38.5Q24 37.5 21 40.5Q15.5 40 13.6 32Z" fill="#5b3a21" opacity=".9"/>
 <path d="M22.5 41q4.5 2.6 9 0" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>`;
+const PAST_KLEIN=['Te smal! Deze deur wil precies # breed.','Hij slobbert. Dit deurtje is maat #.','Nee, dit is een deur voor maat #. Jij bent een maatje kleiner.'];
+const PAST_GROOT=['Past niet! Dan ben je gegroeid, niet de kast gekrompen.','Te breed! Dit deurtje is maat #.','Inademen helpt niet, dit deurtje is maar # breed.'];
 const AU=['AU!','AU! Mijn teen!','AAAH, die nop!','Wie legt dit hier?!','Au au au...','Mijn voetzool!','Dat doet ZEER!','AU! Waarom altijd blote voeten...'];
 const kies=a=>a[Math.floor(Math.random()*a.length)];
 let paTimer=null;
@@ -443,8 +464,13 @@ function teken(dt){
     if(lv.doel>=0&&u.k===lv.blokken[lv.doel].k&&pos[lv.doel]){ctx.save();ctx.globalAlpha=.35+.35*Math.sin(performance.now()/250);
       ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.strokeRect(x-3,y-3,w+6,h+6);ctx.restore()}
     ctx.fillStyle=d;ctx.fillRect(x,y,w,h);ctx.fillStyle=duw?l:f;ctx.fillRect(x+2,y+2,w-4,h-4);
+    const[dx,dy]=RICHTING[u.kant],mx=x+w/2,my=y+h/2,s=rand*.32;
+    if(u.maat||u.k==='x'){// maatdeur: één stip per vakje breedte
+      const n=u.tot-u.van+1;ctx.fillStyle=u.k==='w'?'#5a5a6a':'rgba(255,255,255,.95)';ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=1.5;
+      for(let j=0;j<n;j++){const t=(j+.5)*cs-2,px=dy?x+t:mx,py=dx?y+t:my;ctx.beginPath();ctx.arc(px,py,Math.max(3,rand*.2),0,7);ctx.fill();ctx.stroke()}
+      continue}
     // pijltje naar buiten
-    const[dx,dy]=RICHTING[u.kant],mx=x+w/2,my=y+h/2,s=rand*.32;ctx.fillStyle='rgba(255,255,255,.9)';ctx.beginPath();
+    ctx.fillStyle='rgba(255,255,255,.9)';ctx.beginPath();
     ctx.moveTo(mx+dx*s,my+dy*s);ctx.lineTo(mx-dx*s*.6-dy*s,my-dy*s*.6-dx*s);ctx.lineTo(mx-dx*s*.6+dy*s,my-dy*s*.6+dx*s);ctx.fill()}
   // blokken (het gesleepte blok als laatste, die ligt erbovenop)
   const k=Math.min(1,dt*22),volg=lv.blokken.map((b,i)=>i).sort((a,b)=>(sleep&&sleep.i===a)-(sleep&&sleep.i===b));
@@ -484,7 +510,7 @@ function tekenKauwgom(b,X,Y,n){const[cx,cy]=midden(b),x=X+cx*cs,y=Y+cy*cs,r=cs*.
   ctx.fillStyle='#ff7fbf';vorm();ctx.fill();ctx.restore();ctx.strokeStyle='#fff';ctx.lineWidth=Math.max(2,cs*.05);vorm();ctx.stroke();
   ctx.fillStyle='rgba(255,255,255,.5)';ctx.beginPath();ctx.ellipse(x-r*.35,y-r*.3,r*.25,r*.13,-.5,0,7);ctx.fill();
   ctx.fillStyle='#7a1e4f';ctx.font=`900 ${Math.round(cs*.32)}px system-ui,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(n,x,y+1)}
-function tekenPijl(b,X,Y){const u=lv.uit.find(v=>v.k===b.k);if(!u)return;const[dx,dy]=RICHTING[u.kant],[cx,cy]=midden(b),x=X+cx*cs,y=Y+cy*cs;
+function tekenPijl(b,X,Y){const u=lv.uit.find(v=>deurPast(b,v));if(!u)return;const[dx,dy]=RICHTING[u.kant],[cx,cy]=midden(b),x=X+cx*cs,y=Y+cy*cs;
   const s=cs*(.42+.05*Math.sin(performance.now()/200)),px=-dy,py=dx;ctx.save();ctx.lineJoin='round';
   ctx.beginPath();ctx.moveTo(x+dx*s,y+dy*s);ctx.lineTo(x+px*s*.8,y+py*s*.8);ctx.lineTo(x+px*s*.32,y+py*s*.32);ctx.lineTo(x+px*s*.32-dx*s*.8,y+py*s*.32-dy*s*.8);
   ctx.lineTo(x-px*s*.32-dx*s*.8,y-py*s*.32-dy*s*.8);ctx.lineTo(x-px*s*.32,y-py*s*.32);ctx.lineTo(x-px*s*.8,y-py*s*.8);ctx.closePath();
@@ -529,6 +555,9 @@ cv.addEventListener('pointermove',e=>{if(!sleep||e.pointerId!==sleep.id)return;c
   if(u&&!magUit(lv,pos,i)){const[dx,dy]=RICHTING[u.kant];if((fx-x)*dx+(fy-y)*dy>.3&&!sleep.nee){sleep.nee=1;geluid('bonk');anim[i].schud=.35;
     const vlg=lv.blokken.filter((b,j)=>b.volg&&pos[j]).map(b=>b.volg).sort((a,b)=>a-b)[0];
     if(metPa())paZegt(`Ho! Eerst pakje ${LETTER(vlg)}, dan pas ${LETTER(lv.blokken[i].volg)}.`)}u=null}
+  // maatdeur waar hij niet precies in past: bonk
+  if(!u){const m=uitgang(lv,rooster(lv,pos),i,x,y,true);if(m){const[dx,dy]=RICHTING[m.kant];if((fx-x)*dx+(fy-y)*dy>.3&&!sleep.nee){sleep.nee=1;geluid('bonk');anim[i].schud=.35;
+    const n=breedte(lv.blokken[i],m),d=m.tot-m.van+1;if(metPa())paZegt(kies(n<d?PAST_KLEIN:PAST_GROOT).replace('#',d))}}}
   if(u){const[dx,dy]=RICHTING[u.kant],b=lv.blokken[i],diep=1+Math.max(...b.cellen.map(c=>dx?c[0]:c[1])),over=(fx-x)*dx+(fy-y)*dy;
     if(over>0){sleep.u=u;sleep.over=Math.min(over,diep);if(over>=diep/2)laatGaan(i,u)}}});
 function loslaten(e){if(!sleep||e.pointerId!==sleep.id)return;const i=sleep.i;

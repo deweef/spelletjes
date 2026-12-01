@@ -104,7 +104,16 @@ De voorbeelden zijn alleen ter inspiratie: geen merknamen (ook niet "LEGO"), gee
   ervoor (door de nieuwe volgorde) nog niet gehaald is.
 - **Pakjesavond is een bonuswereld** (1 dec, wens Marcel; `bonus:true` in `WERELDEN`): level 1 staat voor iedereen open,
   daarna op volgorde. De wereld erna (Verhuisdag) wacht niet op de bonus maar op Opruimdag. Regel in `open()`.
-- **Ideeënlijst** (1 dec, met Marcel):
+- **Wereld 4 De kledingkast** (1 dec, idee Marcel: maatdeuren; ids `w4-1..11`, met Pa): een deur met stippen
+  (`maat:true` in `uit`) laat alleen een steen door die *precies* zo breed is als de deur (breedte = hoe breed de steen is
+  langs die rand: een liggende 2x1 past door een zijdeur van maat 1). Grijze deur = `k:'x'`: elke kleur, altijd een
+  maatdeur. Regel in `deurPast()`/`breedte()` in de motor; `uitgang(...,negeerMaat)` ziet dat een steen *bijna* paste:
+  dan bonk en Pa ("Te smal! Deze deur wil precies 2 breed.", "Past niet! Dan ben je gegroeid, niet de kast gekrompen.").
+  Levels 1-2 met de hand (uitleg maatdeur, uitleg grijze deur), 3-9 levelmaker (`"maat":2,"grijs":1` = zoveel keer
+  een deur een maatdeur maken of een grijze erbij zetten, steeds de keuze die de meeste zetten kost; `"zonder":"k"`: geen
+  zwarte stenen, die lijken op de grijze deur), 8 tot 21 zetten. Slot: **regenboogkamer** (6 kleuren, 20 zetten) en
+  eindbaas **regenboogkast** (7 kleuren, 16 zetten, optie `"alleKleuren":1`). Wit deurtje heeft donkere stippen.
+- **Ideeënlijst** (1 dec, met Marcel; 1-3 zijn gedaan):
   1. Chocoladeletters (reddingslevels met een bruine letter als doel, letters van de namen B/D/M/A, samen een woord) — als slot
      van Pakjesavond. Advies: als eerste.
   2. Maatdeuren (idee Marcel): deur met stippen laat alleen een steen door die *precies* zo breed is; eventueel grijze

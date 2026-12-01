@@ -65,11 +65,12 @@ function poging(){const{w,h}=O;
 // Methode 'vol': vul het hele bord met stenen (op een paar lege vakjes na) en kijk of het oplosbaar is.
 function pogingVol(){const{w,h}=O;const kaart=Array.from({length:h},()=>Array(w).fill(null)),k={};
   const leeg=O.leeg||0;for(let n=0;n<leeg;n++)kaart[Math.floor(rnd()*h)][Math.floor(rnd()*w)]='.';
-  const kleuren=[...KL].sort(()=>rnd()-.5).slice(0,O.kleuren),vormen=O.vormen.split(',');let n=0;
+  const kleuren=KL.filter(c=>!(O.zonder||'').includes(c)).sort(()=>rnd()-.5).slice(0,O.kleuren),vormen=O.vormen.split(',');let n=0;
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){if(kaart[y][x])continue;
     let v=null;for(let t=0;t<12&&!v;t++){const c=VORMEN[kies(vormen)],a=c.slice().sort((p,q)=>p[1]-q[1]||p[0]-q[0])[0];
       const ok=c.every(([cx,cy])=>{const X=x+cx-a[0],Y=y+cy-a[1];return X>=0&&Y>=0&&X<w&&Y<h&&!kaart[Y][X]});if(ok)v=c.map(([cx,cy])=>[x+cx-a[0],y+cy-a[1]])}
-    if(!v)v=[[x,y]];const L=LETTERS[n++];if(!L)return telR('teVeel');v.forEach(([X,Y])=>kaart[Y][X]=L);k[L]=kies(kleuren)}
+    if(!v)v=[[x,y]];const L=LETTERS[n++];if(!L)return telR('teVeel');v.forEach(([X,Y])=>kaart[Y][X]=L);k[L]=O.alleKleuren&&n<=kleuren.length?kleuren[n-1]:kies(kleuren)}
+  if(O.alleKleuren){const ks=Object.keys(k),kl=ks.map(c=>k[c]).sort(()=>rnd()-.5);ks.forEach((c,i)=>k[c]=kl[i])}
   if(new Set(Object.values(k)).size<O.kleuren)return telR('kleuren');
   // uitgangen: per kleur één (of meer), breed genoeg voor de smalste steen van die kleur? Nee: elke steen moet passen.
   const L0={kaart:kaart.map(r=>r.join('')),k,uit:[]},lv0=M.maakLevel(L0),bezet={boven:[],onder:[],links:[],rechts:[]},uit=[];
@@ -98,7 +99,7 @@ function pogingVol(){const{w,h}=O;const kaart=Array.from({length:h},()=>Array(w)
 function meet(L){const lv=M.maakLevel(L),p=lv.blokken.map(b=>[b.x,b.y]),g=M.rooster(lv,p);
   if(L.doel){const r=M.los(lv,O.maxStaten);return r.zetten==null?null:{min:r.zetten,extra:r.zetten,staten:r.staten}}
   // elke steen moet door een deur van zijn kleur passen
-  for(const b of lv.blokken)if(!L.uit.some(u=>{if(u.k!==b.k)return false;const hor=u.kant==='boven'||u.kant==='onder';return Math.max(...b.cellen.map(c=>c[hor?0:1]))+1<=u.tot-u.van+1}))return null;
+  for(const b of lv.blokken)if(!L.uit.some(u=>M.deurPast(b,u)))return null;
   const meteen=lv.blokken.filter((b,i)=>!M.vast(lv,p,i)&&M.bereik(lv,g,i,b.x,b.y).some(([x,y])=>M.uitgang(lv,g,i,x,y))).length;
   if(meteen<1||meteen>(O.meteenMax||2))return null;
   const r=M.los(lv,O.maxStaten);if(r.zetten==null)return null;
@@ -120,11 +121,27 @@ function volgordeErbij(L,m,aantal){const max=(O.extraMax??99),zonder=m.min;L.vol
       if(!bm||nm.min>bm.min||(nm.min===bm.min&&rnd()<.3)){best=N;bm=nm}}
     if(!best)return telR('volgordeKanNiet');L=best;m=bm}
   m.effect=(m.effect||0)+m.min-zonder;if(m.min<=zonder)return telR('volgordeZinloos');return{L,m}}
-function pogingVolExtra(){const kg=O.kauwgom,vg=O.volgorde,e=O.extraMin;O.kauwgom=0;O.volgorde=0;O.extraMin=Math.max(0,e-3);let L;
-  try{L=pogingVol()}finally{O.kauwgom=kg;O.volgorde=vg;O.extraMin=e}
+// Maatdeuren erbij (Kledingkast): maak een deur een maatdeur (precies zo breed als een steen van die kleur) of zet er een
+// grijze maatdeur bij (elke kleur, precies de goede breedte). Steeds de verandering die het meeste extra zetten kost.
+function maatErbij(L,m,aantal,grijs){const max=(O.extraMax??99),zonder=m.min,{w,h}=O,kanten=['boven','onder','links','rechts'];
+  const vrijPlek=(uit,kant,van,tot,zelf)=>uit.every(v=>v===zelf||v.kant!==kant||tot<v.van||van>v.tot);
+  for(let n=0;n<aantal;n++){let best=null,bm=null;const lv=M.maakLevel(L),kand=[];
+    L.uit.forEach((u,ui)=>{if(u.maat||u.k==='x')return;const lang=(u.kant==='boven'||u.kant==='onder')?w:h;
+      for(const b of lv.blokken){if(b.k!==u.k)continue;const bw=M.breedte(b,u);
+        for(let van=Math.max(0,u.van-1);van<=Math.min(lang-bw,u.van+1);van++){if(!vrijPlek(L.uit,u.kant,van,van+bw-1,u))continue;
+          kand.push(N=>{Object.assign(N.uit[ui],{van,tot:van+bw-1,maat:true})})}}});
+    if(grijs)for(const kant of kanten){const lang=(kant==='boven'||kant==='onder')?w:h;
+      for(let bw=1;bw<=3;bw++)for(let van=0;van+bw<=lang;van++)if(vrijPlek(L.uit,kant,van,van+bw-1))kand.push(N=>{N.uit.push({kant,van,tot:van+bw-1,k:'x'})})}
+    for(const f of kand){const N=JSON.parse(JSON.stringify(L));f(N);const nm=meet(N);if(!nm||nm.extra>max)continue;
+      if(!bm||nm.min>bm.min||(nm.min===bm.min&&rnd()<.3)){best=N;bm=nm}}
+    if(!best||bm.min<m.min)break;L=best;m=bm}
+  m.effect=m.min-zonder;if(m.effect<(O.maatEffect||1))return telR('maatZinloos');if(!L.uit.some(u=>u.maat||u.k==='x'))return telR('maatZinloos');return{L,m}}
+function pogingVolExtra(){const kg=O.kauwgom,vg=O.volgorde,e=O.extraMin||0,ex=O.extraMax;O.kauwgom=0;O.volgorde=0;O.extraMin=Math.max(0,e-(O.maat?6:3));if(O.maat)O.extraMax=99;let L;
+  try{L=pogingVol()}finally{O.kauwgom=kg;O.volgorde=vg;O.extraMin=e;O.extraMax=ex}
   if(!L)return null;delete L.plak;let m=meet(L);if(!m)return telR('meetNull');
   if(kg){const r=kauwgomErbij(L,m,kg);if(!r)return null;L=r.L;m=r.m}
   if(vg){const r=volgordeErbij(L,m,vg);if(!r)return null;L=r.L;m=r.m}
+  if(O.maat){const r=maatErbij(L,m,O.maat,O.grijs);if(!r)return null;L=r.L;m=r.m;L.maatEffect=m.effect}
   if(m.extra<e)return telR('teMakkelijk'+m.extra);
   Object.assign(L,{min:m.min,extra:m.extra,staten:m.staten});return L}
 function pogingVolKauwgom(){const kg=O.kauwgom,e=O.extraMin;O.kauwgom=0;O.extraMin=Math.max(0,e-3);let L;
@@ -183,8 +200,8 @@ function pogingRedding(){const{w,h}=O;const kaart=Array.from({length:h},()=>Arra
   let m={min:r.zetten,extra:r.zetten,staten:r.staten};
   if(O.kauwgom){const kk=kauwgomErbij(L,m,O.kauwgom);if(!kk)return null;L=kk.L;m=kk.m;if(m.min>(O.max||99)+3)return telR('teVeelMetKauwgom')}
   Object.assign(L,{min:m.min,extra:0,staten:m.staten});return L}
-const toon=l=>{console.error(l.min+' zetten (extra '+l.extra+'), '+l.staten+' staten, uitgangen: '+l.uit.map(u=>u.kant+' '+u.van+'-'+u.tot+' '+u.k).join(', '));
+const toon=l=>{console.error(l.min+' zetten (extra '+l.extra+'), '+l.staten+' staten, uitgangen: '+l.uit.map(u=>u.kant+' '+u.van+'-'+u.tot+' '+u.k+(u.maat?'(maat)':'')).join(', '));
   console.error(l.kaart.map(r=>'   '+r+'   '+[...r].map(c=>c=='.'?'.':l.k[c]).join('')).join('\n')+(l.plak?'\n   kauwgom: '+JSON.stringify(l.plak):'')+(l.doel?'\n   doel: '+l.doel:'')+(l.volg?'\n   volgorde: '+JSON.stringify(l.volg):''))};
-const uit=[];for(let t=0;t<O.pogingen&&uit.length<O.aantal;t++){const L=O.methode==='redding'?pogingRedding():O.methode==='klim'?pogingKlim():O.methode==='vol'?(O.volgorde?pogingVolExtra():O.kauwgom?pogingVolKauwgom():pogingVol()):poging();
+const uit=[];for(let t=0;t<O.pogingen&&uit.length<O.aantal;t++){const L=O.methode==='redding'?pogingRedding():O.methode==='klim'?pogingKlim():O.methode==='vol'?(O.volgorde||O.maat?pogingVolExtra():O.kauwgom?pogingVolKauwgom():pogingVol()):poging();
   if(L&&!uit.some(u=>u.kaart.join()===L.kaart.join())){uit.push(L);toon(L);require('fs').writeFileSync(O.uitvoer||'/dev/null',JSON.stringify(uit))}}
 console.error('afgekeurd:',JSON.stringify(reden));console.log(JSON.stringify(uit));
