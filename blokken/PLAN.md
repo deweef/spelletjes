@@ -117,6 +117,12 @@ De voorbeelden zijn alleen ter inspiratie: geen merknamen (ook niet "LEGO"), gee
   een steen die naar buiten gaat schuift rustig de deur in (alleen binnen het bord getekend, de deur 'eet' hem op) en aan de
   buitenkant komen reepjes in zijn kleur naar buiten (`versnipper()`, lijst `snip`); de deur trilt en er klinkt een
   versnippergeluid (`geluid('schred')`, ruis met 38 Hz brom).
+- **Uiterlijk Pakjesavond** (2 dec, wens Marcel: "de eerste levels lijken veel op de eerdere"): alleen in die wereld
+  (`thema:'sint'` in `WERELDEN`, `sint()`) zijn alle stenen ingepakte pakjes (papier met stippen/strepen/sterretjes per steen,
+  lint kruiselings door het midden met een strik; pakjes met een letter krijgen een goud lint (rood op geel/oranje) en het
+  kaartje in plaats van de strik). De chocoladeletter (kleur `c` in een reddingslevel) is chocola met schuine randjes en
+  glans, zonder noppen. Rode rand met gouden stiksel, pepernoten die op de achtergrond vallen, en als het level klaar is
+  wordt er een hand pepernoten over het bord gestrooid (`strooien()`). Kleuren van de stenen blijven gelijk (deuren!).
 - **Ideeënlijst** (1 dec, met Marcel; 1-3 zijn gedaan):
   1. Chocoladeletters (reddingslevels met een bruine letter als doel, letters van de namen B/D/M/A, samen een woord) — als slot
      van Pakjesavond. Advies: als eerste.

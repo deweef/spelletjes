@@ -247,7 +247,7 @@ const WERELDEN=[
 {id:'w1-9',naam:'Eindbaas: de zolder',tip:'De hele zolder, en die kauwgom laat pas heel laat los. Als dit lukt, mag je de rest van de dag op de bank. Ik ook.',kaart:["AABBC.", "DEEBCF", "GGE.CF", "HIIJJJ", "HII.JK", "HLLLKK"],k:{A:'o',B:'z',C:'g',D:'o',E:'o',F:'o',G:'g',H:'z',I:'g',J:'n',K:'n',L:'z'},plak:{J:5},uit:[{kant:'links',van:2,tot:4,k:'g'},{kant:'onder',van:2,tot:5,k:'z'},{kant:'rechts',van:2,tot:4,k:'n'},{kant:'boven',van:1,tot:3,k:'o'}],min:22}
 ]},
 // Let op: de level-id's (w2-.., w3-..) zijn vaste codes voor voortgang en scorebord; Pakjesavond (w3-..) staat sinds 1 dec als Wereld 2 vóór Verhuisdag (w2-..).
-{naam:'Wereld 2: Pakjesavond 🎁 bonus',bonus:true,uitleg:'Altijd open, ook als je nog niet zo ver bent. Pakjes met een letter moeten op volgorde de zak in: eerst A, dan B, dan C. Tot slot de chocoladeletters van de hele familie.',pa:true,levels:[
+{naam:'Wereld 2: Pakjesavond 🎁 bonus',bonus:true,thema:'sint',uitleg:'Altijd open, ook als je nog niet zo ver bent. Pakjes met een letter moeten op volgorde de zak in: eerst A, dan B, dan C. Tot slot de chocoladeletters van de hele familie.',pa:true,levels:[
 {id:'w3-1',naam:'Pakjesavond',tip:'Pakjes met een letter gaan op volgorde de zak in: eerst A, dan B. De rest mag gewoon naar buiten.',kaart:["AA.BC", "DEEBC", "FEEBC", "GGHII", "G.HHI"],k:{A:'g',B:'g',C:'z',D:'g',E:'g',F:'r',G:'g',H:'z',I:'g'},volg:{I:1,E:2},uit:[{kant:'boven',van:2,tot:4,k:'g'},{kant:'links',van:1,tot:3,k:'z'},{kant:'onder',van:0,tot:1,k:'r'}],min:12},
 {id:'w3-2',naam:'Drie pakjes',tip:'A, B, C. Zelfs ik kan tot drie tellen. Meestal.',kaart:["ABBCC", "ABBCC", "ADDDE", "F.GGE", "FF.GH"],k:{A:'g',B:'b',C:'g',D:'o',E:'b',F:'b',G:'b',H:'b'},volg:{D:1,G:2,A:3},uit:[{kant:'links',van:0,tot:1,k:'b'},{kant:'rechts',van:0,tot:3,k:'g'},{kant:'links',van:3,tot:3,k:'o'}],min:12},
 {id:'w3-3',naam:'Zak vol',tip:'De zak zit propvol. Wie heeft er nou weer een fiets gevraagd?',kaart:["AABBB", "CADDD", "C.EEF", "GHHEF", "GHH.F", "GIIIJ"],k:{A:'w',B:'p',C:'b',D:'p',E:'w',F:'b',G:'w',H:'b',I:'p',J:'w'},volg:{F:1,H:2,D:3},uit:[{kant:'onder',van:0,tot:1,k:'w'},{kant:'links',van:3,tot:5,k:'b'},{kant:'rechts',van:4,tot:5,k:'p'}],min:13},
@@ -409,7 +409,7 @@ let huidig=null,L=null,lv=null,pos=[],anim=[],weg=[],zetten=0,stapel=[],sleep=nu
 let cs=40,ox=0,oy=0,dpr=1,cvTop=0,cvH=0;
 function start(i){
   huidig=i;L=ALLE[i];lv=maakLevel(L);pos=lv.blokken.map(b=>[b.x,b.y]);anim=pos.map(p=>({x:p[0],y:p[1],a:1,uit:null,t:0}));
-  zetten=0;stapel=[];sleep=null;klaarGemeld=false;tip=null;tipGebruikt=false;
+  zetten=0;stapel=[];sleep=null;klaarGemeld=false;strooi=[];tip=null;tipGebruikt=false;
   $('menu').hidden=true;$('uitleg').hidden=true;$('klaar').hidden=true;$('spel').hidden=false;
   $('lvNaam').textContent=`${L.id.split('-')[1]}. ${L.naam}`;const tipEl=$('tip');tipEl.className=metPa()?'pa':'';
   if(metPa()){tipEl.innerHTML=PA_SVG+'<div class="ballon"></div>';tipEl.querySelector('.ballon').textContent=L.tip||''}else tipEl.textContent=L.tip||'';
@@ -424,7 +424,7 @@ function maat(){
   cv.style.top=cvTop+'px';cv.style.height=cvH+'px';cv.width=Math.round(innerWidth*dpr);cv.height=Math.round(cvH*dpr);
   if(!lv)return;
   cs=Math.min((innerWidth-24)/(lv.w+1.1),(cvH-8)/(lv.h+1.1),86);
-  ox=(innerWidth-lv.w*cs)/2;oy=(cvH-lv.h*cs)/2;noppen={};
+  ox=(innerWidth-lv.w*cs)/2;oy=(cvH-lv.h*cs)/2;noppen={};papier={};
 }
 addEventListener('resize',()=>{if(spelt)maat()});
 
@@ -447,15 +447,64 @@ function tekenBlok(b,X,Y,til){
   ctx.fillStyle=d;vak.forEach(v=>rr(v,0));
   ctx.fillStyle=f;vak.forEach(v=>rr(v,v.B?diep:0));
   ctx.fillStyle=l;vak.forEach(v=>{if(v.T)ctx.fillRect(v.x0+(v.L?r*.6:0),v.y0+1,v.x1-v.x0-(v.L?r*.6:0)-(v.R?r*.6:0),cs*.035)});
+  if(sint()){ctx.save();ctx.beginPath();vak.forEach(v=>ctx.rect(v.x0,v.y0,v.x1-v.x0,v.y1-v.y0-(v.B?diep:0)));ctx.clip();
+    if(b.k==='c'&&lv.doel>=0)chocolade(b,X,Y,diep);else pakje(b,X,Y);ctx.restore();return}
   const n=nop(b.k),ns=n.width/dpr;
   for(const[cx,cy]of b.cellen)for(const[a,c]of[[.29,.27],[.71,.27],[.29,.69],[.71,.69]])ctx.drawImage(n,X+(cx+a)*cs-ns/2,Y+(cy+c)*cs-ns/2,ns,ns);
 }
+// ===== Pakjesavond: stenen zijn ingepakte pakjes, de chocoladeletter is van echte chocola, en er vallen pepernoten =====
+const sint=()=>L&&WERELDEN[L.wereld].thema==='sint';
+let papier={};
+function papierVak(k,soort){const sl=k+soort;if(papier[sl])return papier[sl];const s=Math.ceil(cs*dpr),c=document.createElement('canvas');c.width=c.height=s;
+  const x=c.getContext('2d');x.scale(dpr,dpr);const[f,d,l]=KLEUR[k],w=cs;x.fillStyle=l;x.strokeStyle=l;
+  if(soort===0){x.globalAlpha=.55;for(const[a,b]of[[.25,.25],[.75,.75],[.75,.25],[.25,.75]]){x.beginPath();x.arc(a*w,b*w,w*(a===b?.07:.04),0,7);x.fill()}}
+  else if(soort===1){x.globalAlpha=.4;x.lineWidth=w*.09;x.beginPath();for(let t=-1;t<=2;t+=.5){x.moveTo(t*w,0);x.lineTo(t*w+w,w)}x.stroke()}
+  else{x.globalAlpha=.6;for(const[a,b,r]of[[.25,.3,.1],[.72,.7,.08]]){x.beginPath();for(let j=0;j<10;j++){const h=j*Math.PI/5-Math.PI/2,q=j%2?r*.45:r;x.lineTo(a*w+Math.cos(h)*q*w,b*w+Math.sin(h)*q*w)}x.fill()}}
+  return papier[sl]=c}
+function lint(b){return b.volg?(b.k==='g'||b.k==='o'?'#e53935':'#ffd34d'):b.k==='w'||b.k==='z'?'#e53935':b.k==='r'||b.k==='o'?'#fff3c4':'#ffffff'}
+function pakje(b,X,Y){const pv=papierVak(b.k,b.id%3);for(const[cx,cy]of b.cellen)ctx.drawImage(pv,X+cx*cs,Y+cy*cs,cs,cs);
+  // lint kruiselings over het pakje, door het midden; de strik (of het kaartje met de letter) zit op de kruising
+  const[mx,my]=midden(b),x=X+mx*cs,y=Y+my*cs,lw=cs*.2;ctx.fillStyle='rgba(0,0,0,.18)';ctx.fillRect(X-cs*9,y-lw/2+cs*.03,cs*20,lw);ctx.fillRect(x-lw/2+cs*.03,Y-cs*9,lw,cs*20);
+  ctx.fillStyle=lint(b);ctx.fillRect(X-cs*9,y-lw/2,cs*20,lw);ctx.fillRect(x-lw/2,Y-cs*9,lw,cs*20);
+  ctx.fillStyle='rgba(255,255,255,.35)';ctx.fillRect(X-cs*9,y-lw/2,cs*20,lw*.25);
+  if(!b.volg)strik(x,y,lint(b))}
+function strik(x,y,kl){const r=cs*.2;ctx.save();ctx.fillStyle=kl;ctx.strokeStyle='rgba(0,0,0,.3)';ctx.lineWidth=Math.max(1,cs*.025);
+  for(const s of[-1,1]){ctx.beginPath();ctx.ellipse(x+s*r*.85,y-r*.15,r*.9,r*.55,s*-.45,0,7);ctx.fill();ctx.stroke()}
+  for(const s of[-1,1]){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+s*r*.9,y+r*1.3);ctx.lineTo(x+s*r*.3,y+r*1.2);ctx.closePath();ctx.fill();ctx.stroke()}
+  ctx.beginPath();ctx.arc(x,y,r*.38,0,7);ctx.fill();ctx.stroke();ctx.restore()}
+function chocolade(b,X,Y,diep){// schuine randjes (licht boven/links, donker onder/rechts) en een glimmend vlak
+  const set=new Set(b.cellen.map(c=>c+'')),h=(x,y)=>set.has(x+','+y),e=cs*.16;
+  for(const[cx,cy]of b.cellen){const x=X+cx*cs,y=Y+cy*cs;
+    ctx.fillStyle='#b07448';if(!h(cx,cy-1))ctx.fillRect(x,y,cs,e);if(!h(cx-1,cy))ctx.fillRect(x,y,e,cs);
+    ctx.fillStyle='#4a2410';if(!h(cx,cy+1))ctx.fillRect(x,y+cs-e-diep,cs,e);if(!h(cx+1,cy))ctx.fillRect(x+cs-e,y,e,cs)}
+  // binnenhoeken (waar twee randen elkaar raken) netjes laten aansluiten
+  ctx.strokeStyle='rgba(40,15,0,.35)';ctx.lineWidth=1;randLijnIn(b,X,Y,e);
+  const g=ctx.createLinearGradient(X,Y,X+cs*3,Y+cs*3);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.45,'rgba(255,255,255,.16)');g.addColorStop(.55,'rgba(255,255,255,0)');
+  ctx.fillStyle=g;ctx.fillRect(X,Y,cs*8,cs*8)}
+function randLijnIn(b,X,Y,e){const set=new Set(b.cellen.map(c=>c+'')),h=(x,y)=>set.has(x+','+y);ctx.beginPath();
+  for(const[cx,cy]of b.cellen){const x=X+cx*cs,y=Y+cy*cs,t=!h(cx,cy-1),o=!h(cx,cy+1),l=!h(cx-1,cy),r=!h(cx+1,cy);
+    if(t){ctx.moveTo(x+(l?e:0),y+e);ctx.lineTo(x+cs-(r?e:0),y+e)}if(o){ctx.moveTo(x+(l?e:0),y+cs-e);ctx.lineTo(x+cs-(r?e:0),y+cs-e)}
+    if(l){ctx.moveTo(x+e,y+(t?e:0));ctx.lineTo(x+e,y+cs-(o?e:0))}if(r){ctx.moveTo(x+cs-e,y+(t?e:0));ctx.lineTo(x+cs-e,y+cs-(o?e:0))}}ctx.stroke()}
+// pepernoot: bruin bolletje met een lichte bovenkant en een paar putjes
+function pepernoot(x,y,r,rot){ctx.save();ctx.translate(x,y);ctx.rotate(rot);
+  ctx.fillStyle='#5e3313';ctx.beginPath();ctx.ellipse(0,r*.12,r,r*.9,0,0,7);ctx.fill();
+  const g=ctx.createRadialGradient(-r*.3,-r*.35,r*.1,0,0,r);g.addColorStop(0,'#d99a5b');g.addColorStop(1,'#9a5a26');ctx.fillStyle=g;
+  ctx.beginPath();ctx.ellipse(0,0,r*.95,r*.82,0,0,7);ctx.fill();ctx.fillStyle='rgba(70,35,10,.55)';
+  for(const[a,b]of[[-.35,.1],[.25,-.2],[.15,.35],[-.05,-.45]]){ctx.beginPath();ctx.arc(a*r,b*r,r*.1,0,7);ctx.fill()}ctx.restore()}
+let regen=[],strooi=[];
+// klaar in Pakjesavond: er wordt een hand pepernoten over het bord gestrooid
+function strooien(){for(let n=0;n<45;n++)strooi.push({x:ox+Math.random()*lv.w*cs,y:-10-Math.random()*cs*2,vx:(Math.random()-.5)*cs*2,vy:cs*(1+Math.random()*3),
+  r:cs*(.1+Math.random()*.06),rot:Math.random()*6,vr:(Math.random()-.5)*8,t:0})}
+function pepernotenRegen(dt){if(regen.length<16)regen.push({x:Math.random()*innerWidth,y:-20-Math.random()*cvH,v:25+Math.random()*30,r:5+Math.random()*5,rot:Math.random()*6,vr:(Math.random()-.5)*2});
+  ctx.globalAlpha=.55;for(const p of regen){p.y+=p.v*dt;p.rot+=p.vr*dt;if(p.y>cvH+20){p.y=-20;p.x=Math.random()*innerWidth}pepernoot(p.x,p.y,p.r,p.rot)}ctx.globalAlpha=1}
 function teken(dt){
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,innerWidth,cvH);
   const W=lv.w*cs,H=lv.h*cs,rand=cs*.42;
   // rand en vloer
-  ctx.fillStyle='#262c45';ctx.beginPath();ctx.roundRect(ox-rand,oy-rand+cs*.08,W+2*rand,H+2*rand,cs*.3);ctx.fill();
-  ctx.fillStyle='#6b7598';ctx.beginPath();ctx.roundRect(ox-rand,oy-rand,W+2*rand,H+2*rand,cs*.3);ctx.fill();
+  const st=sint();if(st)pepernotenRegen(dt);
+  ctx.fillStyle=st?'#4d0d12':'#262c45';ctx.beginPath();ctx.roundRect(ox-rand,oy-rand+cs*.08,W+2*rand,H+2*rand,cs*.3);ctx.fill();
+  ctx.fillStyle=st?'#b3242c':'#6b7598';ctx.beginPath();ctx.roundRect(ox-rand,oy-rand,W+2*rand,H+2*rand,cs*.3);ctx.fill();
+  if(st){ctx.strokeStyle='#f2c14e';ctx.lineWidth=Math.max(1.5,cs*.04);ctx.setLineDash([cs*.12,cs*.1]);ctx.beginPath();ctx.roundRect(ox-rand*.6,oy-rand*.6,W+rand*1.2,H+rand*1.2,cs*.2);ctx.stroke();ctx.setLineDash([])}
   ctx.fillStyle='#4a5274';ctx.fillRect(ox-3,oy-3,W+6,H+6);
   ctx.fillStyle='#8a93b4';ctx.fillRect(ox,oy,W,H);
   ctx.strokeStyle='rgba(255,255,255,.12)';ctx.lineWidth=1;ctx.beginPath();
@@ -508,6 +557,8 @@ function teken(dt){
   for(const v of snip){v.t+=dt;v.x+=v.vx*dt;v.y+=v.vy*dt;v.vy+=v.g*dt;v.vx*=1-dt*1.5;v.r+=v.vr*dt;
     ctx.globalAlpha=Math.max(0,1-v.t/v.leef);ctx.save();ctx.translate(v.x,v.y);ctx.rotate(v.r);ctx.fillStyle=v.c;ctx.fillRect(-v.b/2,-v.l/2,v.b,v.l);ctx.restore()}
   snip=snip.filter(v=>v.t<v.leef);
+  for(const v of strooi){v.t+=dt;v.x+=v.vx*dt;v.y+=v.vy*dt;v.vy+=cs*9*dt;v.rot+=v.vr*dt;ctx.globalAlpha=Math.max(0,Math.min(1,2.2-v.t));pepernoot(v.x,v.y,v.r,v.rot)}
+  strooi=strooi.filter(v=>v.t<2.2&&v.y<cvH+30);
   ctx.globalAlpha=1;vonk=vonk.filter(v=>v.t<.7);
 }
 let vonk=[],snip=[];
@@ -590,7 +641,7 @@ cv.addEventListener('pointerup',loslaten);cv.addEventListener('pointercancel',lo
 function telZet(telt){tip=null;stapel.push({pos:sleep.voor,telt});if(telt){zetten++;if(metPa()&&zetten>L.min){geluid('au');paZegt(kies(AU),true)}}zetTekst()}
 function laatGaan(i,u){telZet(pos[i][0]!==sleep.sx||pos[i][1]!==sleep.sy);sleep=null;anim[i].uit=u;anim[i].t=0;const wasVast=lv.blokken.map((b,j)=>pos[j]&&vast(lv,pos,j));pos[i]=null;geluid('schred');
   lv.blokken.forEach((b,j)=>{if(wasVast[j]&&!vast(lv,pos,j)){losPop(j);if(metPa()&&zetten<=L.min)paZegt('Hé, de kauwgom laat los!')}});
-  if(lv.doel>=0?!pos[lv.doel]:pos.every(p=>!p))setTimeout(klaar,650)}
+  if(lv.doel>=0?!pos[lv.doel]:pos.every(p=>!p)){if(sint())strooien();setTimeout(klaar,650)}}
 $('ongedaan').onclick=()=>{if(!stapel.length||sleep||klaarGemeld)return;const st=stapel.pop();pos=st.pos;tip=null;if(st.telt)zetten=Math.max(0,zetten-1);
   pos.forEach((p,i)=>{if(p&&anim[i].uit){anim[i].uit=null;anim[i].a=1;anim[i].x=p[0];anim[i].y=p[1]}});zetTekst()};
 $('opnieuw').onclick=()=>{if(huidig!=null)start(huidig)};
