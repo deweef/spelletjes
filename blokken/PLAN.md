@@ -113,6 +113,10 @@ De voorbeelden zijn alleen ter inspiratie: geen merknamen (ook niet "LEGO"), gee
   een deur een maatdeur maken of een grijze erbij zetten, steeds de keuze die de meeste zetten kost; `"zonder":"k"`: geen
   zwarte stenen, die lijken op de grijze deur), 8 tot 21 zetten. Slot: **regenboogkamer** (6 kleuren, 20 zetten) en
   eindbaas **regenboogkast** (7 kleuren, 16 zetten, optie `"alleKleuren":1`). Wit deurtje heeft donkere stippen.
+- **Versnipperaar** (2 dec, idee Marcel uit de advertentie `blokken/voorbeeld/voorbeeld-5.png`, level 2 van het origineel):
+  een steen die naar buiten gaat schuift rustig de deur in (alleen binnen het bord getekend, de deur 'eet' hem op) en aan de
+  buitenkant komen reepjes in zijn kleur naar buiten (`versnipper()`, lijst `snip`); de deur trilt en er klinkt een
+  versnippergeluid (`geluid('schred')`, ruis met 38 Hz brom).
 - **Ideeënlijst** (1 dec, met Marcel; 1-3 zijn gedaan):
   1. Chocoladeletters (reddingslevels met een bruine letter als doel, letters van de namen B/D/M/A, samen een woord) — als slot
      van Pakjesavond. Advies: als eerste.

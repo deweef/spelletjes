@@ -371,6 +371,10 @@ function geluid(soort){try{ac=ac||new (window.AudioContext||window.webkitAudioCo
   if(soort==='tik'){o.type='triangle';o.frequency.setValueAtTime(520,t);v.gain.setValueAtTime(.04,t);v.gain.exponentialRampToValueAtTime(.001,t+.05);o.start(t);o.stop(t+.06)}
   else if(soort==='plop'){o.type='sine';o.frequency.setValueAtTime(700,t);o.frequency.exponentialRampToValueAtTime(180,t+.18);v.gain.setValueAtTime(.25,t);v.gain.exponentialRampToValueAtTime(.001,t+.22);o.start(t);o.stop(t+.25)}
   else if(soort==='au'){o.type='sawtooth';o.frequency.setValueAtTime(420,t);o.frequency.exponentialRampToValueAtTime(160,t+.25);v.gain.setValueAtTime(.08,t);v.gain.exponentialRampToValueAtTime(.001,t+.3);o.start(t);o.stop(t+.32)}
+  else if(soort==='schred'){o.disconnect();const len=.42,buf=ac.createBuffer(1,Math.floor(ac.sampleRate*len),ac.sampleRate),d=buf.getChannelData(0);
+    for(let n=0;n<d.length;n++){const tt=n/ac.sampleRate;d[n]=(Math.random()*2-1)*(.55+.45*Math.sign(Math.sin(tt*2*Math.PI*38)))*Math.min(1,tt*40)*Math.max(0,1-tt/len)}
+    const bron=ac.createBufferSource(),f=ac.createBiquadFilter(),q=ac.createGain();bron.buffer=buf;f.type='bandpass';f.frequency.setValueAtTime(1800,t);f.frequency.linearRampToValueAtTime(900,t+len);f.Q.value=.8;
+    q.gain.value=.22;bron.connect(f);f.connect(q);q.connect(ac.destination);bron.start(t)}
   else if(soort==='bonk'){o.type='square';o.frequency.setValueAtTime(110,t);v.gain.setValueAtTime(.05,t);v.gain.exponentialRampToValueAtTime(.001,t+.08);o.start(t);o.stop(t+.1)}
   else if(soort==='klaar'){o.disconnect();[523,659,784,1047].forEach((f,n)=>{const p=ac.createOscillator(),q=ac.createGain();p.type='triangle';p.frequency.value=f;p.connect(q);q.connect(ac.destination);
     q.gain.setValueAtTime(0,t+n*.11);q.gain.linearRampToValueAtTime(.16,t+n*.11+.02);q.gain.exponentialRampToValueAtTime(.001,t+n*.11+.35);p.start(t+n*.11);p.stop(t+n*.11+.4)})}
@@ -460,6 +464,7 @@ function teken(dt){
   for(const u of lv.uit){const[f,d,l]=KLEUR[u.k],len=(u.tot-u.van+1)*cs,a=u.van*cs+2,b=len-4;let x,y,w,h;
     if(u.kant==='boven'){x=ox+a;y=oy-rand;w=b;h=rand}else if(u.kant==='onder'){x=ox+a;y=oy+H;w=b;h=rand}
     else if(u.kant==='links'){x=ox-rand;y=oy+a;w=rand;h=b}else{x=ox+W;y=oy+a;w=rand;h=b}
+    if(u._schud>performance.now()){x+=(Math.random()-.5)*3;y+=(Math.random()-.5)*3}
     u._r=[x,y,w,h];const duw=sleep&&sleep.u===u;
     if(lv.doel>=0&&u.k===lv.blokken[lv.doel].k&&pos[lv.doel]){ctx.save();ctx.globalAlpha=.35+.35*Math.sin(performance.now()/250);
       ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.strokeRect(x-3,y-3,w+6,h+6);ctx.restore()}
@@ -475,13 +480,16 @@ function teken(dt){
   // blokken (het gesleepte blok als laatste, die ligt erbovenop)
   const k=Math.min(1,dt*22),volg=lv.blokken.map((b,i)=>i).sort((a,b)=>(sleep&&sleep.i===a)-(sleep&&sleep.i===b));
   for(const i of volg){const an=anim[i],b=lv.blokken[i];
-    if(an.uit){an.t+=dt;const[dx,dy]=RICHTING[an.uit.kant];an.x+=dx*dt*14;an.y+=dy*dt*14;an.a=Math.max(0,1-an.t*3.2);if(an.a<=0)continue}
+    if(an.uit){an.t+=dt;const[dx,dy]=RICHTING[an.uit.kant],v=3.2;an.x+=dx*dt*v;an.y+=dy*dt*v;
+      const bw=Math.max(...b.cellen.map(c=>c[0]))+1,bh=Math.max(...b.cellen.map(c=>c[1]))+1;
+      if(an.x>=lv.w||an.y>=lv.h||an.x+bw<=0||an.y+bh<=0)continue;  // helemaal door de versnipperaar
+      versnipper(b,an,an.uit,dt)}
     else if(sleep&&sleep.i===i&&sleep.u){const[dx,dy]=RICHTING[sleep.u.kant];an.x=pos[i][0]+dx*sleep.over;an.y=pos[i][1]+dy*sleep.over}
     else if(pos[i]){an.x+=(pos[i][0]-an.x)*k;an.y+=(pos[i][1]-an.y)*k}else continue;
     ctx.save();
     // half in de deur: alleen tekenen binnen het bord en de deur
     const deur=an.uit||(sleep&&sleep.i===i&&sleep.u);
-    if(deur){if(an.uit)ctx.globalAlpha=an.a;ctx.beginPath();ctx.rect(ox,oy,W,H);if(deur._r)ctx.rect(...deur._r);ctx.clip()}
+    if(deur){ctx.beginPath();ctx.rect(ox,oy,W,H);if(deur._r&&!an.uit)ctx.rect(...deur._r);ctx.clip()}
     let sx=0;if(an.schud>0){an.schud-=dt;sx=Math.sin(an.schud*60)*cs*.06}
     tekenBlok(b,ox+an.x*cs+sx,oy+an.y*cs,sleep&&sleep.i===i);
     if(i===lv.doel&&!an.uit)tekenPijl(b,ox+an.x*cs+sx,oy+an.y*cs);
@@ -497,9 +505,23 @@ function teken(dt){
     ctx.restore()}
   // vonkjes
   for(const v of vonk){v.t+=dt;v.x+=v.vx*dt;v.y+=v.vy*dt;v.vy+=900*dt;ctx.globalAlpha=Math.max(0,1-v.t*1.6);ctx.fillStyle=v.c;ctx.fillRect(v.x-3,v.y-3,6,6)}
+  for(const v of snip){v.t+=dt;v.x+=v.vx*dt;v.y+=v.vy*dt;v.vy+=v.g*dt;v.vx*=1-dt*1.5;v.r+=v.vr*dt;
+    ctx.globalAlpha=Math.max(0,1-v.t/v.leef);ctx.save();ctx.translate(v.x,v.y);ctx.rotate(v.r);ctx.fillStyle=v.c;ctx.fillRect(-v.b/2,-v.l/2,v.b,v.l);ctx.restore()}
+  snip=snip.filter(v=>v.t<v.leef);
   ctx.globalAlpha=1;vonk=vonk.filter(v=>v.t<.7);
 }
-let vonk=[];
+let vonk=[],snip=[];
+// versnipperaar: aan de buitenkant van de deur komen reepjes in de kleur van de steen naar buiten
+function versnipper(b,an,u,dt){if(!u._r)return;const[dx,dy]=RICHTING[u.kant],[x,y,w,h]=u._r,kl=KLEUR[b.k],baan=cs/4;
+  // welk stuk van de steen zit nu in de deur (dwars op de looprichting)
+  const dwars=b.cellen.map(c=>dx?an.y+c[1]:an.x+c[0]),a=Math.min(...dwars),z=Math.max(...dwars)+1;
+  const van=Math.max(a*cs,u.van*cs),tot=Math.min(z*cs,(u.tot+1)*cs);if(tot<=van)return;
+  u._schud=performance.now()+90;
+  let n=dt*70*(tot-van)/cs;while(n>0){if(n<1&&Math.random()>n)break;n--;
+    const d=van+(Math.floor(Math.random()*(tot-van)/baan)+.5)*baan,sp=cs*(.8+Math.random()*1.4);
+    const px=dx?(dx>0?x+w:x):ox+d,py=dy?(dy>0?y+h:y):oy+d;
+    snip.push({x:px,y:py,vx:dx*sp+(Math.random()-.5)*cs*1.5,vy:dy*sp+(Math.random()-.5)*cs*.8-(dx?cs*.8:0),g:cs*7,
+      r:dx?Math.PI/2:0,vr:(Math.random()-.5)*7,b:baan*.45,l:cs*(.3+Math.random()*.4),c:kl[Math.random()<.6?0:Math.random()<.5?1:2],t:0,leef:.7+Math.random()*.5})}}
 function midden(b){// het midden van de steen (in vakjes, vanaf linksboven); valt dat buiten de steen, dan het dichtstbijzijnde vakje
   const mx=b.cellen.reduce((a,c)=>a+c[0],0)/b.cellen.length+.5,my=b.cellen.reduce((a,c)=>a+c[1],0)/b.cellen.length+.5;
   if(b.cellen.some(([x,y])=>mx>=x&&mx<=x+1&&my>=y&&my<=y+1))return[mx,my];
@@ -566,7 +588,7 @@ function loslaten(e){if(!sleep||e.pointerId!==sleep.id)return;const i=sleep.i;
   sleep=null}
 cv.addEventListener('pointerup',loslaten);cv.addEventListener('pointercancel',loslaten);
 function telZet(telt){tip=null;stapel.push({pos:sleep.voor,telt});if(telt){zetten++;if(metPa()&&zetten>L.min){geluid('au');paZegt(kies(AU),true)}}zetTekst()}
-function laatGaan(i,u){telZet(pos[i][0]!==sleep.sx||pos[i][1]!==sleep.sy);sleep=null;anim[i].uit=u;anim[i].t=0;spat(i,u);const wasVast=lv.blokken.map((b,j)=>pos[j]&&vast(lv,pos,j));pos[i]=null;geluid('plop');
+function laatGaan(i,u){telZet(pos[i][0]!==sleep.sx||pos[i][1]!==sleep.sy);sleep=null;anim[i].uit=u;anim[i].t=0;const wasVast=lv.blokken.map((b,j)=>pos[j]&&vast(lv,pos,j));pos[i]=null;geluid('schred');
   lv.blokken.forEach((b,j)=>{if(wasVast[j]&&!vast(lv,pos,j)){losPop(j);if(metPa()&&zetten<=L.min)paZegt('Hé, de kauwgom laat los!')}});
   if(lv.doel>=0?!pos[lv.doel]:pos.every(p=>!p))setTimeout(klaar,650)}
 $('ongedaan').onclick=()=>{if(!stapel.length||sleep||klaarGemeld)return;const st=stapel.pop();pos=st.pos;tip=null;if(st.telt)zetten=Math.max(0,zetten-1);
