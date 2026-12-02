@@ -123,7 +123,16 @@ De voorbeelden zijn alleen ter inspiratie: geen merknamen (ook niet "LEGO"), gee
   kaartje in plaats van de strik). De chocoladeletter (kleur `c` in een reddingslevel) is chocola met schuine randjes en
   glans, zonder noppen. Rode rand met gouden stiksel, pepernoten die op de achtergrond vallen, en als het level klaar is
   wordt er een hand pepernoten over het bord gestrooid (`strooien()`). Kleuren van de stenen blijven gelijk (deuren!).
-- **Ideeënlijst** (1 dec, met Marcel; 1-3 zijn gedaan):
+- **Wereld 5 De klusweek** (2 dec, idee 6 van de lijst, gekozen door Marcel; ids `w5-1..11`, met Pa, `thema:'klus'` =
+  verfspetters op de rand): **verfpotten** `verf:[{x,y,k}]`. Laat je een steen los terwijl hij op een pot ligt, dan krijgt
+  hij die kleur (`verfOp()` in de motor, `verven()` in het spel; over een pot heen slepen doet niets, door een deur gaan kan
+  alleen met de kleur die hij al had). Kleur `h` = **kaal hout** (met houtnerf): daar is geen deur voor, eerst verven.
+  De oplosser houdt de kleur van elke steen bij in de stand (`pos[N+i]`, `uitPad` per kleur); `los(...,{kleur})` voor de tip.
+  Ongedaan maken zet ook de kleuren terug. Levels 1-2 met de hand (uitleg hout, overschilderen), 3-11 levelmaker
+  (`"verf":n` = zoveel keer een pot op een leeg vakje zetten en een steen kaal hout (`"hout":1`) of een verkeerde kleur
+  geven, steeds de keuze die de meeste zetten kost). 8 tot 26 zetten, eindbaas **het tuinhuis** 32 zetten.
+  Test: scratchpad `speel3.js` speelt verflevels in de browser uit langs de oplossing van `los()`.
+- **Ideeënlijst** (1 dec, met Marcel; 1-3 en 6 zijn gedaan):
   1. Chocoladeletters (reddingslevels met een bruine letter als doel, letters van de namen B/D/M/A, samen een woord) — als slot
      van Pakjesavond. Advies: als eerste.
   2. Maatdeuren (idee Marcel): deur met stippen laat alleen een steen door die *precies* zo breed is; eventueel grijze

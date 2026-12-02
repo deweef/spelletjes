@@ -89,6 +89,8 @@ h1 span{display:inline-block;padding:0 1px;text-shadow:0 3px 0 rgba(0,0,0,.35)}
     <p>🩷 Een steen met <b>kauwgom</b> zit vast. Het getal zegt hoeveel andere stenen er eerst weg moeten.</p>
     <p>🎁 In Wereld 2 (Pakjesavond) hebben sommige stenen een letter: die moeten <b>op volgorde</b> naar buiten, eerst A, dan B, dan C. Stenen zonder letter mogen altijd.</p>
     <p>🛋️ In Wereld 3 (Verhuisdag) hoeft alleen het stuk <b>met de pijl</b> eruit; de rest mag blijven liggen. Zwarte dozen hebben geen deur: die kun je alleen opzij schuiven.</p>
+    <p>👕 In Wereld 4 (De kledingkast) hebben sommige deuren <b>stippen</b>: daar past alleen een steen door die precies zo breed is (● ● = 2 breed). Een grijze deur is voor elke kleur.</p>
+    <p>🪣 In Wereld 5 (De klusweek) staan <b>verfpotten</b>: laat je een steen erop liggen, dan krijgt hij die kleur. Kaal hout heeft geen deur, dat moet je eerst verven.</p>
     <p>🦶 Vanaf Wereld 1 loopt Pa op blote voeten door de kamer: elke zet meer dan nodig is een steentje waar hij op trapt.</p>
     <p>↶ Vergist? Neem een zet terug. Je kunt nooit echt vastzitten: alles is terug te schuiven.</p>
     <p>💡 Kom je er niet uit? De tip wijst de volgende goede zet aan. Met een tip haal je hooguit 2 sterren.</p>
@@ -135,7 +137,9 @@ h1 span{display:inline-block;padding:0 1px;text-shadow:0 3px 0 rgba(0,0,0,.35)}
 //   plak:{C:2} (kauwgomsteen: zit vast tot er zoveel andere stenen weg zijn),
 //   volg:{C:1,F:2} (pakjes: moeten op volgorde naar buiten, eerst 1 = A, dan 2 = B, ...; stenen zonder letter altijd),
 //   uit met maat:true = maatdeur (steen moet precies zo breed zijn), k:'x' = grijze maatdeur voor elke kleur,
-//   doel:'A' (reddingslevel: klaar zodra steen A door zijn deur is; stenen zonder deur van hun kleur kunnen alleen opzij) }
+//   doel:'A' (reddingslevel: klaar zodra steen A door zijn deur is; stenen zonder deur van hun kleur kunnen alleen opzij),
+//   verf:[{x,y,k}] (verfpot op vakje x,y: een steen die je loslaat terwijl hij op de pot ligt, krijgt kleur k;
+//   steen 'h' = kaal hout, daar is geen deur voor: eerst verven) }
 const RICHTING={boven:[0,-1],onder:[0,1],links:[-1,0],rechts:[1,0]};
 function maakLevel(L){
   const h=L.kaart.length,w=L.kaart[0].length,groep={};
@@ -143,7 +147,7 @@ function maakLevel(L){
   const blokken=Object.keys(groep).sort().map((ch,i)=>{const c=groep[ch],mx=Math.min(...c.map(p=>p[0])),my=Math.min(...c.map(p=>p[1]));
     return {id:i,letter:ch,k:L.k[ch],cellen:c.map(p=>[p[0]-mx,p[1]-my]),x:mx,y:my,plak:(L.plak&&L.plak[ch])||0,volg:(L.volg&&L.volg[ch])||0}});
   // reddingslevel: alleen steen 'doel' hoeft eruit (de rest mag blijven liggen)
-  return {w,h,blokken,uit:L.uit,doel:L.doel?blokken.findIndex(b=>b.letter===L.doel):-1};
+  return {w,h,blokken,uit:L.uit,verf:L.verf||[],doel:L.doel?blokken.findIndex(b=>b.letter===L.doel):-1};
 }
 // zit steen i nog vast aan de kauwgom? (pos[j] == null: steen j is al weg)
 function vast(lv,pos,i){const p=lv.blokken[i].plak;if(!p)return false;let weg=0;for(const q of pos)if(!q)weg++;return weg<p}
@@ -169,6 +173,8 @@ function uitgang(lv,g,i,x,y,negeerMaat){const b=lv.blokken[i];
       if(!past)break}
     if(past&&raakt)return u}
   return null}
+// welke kleur krijgt steen i als hij op (x,y) blijft liggen? (null = geen verfpot onder hem)
+function verfOp(lv,i,x,y){for(const[cx,cy]of lv.blokken[i].cellen)for(const v of lv.verf||[])if(x+cx===v.x&&y+cy===v.y)return v.k;return null}
 // alle plekken waar blok i heen kan schuiven (over lege vakjes)
 function bereik(lv,g,i,x0,y0){const gezien=new Set([x0+','+y0]),rij=[[x0,y0]];
   for(let n=0;n<rij.length;n++){const[x,y]=rij[n];for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=x+dx,Y=y+dy,s=X+','+Y;
@@ -179,37 +185,44 @@ function bereik(lv,g,i,x0,y0){const gezien=new Set([x0+','+y0]),rij=[[x0,y0]];
 // dus dan bekijken we alleen die zet. Stenen met dezelfde vorm en kleur zijn uitwisselbaar. Plekken zijn getallen (y*w+x).
 // opt.vanaf: begin bij deze stand ([x,y] of null per steen) in plaats van het begin van het level.
 // opt.pad: geef ook de zetten terug ({i, naar:[x,y] of null = eruit}); daarna gaan stenen die voor hun deur staan gratis eruit.
+// Verfpotten: de kleur van elke steen hoort bij de stand (pos[N+i] = nummer van de kleur in kl). Laat je een steen op een pot
+// liggen, dan krijgt hij die kleur; door een deur gaan kan alleen met de kleur die hij had.
+// opt.kleur: de kleuren van de stenen nu (letters, zoals b.k) bij opt.vanaf.
 function los(lv,max=3e6,opt={}){const W=lv.w,H=lv.h,N=lv.blokken.length,WH=W*H;
+  const verf=lv.verf||[],kl=[...new Set(lv.blokken.map(b=>b.k).concat(verf.map(v=>v.k),opt.kleur||[]))],NK=kl.length;
+  const pot=new Int8Array(WH).fill(-1);for(const v of verf)if(pot[v.y*W+v.x]<0)pot[v.y*W+v.x]=kl.indexOf(v.k);
   const cel=lv.blokken.map(b=>b.cellen.map(([x,y])=>y*W+x)),bw=lv.blokken.map(b=>Math.max(...b.cellen.map(c=>c[0]))+1),bh=lv.blokken.map(b=>Math.max(...b.cellen.map(c=>c[1]))+1);
   // per steen en per plek: kan hij daar naar buiten (los van andere stenen) en welke vakjes moeten dan vrij zijn
-  const uitPad=lv.blokken.map((b,i)=>{const r=new Array(WH).fill(null);
+  // (per steen, per kleur, per plek)
+  const uitPad=lv.blokken.map((b0,i)=>kl.map(k=>{if(!verf.length&&!opt.kleur&&k!==b0.k)return null;const r=new Array(WH).fill(null);
+    const b={...b0,k},lv2={...lv,blokken:lv.blokken.map((q,j)=>j===i?b:q)};
     for(let y=0;y<=H-bh[i];y++)for(let x=0;x<=W-bw[i];x++){
-      const pos=lv.blokken.map((_,j)=>j===i?[x,y]:null);const gg=rooster(lv,pos);
-      if(uitgang(lv,gg,i,x,y)){const u=uitgang(lv,gg,i,x,y),[dx,dy]=RICHTING[u.kant],vak=new Set();
+      const pos=lv.blokken.map((_,j)=>j===i?[x,y]:null);const gg=rooster(lv2,pos);
+      const u=uitgang(lv2,gg,i,x,y);if(u){const[dx,dy]=RICHTING[u.kant],vak=new Set();
         for(const[cx,cy]of b.cellen){let X=x+cx+dx,Y=y+cy+dy;while(X>=0&&Y>=0&&X<W&&Y<H){vak.add(Y*W+X);X+=dx;Y+=dy}}
         r[y*W+x]=[...vak]}}
-    return r});
+    return r}));
   const volg=lv.blokken.map(b=>b.volg||0),volgOk=(p,i)=>{if(!volg[i])return true;for(let j=0;j<N;j++)if(volg[j]&&volg[j]<volg[i]&&p[j]>=0)return false;return true};
-  const plak=lv.blokken.map(b=>b.plak||0),wegVan=p=>{let n=0;for(const q of p)if(q<0)n++;return n};
-  const soort=lv.blokken.map(b=>b.k+b.plak+'/'+b.volg+JSON.stringify(b.cellen)),groepen=Object.values(soort.reduce((a,s,i)=>((a[s]=a[s]||[]).push(i),a),{}));
-  const sleutel=p=>{let s='';for(const gr of groepen){const v=gr.map(i=>p[i]+1).sort((a,b)=>a-b);s+=String.fromCharCode(...v)+'|'}return s};
+  const plak=lv.blokken.map(b=>b.plak||0),wegVan=p=>{let n=0;for(let i=0;i<N;i++)if(p[i]<0)n++;return n};
+  const soort=lv.blokken.map(b=>(verf.length?'':b.k)+b.plak+'/'+b.volg+JSON.stringify(b.cellen)),groepen=Object.values(soort.reduce((a,s,i)=>((a[s]=a[s]||[]).push(i),a),{}));
+  const sleutel=p=>{let s='';for(const gr of groepen){const v=gr.map(i=>p[i]<0?0:(p[i]+1)*NK+p[N+i]).sort((a,b)=>a-b);s+=String.fromCharCode(...v)+'|'}return s};
   const g=new Int16Array(WH),bezocht=new Int32Array(WH);let stempel=0;const rij=new Int32Array(WH);
   const vrijOp=(i,a)=>{const x=a%W,y=(a-x)/W;if(x<0||y<0||x>W-bw[i]||y>H-bh[i])return false;for(const c of cel[i]){const v=g[a+c];if(v!==-1&&v!==i)return false}return true};
   // gratis: haal alle stenen weg die vanaf hun plek meteen naar buiten kunnen (net zo lang tot er geen meer is)
   const g2=new Int16Array(WH);const gratis=p=>{let weer=true;while(weer){weer=false;g2.fill(-1);for(let i=0;i<N;i++)if(p[i]>=0)for(const c of cel[i])g2[p[i]+c]=i;
-    const weg=wegVan(p);for(let i=0;i<N;i++){const up=p[i]>=0&&plak[i]<=weg&&volgOk(p,i)&&uitPad[i][p[i]];if(up&&up.every(v=>g2[v]===-1||g2[v]===i)){p[i]=-1;weer=true;break}}}return p};
-  const doel=lv.doel??-1,klaar=p=>doel>=0?p[doel]<0:p.every(q=>q<0);
-  const start=gratis(opt.vanaf?opt.vanaf.map(q=>q?q[1]*W+q[0]:-1):lv.blokken.map(b=>b.y*W+b.x));if(klaar(start))return{zetten:0,staten:1,pad:[]};
+    const weg=wegVan(p);for(let i=0;i<N;i++){const up=p[i]>=0&&plak[i]<=weg&&volgOk(p,i)&&uitPad[i][p[N+i]][p[i]];if(up&&up.every(v=>g2[v]===-1||g2[v]===i)){p[i]=-1;weer=true;break}}}return p};
+  const doel=lv.doel??-1,klaar=p=>{if(doel>=0)return p[doel]<0;for(let i=0;i<N;i++)if(p[i]>=0)return false;return true};
+  const start=gratis((opt.vanaf?opt.vanaf.map(q=>q?q[1]*W+q[0]:-1):lv.blokken.map(b=>b.y*W+b.x)).concat(lv.blokken.map((b,i)=>kl.indexOf(opt.kleur?opt.kleur[i]:b.k))));if(klaar(start))return{zetten:0,staten:1,pad:[]};
   const ouder=opt.pad?new Map():null,xy=a=>a<0?null:[a%W,(a-a%W)/W];let laag=[start];const gezien=new Set([sleutel(start)]);let d=0;
   while(laag.length){const volg=[];d++;
     for(const pos of laag){g.fill(-1);for(let i=0;i<N;i++)if(pos[i]>=0)for(const c of cel[i])g[pos[i]+c]=i;
       const kind=[];let snel=null;const weg=wegVan(pos);
       for(let i=0;i<N&&!snel;i++){if(pos[i]<0||plak[i]>weg)continue;stempel++;let n=0;rij[n++]=pos[i];bezocht[pos[i]]=stempel;
-        for(let q=0;q<n;q++){const a=rij[q],up=uitPad[i][a];
+        for(let q=0;q<n;q++){const a=rij[q],up=uitPad[i][pos[N+i]][a];
           const kanUit=up&&volgOk(pos,i)&&up.every(v=>g[v]===-1||g[v]===i);
           // bij een gewoon level is eruit gaan altijd een beste zet; bij een reddingslevel alleen voor het doel
           if(kanUit&&(doel<0||i===doel)){const k=pos.slice();k[i]=-1;snel={k,i,a,uit:1};break}
-          if(kanUit){const k=pos.slice();k[i]=-1;kind.push({k,i,a,uit:1})}else if(a!==pos[i]){const k=pos.slice();k[i]=a;kind.push({k,i,a})}
+          if(kanUit){const k=pos.slice();k[i]=-1;kind.push({k,i,a,uit:1})}else if(a!==pos[i]){const k=pos.slice();k[i]=a;if(verf.length)for(const c of cel[i])if(pot[a+c]>=0){k[N+i]=pot[a+c];break}kind.push({k,i,a})}
           const x=a%W;for(const b of[x+1<W?a+1:-1,x>0?a-1:-1,a+W<WH?a+W:-1,a-W>=0?a-W:-1]){if(b<0||bezocht[b]===stempel)continue;bezocht[b]=stempel;if(vrijOp(i,b))rij[n++]=b}}}
       for(const z of snel?[snel]:kind){const k=gratis(z.k),s=sleutel(k);if(gezien.has(s))continue;gezien.add(s);
         if(ouder)ouder.set(s,{p:pos,i:z.i,naar:z.uit?null:xy(z.a),via:xy(z.a)});
@@ -286,6 +299,19 @@ const WERELDEN=[
 {id:'w4-10',naam:'De regenboogkamer',tip:'Zes kleuren, elk een eigen deurtje. Let op de stippen!',kaart:["AABCC", "DDEFG", "HIEFG", "H.JJK"],k:{A:'p',B:'b',C:'b',D:'p',E:'r',F:'g',G:'z',H:'o',I:'p',J:'z',K:'b'},uit:[{kant:'onder',van:2,tot:4,k:'b'},{kant:'links',van:0,tot:2,k:'z'},{kant:'boven',van:1,tot:2,k:'o'},{kant:'onder',van:0,tot:0,k:'r',maat:true},{kant:'links',van:3,tot:3,k:'p',maat:true},{kant:'rechts',van:1,tot:2,k:'g',maat:true}],min:20},
 {id:'w4-11',naam:'Eindbaas: de regenboogkast',tip:'Zeven kleuren! Wie dit opruimt mag de rest van de week op de bank.',kaart:["ABBBC", "ADEFC", "ADEFG", "HDIII", "HJJJ."],k:{A:'p',B:'r',C:'r',D:'z',E:'b',F:'p',G:'n',H:'w',I:'o',J:'r'},uit:[{kant:'rechts',van:0,tot:1,k:'b'},{kant:'links',van:1,tot:1,k:'n',maat:true},{kant:'onder',van:2,tot:4,k:'r'},{kant:'links',van:3,tot:3,k:'o',maat:true},{kant:'boven',van:0,tot:0,k:'w',maat:true},{kant:'boven',van:3,tot:4,k:'p'},{kant:'onder',van:0,tot:0,k:'z'}],min:16}
 ]}
+,{naam:'Wereld 5: De klusweek',thema:'klus',uitleg:'Pa gaat verven! Laat je een steen op een verfpot liggen, dan krijgt hij die kleur. Kaal hout heeft geen deur: eerst verven.',pa:true,levels:[
+{id:'w5-1',naam:'Eerste likje',tip:'Kaal hout kan nergens heen. Laat hem op de blauwe verfpot liggen, dan is hij blauw.',kaart:["A..","BB.",".C."],k:{A:'h',B:'b',C:'b'},verf:[{x:2,y:2,k:'b'}],uit:[{kant:'boven',van:1,tot:2,k:'b'}],min:4},
+{id:'w5-2',naam:'Overschilderen',tip:'Geen rode deur? Dan verf je hem toch gewoon blauw. Moeder de vrouw merkt het niet.',kaart:["A.B","A..","CC."],k:{A:'r',B:'b',C:'b'},verf:[{x:2,y:2,k:'b'}],uit:[{kant:'boven',van:1,tot:2,k:'b'}],min:3},
+{id:'w5-3',naam:'Grondverf',tip:'Kaal hout? Eerst een likje verf, anders komt hij de deur niet uit.',kaart:["ABB.","AACD","EECD",".FFF"],k:{A:'b',B:'b',C:'h',D:'r',E:'r',F:'r'},verf:[{x:3,y:0,k:'b'}],uit:[{kant:'rechts',van:2,tot:3,k:'b'},{kant:'onder',van:0,tot:2,k:'r'}],min:8},
+{id:'w5-4',naam:'De schutting',tip:'Pa verft de schutting. De buren kijken mee. Zwaaien!',kaart:["ABBC","AD.C","EDFF","GD.H"],k:{A:'n',B:'g',C:'h',D:'n',E:'g',F:'g',G:'g',H:'g'},verf:[{x:2,y:1,k:'n'}],uit:[{kant:'onder',van:0,tot:0,k:'n'},{kant:'boven',van:0,tot:2,k:'g'}],min:11},
+{id:'w5-5',naam:'Twee potjes',tip:'Twee potjes, twee kale planken. Welke kleur wordt het?',kaart:["A.BBB","AC.DD","A.EED","FFFEG"],k:{A:'p',B:'b',C:'h',D:'o',E:'b',F:'o',G:'h'},verf:[{x:1,y:0,k:'b'},{x:2,y:1,k:'b'}],uit:[{kant:'onder',van:1,tot:4,k:'b'},{kant:'links',van:0,tot:3,k:'p'},{kant:'rechts',van:2,tot:3,k:'o'}],min:12},
+{id:'w5-6',naam:'Kwast kwijt',tip:'Waar is mijn kwast? Ik had hem net nog. Hij zit in mijn haar, hè?',kaart:["AB.C","DBBE","D.FE","GHFI"],k:{A:'w',B:'p',C:'w',D:'p',E:'p',F:'w',G:'h',H:'w',I:'p'},verf:[{x:2,y:0,k:'w'}],uit:[{kant:'rechts',van:0,tot:2,k:'w'},{kant:'onder',van:0,tot:2,k:'p'}],min:14},
+{id:'w5-7',naam:'Spetters',tip:'Verf op de vloer? Dat is geen vlek, dat is kunst.',kaart:["AABBB","AA.CC","DD.EC",".DFEE"],k:{A:'r',B:'b',C:'z',D:'r',E:'h',F:'z'},verf:[{x:0,y:3,k:'b'}],uit:[{kant:'rechts',van:2,tot:3,k:'r'},{kant:'links',van:1,tot:3,k:'z'},{kant:'boven',van:1,tot:4,k:'b'}],min:15},
+{id:'w5-8',naam:'De schuur',tip:'In de schuur staat alles in de weg. Ook de verfpot.',kaart:["AAB.C","DEBFC","DD.GC",".HIGG"],k:{A:'r',B:'h',C:'k',D:'p',E:'r',F:'r',G:'k',H:'p',I:'k'},verf:[{x:0,y:3,k:'p'}],uit:[{kant:'onder',van:1,tot:2,k:'k'},{kant:'links',van:3,tot:3,k:'r'},{kant:'onder',van:3,tot:4,k:'p'}],min:16},
+{id:'w5-9',naam:'Verkeerde kleur',tip:'Alles staat in de verkeerde kleur. Dat krijg je als Pa zelf de verf uitkiest.',kaart:["AAB.C","A.B.C","DDDEF","G.HEF","GGHEI"],k:{A:'b',B:'o',C:'n',D:'n',E:'n',F:'r',G:'r',H:'r',I:'o'},verf:[{x:1,y:3,k:'r'},{x:3,y:1,k:'n'},{x:1,y:1,k:'n'}],uit:[{kant:'onder',van:0,tot:0,k:'n'},{kant:'rechts',van:2,tot:4,k:'b'},{kant:'boven',van:1,tot:3,k:'r'},{kant:'onder',van:1,tot:4,k:'o'}],min:16},
+{id:'w5-10',naam:'De zolderkamer',tip:'Zolderkamer opknappen. Wie heeft er overal kaal hout neergelegd?',kaart:["AAABB","C.DEB","CCD.F","GGGHI"],k:{A:'w',B:'b',C:'r',D:'h',E:'w',F:'b',G:'h',H:'r',I:'w'},verf:[{x:1,y:1,k:'r'},{x:3,y:2,k:'r'}],uit:[{kant:'onder',van:1,tot:4,k:'w'},{kant:'links',van:1,tot:3,k:'b'},{kant:'boven',van:2,tot:4,k:'r'}],min:26},
+{id:'w5-11',naam:'Eindbaas: het tuinhuis',tip:'Het tuinhuis! Als dit af is, gaat Pa er een biertje in drinken. Of drie.',kaart:["ABCD","AB.E",".BFG","H.FG","IIIG"],k:{A:'z',B:'g',C:'z',D:'g',E:'g',F:'g',G:'h',H:'n',I:'z'},verf:[{x:1,y:3,k:'g'},{x:0,y:2,k:'g'}],uit:[{kant:'onder',van:3,tot:3,k:'g'},{kant:'links',van:2,tot:3,k:'n'},{kant:'boven',van:1,tot:3,k:'z'}],min:32}
+]}
 ];
 </script>
 
@@ -347,7 +373,7 @@ function tekenBord(){const l=bordLijst(),ik=x=>speler&&String(x.naam).toLowerCas
 const KLEUR={r:['#f0483e','#b8291f','#ff8a80'],b:['#2e9bf0','#1a68ad','#7cc6ff'],g:['#ffc21a','#c98a00','#ffe48a'],
   n:['#5ac43a','#358a1f','#9be678'],p:['#ff5fae','#c9367f','#ffa6d3'],o:['#ff8a1f','#c45a00','#ffb978'],
   z:['#9b59e8','#6631b0','#c9a0ff'],w:['#f2f2f5','#b9b9c4','#ffffff'],k:['#43434f','#25252d','#6b6b7a'],
-  c:['#8a5530','#5a3418','#b98058'],x:['#a3a3ad','#70707c','#d4d4dc']};  // x = grijze maatdeur (Kledingkast)  // c = chocolade (Pakjesavond)
+  c:['#8a5530','#5a3418','#b98058'],x:['#a3a3ad','#70707c','#d4d4dc'],h:['#d8b98c','#a8875c','#f1dcb9']};  // h = kaal hout (verfpotten)  // x = grijze maatdeur (Kledingkast)  // c = chocolade (Pakjesavond)
 
 // ===== Menu =====
 const $=id=>document.getElementById(id);
@@ -375,6 +401,8 @@ function geluid(soort){try{ac=ac||new (window.AudioContext||window.webkitAudioCo
     for(let n=0;n<d.length;n++){const tt=n/ac.sampleRate;d[n]=(Math.random()*2-1)*(.55+.45*Math.sign(Math.sin(tt*2*Math.PI*38)))*Math.min(1,tt*40)*Math.max(0,1-tt/len)}
     const bron=ac.createBufferSource(),f=ac.createBiquadFilter(),q=ac.createGain();bron.buffer=buf;f.type='bandpass';f.frequency.setValueAtTime(1800,t);f.frequency.linearRampToValueAtTime(900,t+len);f.Q.value=.8;
     q.gain.value=.22;bron.connect(f);f.connect(q);q.connect(ac.destination);bron.start(t)}
+  else if(soort==='verf'){o.type='sine';o.frequency.setValueAtTime(260,t);o.frequency.exponentialRampToValueAtTime(720,t+.09);o.frequency.exponentialRampToValueAtTime(380,t+.16);
+    v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(.2,t+.02);v.gain.exponentialRampToValueAtTime(.001,t+.2);o.start(t);o.stop(t+.22)}
   else if(soort==='bonk'){o.type='square';o.frequency.setValueAtTime(110,t);v.gain.setValueAtTime(.05,t);v.gain.exponentialRampToValueAtTime(.001,t+.08);o.start(t);o.stop(t+.1)}
   else if(soort==='klaar'){o.disconnect();[523,659,784,1047].forEach((f,n)=>{const p=ac.createOscillator(),q=ac.createGain();p.type='triangle';p.frequency.value=f;p.connect(q);q.connect(ac.destination);
     q.gain.setValueAtTime(0,t+n*.11);q.gain.linearRampToValueAtTime(.16,t+n*.11+.02);q.gain.exponentialRampToValueAtTime(.001,t+n*.11+.35);p.start(t+n*.11);p.stop(t+n*.11+.4)})}
@@ -395,6 +423,7 @@ const PA_SVG=`<svg viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27
 <path d="M22.5 41q4.5 2.6 9 0" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>`;
 const PAST_KLEIN=['Te smal! Deze deur wil precies # breed.','Hij slobbert. Dit deurtje is maat #.','Nee, dit is een deur voor maat #. Jij bent een maatje kleiner.'];
 const PAST_GROOT=['Past niet! Dan ben je gegroeid, niet de kast gekrompen.','Te breed! Dit deurtje is maat #.','Inademen helpt niet, dit deurtje is maar # breed.'];
+const VERF=['Kwast erop, klaar!','Eén laagje is genoeg. Zegt de man van de bouwmarkt.','Nat! Niet aankomen... o, te laat.','Mooi kleurtje. Moeder de vrouw had vast een andere gekozen.','Verf op je vingers? Dat gaat er met terpentine wel af. Denk ik.'];
 const AU=['AU!','AU! Mijn teen!','AAAH, die nop!','Wie legt dit hier?!','Au au au...','Mijn voetzool!','Dat doet ZEER!','AU! Waarom altijd blote voeten...'];
 const kies=a=>a[Math.floor(Math.random()*a.length)];
 let paTimer=null;
@@ -446,6 +475,9 @@ function tekenBlok(b,X,Y,til){
   const rr=(v,dy)=>{ctx.beginPath();if(ctx.roundRect)ctx.roundRect(v.x0,v.y0,v.x1-v.x0,v.y1-v.y0-dy,dy?[v.ra[0],v.ra[1],0,0]:v.ra);else ctx.rect(v.x0,v.y0,v.x1-v.x0,v.y1-v.y0-dy);ctx.fill()};
   ctx.fillStyle=d;vak.forEach(v=>rr(v,0));
   ctx.fillStyle=f;vak.forEach(v=>rr(v,v.B?diep:0));
+  if(b.k==='h'){ctx.save();ctx.strokeStyle='rgba(120,80,40,.35)';ctx.lineWidth=Math.max(1,cs*.025);// houtnerf
+    for(const v of vak){ctx.beginPath();for(const f of[.3,.55,.8]){const yy=v.y0+(v.y1-v.y0)*f;ctx.moveTo(v.x0,yy);
+      ctx.bezierCurveTo(v.x0+(v.x1-v.x0)*.33,yy-cs*.06,v.x0+(v.x1-v.x0)*.66,yy+cs*.06,v.x1,yy)}ctx.stroke()}ctx.restore()}
   ctx.fillStyle=l;vak.forEach(v=>{if(v.T)ctx.fillRect(v.x0+(v.L?r*.6:0),v.y0+1,v.x1-v.x0-(v.L?r*.6:0)-(v.R?r*.6:0),cs*.035)});
   if(sint()){ctx.save();ctx.beginPath();vak.forEach(v=>ctx.rect(v.x0,v.y0,v.x1-v.x0,v.y1-v.y0-(v.B?diep:0)));ctx.clip();
     if(b.k==='c'&&lv.doel>=0)chocolade(b,X,Y,diep);else pakje(b,X,Y);ctx.restore();return}
@@ -492,6 +524,27 @@ function pepernoot(x,y,r,rot){ctx.save();ctx.translate(x,y);ctx.rotate(rot);
   ctx.beginPath();ctx.ellipse(0,0,r*.95,r*.82,0,0,7);ctx.fill();ctx.fillStyle='rgba(70,35,10,.55)';
   for(const[a,b]of[[-.35,.1],[.25,-.2],[.15,.35],[-.05,-.45]]){ctx.beginPath();ctx.arc(a*r,b*r,r*.1,0,7);ctx.fill()}ctx.restore()}
 let regen=[],strooi=[];
+// klusweek: verfspetters op de rand (elke keer op dezelfde plek, afhankelijk van het level)
+function spetters(W,H,rand){let z=[...L.id].reduce((a,c)=>a*31+c.charCodeAt(0),7)>>>0;const r=()=>(z=(z*1103515245+12345)>>>0)/4294967296;
+  const kl=[...new Set(lv.verf.map(v=>v.k).concat(lv.uit.map(u=>u.k)))],omtrek=2*(W+H)+8*rand;
+  for(let n=0;n<9;n++){let t=r()*omtrek,x,y;const a=W+2*rand,b=H+2*rand;
+    if(t<a){x=ox-rand+t;y=oy-rand*.5}else if((t-=a)<b){x=ox+W+rand*.5;y=oy-rand+t}else if((t-=b)<a){x=ox+W+rand-t;y=oy+H+rand*.5}else{t-=a;x=ox-rand*.5;y=oy+H+rand-t}
+    const rr=rand*(.12+r()*.13);ctx.fillStyle=KLEUR[kl[Math.floor(r()*kl.length)]][0];ctx.globalAlpha=.85;
+    ctx.beginPath();for(let j=0;j<=24;j++){const h=j/24*Math.PI*2,q=rr*(1+.14*Math.sin(j*1.7+n)+.08*Math.sin(j*3.1));ctx.lineTo(x+Math.cos(h)*q,y+Math.sin(h)*q)}ctx.fill();
+    for(let j=0;j<3;j++){const h=r()*7,d=rr*(1.35+r()*.5);ctx.beginPath();ctx.arc(x+Math.cos(h)*d,y+Math.sin(h)*d,rr*.22,0,7);ctx.fill()}}
+  ctx.globalAlpha=1}
+// verfpot: blik met een hengsel, bovenin de verf en een druppel langs de rand
+function verfpot(x,y,k){const[f,d,l]=KLEUR[k],r=cs*.3;ctx.save();
+  ctx.fillStyle='rgba(0,0,0,.18)';ctx.beginPath();ctx.ellipse(x,y+r*1.02,r*1.05,r*.3,0,0,7);ctx.fill();
+  ctx.strokeStyle='#5d6274';ctx.lineWidth=Math.max(1.5,cs*.04);ctx.beginPath();ctx.ellipse(x,y-r*.55,r*.85,r*.95,0,Math.PI*1.05,Math.PI*1.95);ctx.stroke();
+  const g=ctx.createLinearGradient(x-r,0,x+r,0);g.addColorStop(0,'#9aa0b2');g.addColorStop(.35,'#e9ecf3');g.addColorStop(1,'#80869a');
+  ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(x-r*.9,y-r*.55);ctx.lineTo(x-r*.8,y+r);ctx.ellipse(x,y+r,r*.8,r*.25,0,Math.PI,0,true);ctx.lineTo(x+r*.9,y-r*.55);ctx.closePath();ctx.fill();
+  ctx.fillStyle=f;ctx.fillRect(x-r*.84,y-r*.05,r*1.68,r*.5);
+  ctx.fillStyle=d;ctx.beginPath();ctx.ellipse(x,y-r*.55,r*.9,r*.28,0,0,7);ctx.fill();
+  ctx.fillStyle=f;ctx.beginPath();ctx.ellipse(x,y-r*.52,r*.74,r*.2,0,0,7);ctx.fill();
+  ctx.fillStyle=l;ctx.beginPath();ctx.ellipse(x-r*.25,y-r*.57,r*.25,r*.07,0,0,7);ctx.fill();
+  ctx.fillStyle=f;ctx.beginPath();ctx.moveTo(x+r*.35,y-r*.5);ctx.lineTo(x+r*.62,y-r*.5);ctx.lineTo(x+r*.56,y+r*.05);ctx.arc(x+r*.5,y+r*.05,r*.1,0,Math.PI);ctx.closePath();ctx.fill();
+  ctx.restore()}
 // klaar in Pakjesavond: er wordt een hand pepernoten over het bord gestrooid
 function strooien(){for(let n=0;n<45;n++)strooi.push({x:ox+Math.random()*lv.w*cs,y:-10-Math.random()*cs*2,vx:(Math.random()-.5)*cs*2,vy:cs*(1+Math.random()*3),
   r:cs*(.1+Math.random()*.06),rot:Math.random()*6,vr:(Math.random()-.5)*8,t:0})}
@@ -505,10 +558,12 @@ function teken(dt){
   ctx.fillStyle=st?'#4d0d12':'#262c45';ctx.beginPath();ctx.roundRect(ox-rand,oy-rand+cs*.08,W+2*rand,H+2*rand,cs*.3);ctx.fill();
   ctx.fillStyle=st?'#b3242c':'#6b7598';ctx.beginPath();ctx.roundRect(ox-rand,oy-rand,W+2*rand,H+2*rand,cs*.3);ctx.fill();
   if(st){ctx.strokeStyle='#f2c14e';ctx.lineWidth=Math.max(1.5,cs*.04);ctx.setLineDash([cs*.12,cs*.1]);ctx.beginPath();ctx.roundRect(ox-rand*.6,oy-rand*.6,W+rand*1.2,H+rand*1.2,cs*.2);ctx.stroke();ctx.setLineDash([])}
+  if(WERELDEN[L.wereld].thema==='klus')spetters(W,H,rand);
   ctx.fillStyle='#4a5274';ctx.fillRect(ox-3,oy-3,W+6,H+6);
   ctx.fillStyle='#8a93b4';ctx.fillRect(ox,oy,W,H);
   ctx.strokeStyle='rgba(255,255,255,.12)';ctx.lineWidth=1;ctx.beginPath();
   for(let x=1;x<lv.w;x++){ctx.moveTo(ox+x*cs,oy);ctx.lineTo(ox+x*cs,oy+H)}for(let y=1;y<lv.h;y++){ctx.moveTo(ox,oy+y*cs);ctx.lineTo(ox+W,oy+y*cs)}ctx.stroke();
+  for(const v of lv.verf)verfpot(ox+(v.x+.5)*cs,oy+(v.y+.5)*cs,v.k);
   // uitgangen
   for(const u of lv.uit){const[f,d,l]=KLEUR[u.k],len=(u.tot-u.van+1)*cs,a=u.van*cs+2,b=len-4;let x,y,w,h;
     if(u.kant==='boven'){x=ox+a;y=oy-rand;w=b;h=rand}else if(u.kant==='onder'){x=ox+a;y=oy+H;w=b;h=rand}
@@ -613,7 +668,7 @@ cv.addEventListener('pointerdown',e=>{if(!spelt||sleep)return;const[px,py]=punt(
   if(vast(lv,pos,i)){geluid('bonk');anim[i].schud=.35;const n=lv.blokken[i].plak-pos.filter(p=>!p).length;
     if(metPa())paZegt(`Bah, kauwgom! Die laat pas los als er nog ${n} ${n===1?'steen':'stenen'} weg ${n===1?'is':'zijn'}.`);return}
   geluid('tik');cv.setPointerCapture(e.pointerId);
-  sleep={i,id:e.pointerId,sx:pos[i][0],sy:pos[i][1],px,py,voor:pos.map(p=>p&&p.slice())}});
+  sleep={i,id:e.pointerId,sx:pos[i][0],sy:pos[i][1],px,py,voor:pos.map(p=>p&&p.slice()),kleur:lv.blokken.map(b=>b.k)}});
 cv.addEventListener('pointermove',e=>{if(!sleep||e.pointerId!==sleep.id)return;const[px,py]=punt(e),i=sleep.i;
   const fx=sleep.sx+(px-sleep.px)/cs,fy=sleep.sy+(py-sleep.py)/cs,tx=Math.round(fx),ty=Math.round(fy);
   const g=rooster(lv,pos);let[x,y]=pos[i];
@@ -635,14 +690,19 @@ cv.addEventListener('pointermove',e=>{if(!sleep||e.pointerId!==sleep.id)return;c
     if(over>0){sleep.u=u;sleep.over=Math.min(over,diep);if(over>=diep/2)laatGaan(i,u)}}});
 function loslaten(e){if(!sleep||e.pointerId!==sleep.id)return;const i=sleep.i;
   if(sleep.u)geluid('bonk');  // niet ver genoeg geduwd: terug
-  if(pos[i][0]!==sleep.sx||pos[i][1]!==sleep.sy)telZet(true);
+  if(pos[i][0]!==sleep.sx||pos[i][1]!==sleep.sy){telZet(true);verven(i)}
   sleep=null}
+// verfpot: steen die op een pot blijft liggen krijgt die kleur
+function verven(i){const k=verfOp(lv,i,...pos[i]),b=lv.blokken[i];if(!k||k===b.k)return;b.k=k;geluid('verf');
+  const kl=KLEUR[k];for(const[cx,cy]of b.cellen){const x=ox+(pos[i][0]+cx+.5)*cs,y=oy+(pos[i][1]+cy+.5)*cs;
+    for(let n=0;n<6;n++)vonk.push({x,y,vx:(Math.random()-.5)*320,vy:(Math.random()-.5)*320-140,t:0,c:kl[n%3]})}
+  if(metPa()&&zetten<=L.min&&Math.random()<.5)paZegt(kies(VERF))}
 cv.addEventListener('pointerup',loslaten);cv.addEventListener('pointercancel',loslaten);
-function telZet(telt){tip=null;stapel.push({pos:sleep.voor,telt});if(telt){zetten++;if(metPa()&&zetten>L.min){geluid('au');paZegt(kies(AU),true)}}zetTekst()}
+function telZet(telt){tip=null;stapel.push({pos:sleep.voor,kleur:sleep.kleur,telt});if(telt){zetten++;if(metPa()&&zetten>L.min){geluid('au');paZegt(kies(AU),true)}}zetTekst()}
 function laatGaan(i,u){telZet(pos[i][0]!==sleep.sx||pos[i][1]!==sleep.sy);sleep=null;anim[i].uit=u;anim[i].t=0;const wasVast=lv.blokken.map((b,j)=>pos[j]&&vast(lv,pos,j));pos[i]=null;geluid('schred');
   lv.blokken.forEach((b,j)=>{if(wasVast[j]&&!vast(lv,pos,j)){losPop(j);if(metPa()&&zetten<=L.min)paZegt('Hé, de kauwgom laat los!')}});
   if(lv.doel>=0?!pos[lv.doel]:pos.every(p=>!p)){if(sint())strooien();setTimeout(klaar,650)}}
-$('ongedaan').onclick=()=>{if(!stapel.length||sleep||klaarGemeld)return;const st=stapel.pop();pos=st.pos;tip=null;if(st.telt)zetten=Math.max(0,zetten-1);
+$('ongedaan').onclick=()=>{if(!stapel.length||sleep||klaarGemeld)return;const st=stapel.pop();pos=st.pos;tip=null;if(st.kleur)lv.blokken.forEach((b,j)=>b.k=st.kleur[j]);if(st.telt)zetten=Math.max(0,zetten-1);
   pos.forEach((p,i)=>{if(p&&anim[i].uit){anim[i].uit=null;anim[i].a=1;anim[i].x=p[0];anim[i].y=p[1]}});zetTekst()};
 $('opnieuw').onclick=()=>{if(huidig!=null)start(huidig)};
 // ===== Tip: de volgende goede zet (de oplosser rekent vanaf de huidige stand) =====
@@ -652,7 +712,7 @@ function geefTip(){if(!spelt||sleep||klaarGemeld||!lv||(lv.doel>=0?!pos[lv.doel]
   const g=rooster(lv,pos);
   for(let i=0;i<pos.length;i++)if(pos[i]&&!vast(lv,pos,i)&&magUit(lv,pos,i)&&uitgang(lv,g,i,...pos[i])){zetTip(i,pos[i].slice(),true);return}
   const k=$('tipKnop');k.textContent='💡 ...';k.disabled=true;
-  setTimeout(()=>{let r;try{r=los(lv,400000,{pad:true,vanaf:pos})}catch(e){r={}}k.textContent='💡 Tip';k.disabled=false;
+  setTimeout(()=>{let r;try{r=los(lv,400000,{pad:true,vanaf:pos,kleur:lv.blokken.map(b=>b.k)})}catch(e){r={}}k.textContent='💡 Tip';k.disabled=false;
     if(!r.pad||!r.pad.length){if(metPa())paZegt('Hmm, hier weet zelfs ik het even niet. Schuif eens iets anders.');return}
     const z=r.pad[0];zetTip(z.i,z.via,!z.naar)},40)}
 function zetTip(i,via,uit){tip={i,via,uit};tipGebruikt=true;zetTekst();geluid('tik');
