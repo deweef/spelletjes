@@ -5190,7 +5190,7 @@ function toonVlag() {
 function toonAftiteling() { // de aftiteling: alle personages, en hoe lang je erover deed
   const rij = (e, n, w) => `<tr><td style="font-size:22px">${e}</td><td><b>${n}</b><br><small>${w}</small></td></tr>`;
   $('eindkaart').innerHTML = `<img src="pizza/plaat7.jpg" alt="Iedereen maakt een buiging" style="width:100%;border-radius:10px;margin-bottom:8px"><h1>👑 Uitgespeeld!</h1><p>De Italiaanse vlag wappert op de Toren van Pizza. De stad heeft een nieuwe pizzabaas: <b>${esc(speler || 'jij')}</b>!</p>
-    <p style="font-size:18px;text-align:center;margin:4px 0">⏱️ Uitgespeeld in <b>${S.uitgespeeld - 1} dagen</b></p><div id="tijdbord" class="buurt" style="text-align:center;margin-bottom:6px"></div>
+    <p style="font-size:18px;text-align:center;margin:4px 0">⏱️ Uitgespeeld in <b>${(S.uitgespeeld || S.dag) - 1} dagen</b></p><div id="tijdbord" class="buurt" style="text-align:center;margin-bottom:6px"></div>
     ${eindStand()}<p><b>Met dank aan:</b></p><table>
     ${rij('👨‍🍳', 'Mario', 'kok, zanger, pizza-acrobaat')}${rij('🕶️', 'Luigi', S.liefde && S.liefde.fase == 9 ? 'aartsrivaal, en toch een beetje vriend' : 'aartsrivaal, schoonvader van Marco, toch een beetje vriend')}${rij('🤵💃', 'Marco en Valentina', S.liefde && S.liefde.fase == 9 ? 'Marco woont nu bij zijn tante in Napels (Valentina schrijft hem elke dag)' : S.liefde && S.liefde.vrede ? 'getrouwd bij Luigi' : 'getrouwd in jouw zaak')}
     ${rij('🦼', 'Opa Henk', 'snelste opa van de stad (volgens hemzelf)')}${rij('🍦', 'Gianni IJskoud', 'de vijand van je vijand')}${rij('😎', 'Barrie de Bink', 'streken op bestelling')}
