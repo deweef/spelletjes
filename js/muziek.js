@@ -141,20 +141,21 @@ const Muziek = (() => {
     mel.forEach((x, k) => rol[x.i] = k == 0 ? 'solo' : (k == mel.length - 1 && x.s.hoog < 52 && mel.length > 1) ? 'bas' : x.akkoord > 0.4 ? 'akk' : 'tweede');
     return rol;
   }
-  function speelMidi(ctx, data, t0, stijl = 'italiaans', lead, snel = 1) { // -> eindtijd; snel = 1.1 is 10% sneller
-    const P = planner(ctx); try { return speelMidiNu(ctx, data, t0, stijl, lead, snel, P.noot, P.slag); } finally { P.start(); } }
-  function speelMidiNu(ctx, data, t0, stijl, lead, snel, noot, slag) {
+  function speelMidi(ctx, data, t0, stijl = 'italiaans', lead, snel = 1, max) { // -> eindtijd; snel = 1.1 is 10% sneller; max = na zoveel seconden uitfaden en stoppen
+    const P = planner(ctx); try { return speelMidiNu(ctx, data, t0, stijl, lead, snel, P.noot, P.slag, max); } finally { P.start(); } }
+  function speelMidiNu(ctx, data, t0, stijl, lead, snel, noot, slag, max) {
     t0 = naFade(ctx, t0); const S = STIJL[stijl] || STIJL.italiaans, R = ROL[stijl] || ROL.italiaans, B = bus(ctx), uit = ctx.createGain();
     uit.gain.value = { hoempa: 1, klassiek: 1.1, rock: 0.45, volks: 0.5 }[S.soort] || 1; uit.connect(B.muz); B.muz.gain.cancelScheduledValues(t0); B.muz.gain.setValueAtTime(1, t0);
     const solo = lead || (S.leads ? S.leads[Math.floor(Math.random() * S.leads.length)] : S.mel); speel.laatste = solo;
     const rol = rollen(data), sterk = { solo: 0.42, tweede: 0.34, akk: 0.13, bas: 0.42, drum: 0.3 };
     data.sporen.forEach((sp, i) => { const r = rol[i];
-      for (const [st0, du0, m, v] of sp.noten) { const t = t0 + st0 / snel, du = du0 / snel, vol = sterk[r] * (0.4 + 0.8 * v);
+      for (const [st0, du0, m, v] of sp.noten) { const t = t0 + st0 / snel, du = du0 / snel, vol = sterk[r] * (0.4 + 0.8 * v); if (max && st0 / snel > max) continue;
         if (r == 'drum') { slag(ctx, m == 35 || m == 36 ? 'kick' : m == 38 || m == 40 ? 'snare' : 'hihat', t, vol * (m < 37 ? 1.2 : 0.5), uit); continue; }
         let ins = r == 'solo' ? solo : R[r] || S.akk;
         if (ins == solo && r != 'solo' && R.pad) ins = R.pad; // tweede stem niet op hetzelfde instrument als de solist
         if (ins == 'mandoline') { const tik = 0.075; for (let tt = 0; tt < du * 0.95 - 0.01; tt += tik) noot(ctx, uit, 'acoustic_guitar_nylon', m + 12, t + tt, Math.min(tik, du - tt), vol * 0.85 * (tt ? 0.75 : 1), 0.06); }
         else noot(ctx, uit, ins, r == 'bas' && m > 52 ? m - 12 : m, t, Math.max(0.05, du * 0.97), vol * (ins == 'violin' ? 0.8 : 1), r == 'akk' ? 0.25 : 0.2); } });
+    if (max && max < data.duur / snel) { const g = uit.gain.value; uit.gain.setValueAtTime(g, t0 + max - 4); uit.gain.linearRampToValueAtTime(0.0001, t0 + max); return t0 + max; } // rustig uitfaden
     return t0 + data.duur / snel;
   }
   return { STIJL, laadStijl, klaar, speel, laadLied, speelMidi, rollen, solist: () => speel.laatste, stop, effect, midi, harmoniseer, noot: losseNoot, slag: losseSlag };

@@ -5206,7 +5206,7 @@ function hoofdIntro(nu) { const H = hoofd(); S.introGezien = S.introGezien || {}
     <p class="vraagtekst" style="text-align:left">"${esc(HOOFDINTRO[H])}"</p>
     <p class="buurt">Haal ${HOOFDNODIG} van de ${DOELEN.filter((d) => d.h == H).length} doelen${HOOFDSTUK[H].afn ? ` en: <b>${esc(HOOFDSTUK[H].afn)}</b>` : ''}.</p>
     <button class="groot" id="verder">👨‍🍳 Andiamo!</button>`;
-  $('einde').classList.remove('verborgen'); speelLied('donna', false, 'klassiek'); $('verder').onclick = () => { $('einde').classList.add('verborgen'); setTimeout(marioTip, 600); }; }
+  $('einde').classList.remove('verborgen'); speelLied('donna', false, 'klassiek'); $('verder').onclick = () => { $('einde').classList.add('verborgen'); if (ac && typeof Muziek != 'undefined') { Muziek.stop(ac, 1.5); liedTot = 0; } setTimeout(marioTip, 600); }; } // Andiamo: het introliedje rustig uit (de liedjes zijn sinds 22 nov langer)
 function marioTip() { // klein ballonnetje onderin met Mario en de volgende stap (alleen in hoofdstuk 1 en 2, tot je hem wegklikt voor vandaag)
   if (S.tipsUit || hoofd() > 2 || modus != 'inrichten' || S.tipWeg == S.dag) return; /* S.tipsUit = de speler wil geen tips meer (21 nov) */ const open = DOELEN.filter((d) => d.h == hoofd() && !d.geheim && !(S.doelen || {})[d.id]), d = open.find((d) => d.tip) || open[0]; if (!d) return; // eerst een doel met een tip (iets wat je zelf kunt doen), niet 'help de voedselbank' als die nog niet kwam
   let b = $('mariotip'); if (!b) { b = document.createElement('div'); b.id = 'mariotip'; b.style.cssText = 'position:fixed;left:8px;top:calc(env(safe-area-inset-top) + 64px);z-index:6;display:flex;align-items:flex-end;gap:6px;max-width:330px;pointer-events:auto'; document.body.appendChild(b); }
@@ -5413,11 +5413,13 @@ const LIED = {
   nachtmusik: { n: 'Eine kleine Nachtmusik (Mozart)', tempo: 0.3, buurt: 'villa', noten: 'G4:1 D4:.5 G4:1 D4:.5 G4:.5 D4:.5 G4:.5 B4:.5 D5:2 C5:1 A4:.5 C5:1 A4:.5 C5:.5 A4:.5 F#4:.5 A4:.5 D4:2 G4:1 G4:.5 B4:.5 A4:.5 G4:.5 G4:.5 F#4:.5 F#4:1 A4:.5 C5:.5 F#4:.5 A4:.5 G4:1 G4:.5 B4:.5 A4:.5 G4:.5 G4:.5 F#4:.5 F#4:1 A4:.5 C5:.5 F#4:.5 A4:.5 G4:2' },
   canon: { n: 'Canon (Pachelbel)', tempo: 0.5, buurt: 'villa', noten: 'F#5:2 E5:2 D5:2 C#5:2 B4:2 A4:2 B4:2 C#5:2 D5:1 C#5:1 D5:1 F#4:1 A4:1 G4:1 A4:1 B4:1 G4:1 F#4:1 G4:1 E4:1 A4:1 G4:1 F#4:1 E4:1', bas: 'D3:2 A2:2 B2:2 F#2:2 G2:2 D2:2 G2:2 A2:2 D3:2 A2:2 B2:2 F#2:2 G2:2 D2:2 G2:2 A2:2' },
   jingle: { n: 'Jingle Bells', tempo: 0.24, noten: 'G3:1 E4:1 D4:1 C4:1 G3:3 G3:.5 G3:.5 G3:1 E4:1 D4:1 C4:1 A3:4 A3:1 F4:1 E4:1 D4:1 B3:4 G4:1 G4:1 F4:1 D4:1 E4:4 G3:1 E4:1 D4:1 C4:1 G3:4 G3:1 E4:1 D4:1 C4:1 A3:3 A3:1 A3:1 F4:1 E4:1 D4:1 G4:1 G4:1 G4:1 G4:1 A4:1 G4:1 F4:1 D4:1 C4:2 G4:2 E4:1 E4:1 E4:2 E4:1 E4:1 E4:2 E4:1 G4:1 C4:1.5 D4:.5 E4:4 F4:1 F4:1 F4:1.5 F4:.5 F4:1 E4:1 E4:1 E4:.5 E4:.5 E4:1 D4:1 D4:1 E4:1 D4:2 G4:2 E4:1 E4:1 E4:2 E4:1 E4:1 E4:2 E4:1 G4:1 C4:1.5 D4:.5 E4:4 F4:1 F4:1 F4:1.5 F4:.5 F4:1 E4:1 E4:1 E4:.5 E4:.5 G4:1 G4:1 F4:1 D4:1 C4:4 G3:1 E4:1 D4:1 C4:1 G3:3 G3:.5 G3:.5 G3:1 E4:1 D4:1 C4:1 A3:4 A3:1 F4:1 E4:1 D4:1 B3:4 G4:1 G4:1 F4:1 D4:1 E4:4 G3:1 E4:1 D4:1 C4:1 G3:4 G3:1 E4:1 D4:1 C4:1 A3:3 A3:1 A3:1 F4:1 E4:1 D4:1 G4:1 G4:1 G4:1 G4:1 A4:1 G4:1 F4:1 D4:1 C4:2 G4:2 E4:1 E4:1 E4:2 E4:1 E4:1 E4:2 E4:1 G4:1 C4:1.5 D4:.5 E4:4 F4:1 F4:1 F4:1.5 F4:.5 F4:1 E4:1 E4:1 E4:.5 E4:.5 E4:1 D4:1 D4:1 E4:1 D4:2 G4:2 E4:1 E4:1 E4:2 E4:1 E4:1 E4:2 E4:1 G4:1 C4:1.5 D4:.5 E4:4 F4:1 F4:1 F4:1.5 F4:.5 F4:1 E4:1 E4:1 E4:.5 E4:.5 G4:1 G4:1 F4:1 D4:1 C4:4' }, // 22 nov: couplet + refrein, twee keer (was alleen een half refrein); de bas kiest Muziek.harmoniseer zelf
-  funiculi: { n: 'Funiculì, Funiculà', midi: 'klank/liedjes/funiculi.json', duur: 141, snel: 1.12 }, // echte MIDI (Wikimedia Commons), 12% sneller
-  santalucia: { n: 'Santa Lucia', midi: 'klank/liedjes/santalucia.json', duur: 130, snel: 1.05 }, // echte MIDI (Wikimedia Commons, CC0)
+  funiculi: { n: 'Funiculì, Funiculà', midi: 'klank/liedjes/funiculi.json', duur: 141, snel: 1.12, max: 75 }, /* 22 nov: na 75 s rustig uitfaden (was 2 min) */ // echte MIDI (Wikimedia Commons), 12% sneller
+  santalucia: { n: 'Santa Lucia', midi: 'klank/liedjes/santalucia.json', duur: 130, snel: 1.05, max: 75 }, /* 22 nov: na 75 s rustig uitfaden */ // echte MIDI (Wikimedia Commons, CC0)
   bella: { n: 'Bella ciao', midi: 'klank/liedjes/bellaciao.json', duur: 33, tempo: 0.27, // echte MIDI; de noten hieronder alleen nog voor als de instrumenten niet laden
     noten: 'E4:1 A4:1 B4:1 C5:1 A4:3 -:1 E4:1 A4:1 B4:1 C5:1 A4:3 -:1 E4:1 A4:1 B4:1 C5:2 B4:1 A4:1 C5:2 B4:1 A4:1 E5:2 E5:1 E5:1 E5:1 D5:1 E5:1 F5:1 F5:2 -:1 F5:1 E5:1 D5:1 F5:1 E5:2 -:1 E5:1 D5:1 C5:1 B4:2 E5:2 C5:2 B4:2 A4:4',
     bas: 'A2:8 A2:8 A2:5 E2:4 A2:6 D3:7 A2:7 E2:5 E2:2 A2:8' } };
+for (const L of Object.values(LIED)) if (!L.midi && L.noten) { const d = L.noten.split(' ').reduce((a, st) => a + +st.split(':')[1], 0) * L.tempo, n = Math.ceil(25 / d); // 22 nov: korte liedjes 2-4 keer, zodat ze minstens ±25 s duren
+  if (n > 1) { L.noten = Array(n).fill(L.noten).join(' '); if (L.bas) L.bas = Array(n).fill(L.bas).join(' '); } }
 let liedTot = 0;
 const nootHz = (n) => { const m = n.match(/^([A-G])(#?)(\d)$/); return 440 * 2 ** (({ C: -9, D: -7, E: -5, F: -4, G: -2, A: 0, B: 2 }[m[1]] + (m[2] ? 1 : 0) + (+m[3] - 4) * 12) / 12); };
 // ---------- volle muziek (16 nov): echte instrumenten via js/muziek.js (zie CLAUDE.md "Muziek in de spellen") ----------
@@ -5425,7 +5427,7 @@ const nootHz = (n) => { const m = n.match(/^([A-G])(#?)(\d)$/); return 440 * 2 *
 // Opera (de aria) is altijd klassiek. Nog niet geladen = eerst laden en dan spelen; lukt dat niet, of `vals` (jij zingt) = de oude piepjes.
 const BUURTSTIJL = { oud: 'italiaans', studenten: 'rock', toeristen: 'volks', villa: 'klassiek' };
 const zaakStijl = () => BUURTSTIJL[S.buurt || 'oud'] || 'italiaans';
-const liedDuur = (L) => L.midi ? L.duur / (L.snel || 1) : L.noten.split(' ').reduce((a, st) => a + +st.split(':')[1], 0) * L.tempo;
+const liedDuur = (L) => L.midi ? Math.min(L.max || 1e9, L.duur / (L.snel || 1)) : L.noten.split(' ').reduce((a, st) => a + +st.split(':')[1], 0) * L.tempo;
 const liedMeld = () => $('welkom').classList.contains('verborgen') && $('einde').classList.contains('verborgen'); // geen 🎵-melding over het logo of over Mario in de intro
 let liedGen = 0; // telt elke Muziek.stop: een liedje dat nog aan het laden was, start daarna niet alsnog (traag netwerk + Overslaan)
 if (typeof Muziek != 'undefined') { const st = Muziek.stop; Muziek.stop = (...a) => { liedGen++; return st(...a); }; }
@@ -5434,7 +5436,7 @@ function speelLied(id, vals, stijl) { // vals = zo zing jij (een beetje ernaast)
   if (L.midi && !L.noten && (vals || typeof Muziek == 'undefined')) return; // een MIDI-liedje zonder noten heeft geen piepjesversie
   if (!vals && typeof Muziek != 'undefined') {
     if (L.midi && !vals) { liedTot = t + liedDuur(L); if (liedMeld()) meld(`🎵 ${L.n}`, 3000); // echt MIDI-bestand: laden (eenmalig) en met alle sporen spelen
-      const gen = liedGen; Promise.all([Muziek.laadLied(L.midi), Muziek.laadStijl(stijl, ac)]).then(([d, ok]) => { if (gen != liedGen) return; if (!d || !ok) { liedTot = t; return; } const nu = Math.max(t, ac.currentTime + 0.05); liedTot = Muziek.speelMidi(ac, d, nu, stijl, undefined, L.snel || 1); }); return; }
+      const gen = liedGen; Promise.all([Muziek.laadLied(L.midi), Muziek.laadStijl(stijl, ac)]).then(([d, ok]) => { if (gen != liedGen) return; if (!d || !ok) { liedTot = t; return; } const nu = Math.max(t, ac.currentTime + 0.05); liedTot = Muziek.speelMidi(ac, d, nu, stijl, undefined, L.snel || 1, L.max); }); return; }
     if (Muziek.klaar(stijl)) { liedTot = Muziek.speel(ac, L, t, stijl); if (liedMeld()) meld(`🎵 ${L.n}`, 3000); return; }
     liedTot = t + liedDuur(L) + 0.6; if (liedMeld()) meld(`🎵 ${L.n}`, 3000); // even laden, dan spelen (het lied schuift een tikje op)
     const gen = liedGen; Muziek.laadStijl(stijl, ac).then((ok) => { if (gen != liedGen) return; const nu = Math.max(t, ac.currentTime + 0.05); if (ok) liedTot = Math.max(liedTot, Muziek.speel(ac, L, nu, stijl)); else { liedTot = nu; speelLied(id, true); } });

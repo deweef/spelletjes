@@ -764,3 +764,4 @@ nog eens. Simulatie in de tweede zaak: bruiloft op dag 8 na de intro.
 buurvrouw kijkt, iets trager, startscherm); de stinkbom telt nu ook voor "Win een minispel van Barrie"; H4-stappen zeggen wanneer de volgende stap komt
 ("over ±3 dagen").
 Nieuw H4-doel `boekhouder` (22 nov, Marcel): Meneer Cijfer aanzetten bij de bank (🟢 3; H4 heeft nu 16 doelen; telt ook als je al verder bent).
+Liedjes (22 nov, Marcel): Funiculì en Santa Lucia faden na 75 s uit (`max` in LIED, `Muziek.speelMidi(…, max)`); de zelf uitgeschreven liedjes worden 2-4 keer herhaald tot ±25-35 s (na de LIED-lijst). Andiamo bij een hoofdstukintro stopt het introliedje.
