@@ -1940,3 +1940,16 @@ P.extend([
 ])
 W.update({"jij": "you"})
 P.extend([("{n} dagen", "{0} days"), ("{n} dag", "{0} day")])
+
+# ronde 5 (8 dec): praatwolkjes boven klanten en personeel (ZEG; zeg() vertaalt nu ook)
+W.update({
+"En? Goed gebakken?": "Well? Baked right?", "Heerlijk, chef!": "Delicious, chef!", "Complimenti!": "Complimenti!", "Mjam, perfetto!": "Yum, perfetto!",
+"Gaat wel.": "It's okay.", "Prima hoor.": "Fine.", "Eerlijk gezegd… nee.": "Honestly… no.", "Mijn oma bakt beter.": "My granny bakes better.",
+"Was dit expres zo?": "Was this on purpose?", "Oh, heeft ú hem gebakken? 😊": "Oh, did YOU bake it? 😊", "Wat heeft u sterke handen…": "What strong hands you have…",
+"Bella, bellissima…": "Bella, bellissima…", "Voor u bak ik elke dag!": "I'd bake for you every day!", "Kent u Napels?": "Do you know Naples?",
+"Is hier wifi?": "Is there wifi here?", "Eén margherita graag!": "One margherita, please!", "Ik ruik knoflook. Goed teken.": "I smell garlic. Good sign.",
+"Mamma mia!": "Mamma mia!", "Heerlijk!": "Delicious!", "Mjam!": "Yum!", "Wie heeft deze kaas gesmolten? Een held.": "Who melted this cheese? A hero.",
+"Ik ga nooit meer koken.": "I'm never cooking again.", "Ober?! OBER!": "Waiter?! WAITER!", "Vol?! Jammer.": "Full?! Shame.", "Geen plek? Pff.": "No room? Pff.",
+"Zelfs geen krukje over?": "Not even a stool left?", "Mooi kleedje!": "Nice tablecloth!", "Leuke muziek!": "Nice music!", "Hier wil ik wel trouwen.": "I'd get married here.",
+"Een plantje zou geen kwaad kunnen.": "A little plant wouldn't hurt.", "Hebben jullie niks anders?": "Haven't you got anything else?",
+})

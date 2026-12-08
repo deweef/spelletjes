@@ -782,3 +782,4 @@ Engels ronde 2 (8 dec): 706 teksten van de klantvragen (wie, vraag, antwoordknop
 Engels ronde 3: 286 zinnen + 76 patronen (vertaler: langste vaste stuk als snelle voorfilter, ingevulde stukjes worden ook vertaald). Uit de code halen
 (regex over de bron) mist veel: voortaan van het scherm oogsten.
 Engels ronde 4 (8 dec): ±500 zinnen + 135 patronen van het scherm geoogst (stad, dagoverzicht, alle klantuitkomsten, achterkamer, bank, voorraad, platen, aftiteling) + korte knoppen. Totaal ±1875 zinnen en 230 patronen. Nog Nederlands: tekst op canvassen (minispelletjes, filmpjes, praatwolkjes boven klanten, krantenkop), de 26 dynamische vragen deels, en zeldzame schermen.
+Engels ronde 5 (8 dec): praatwolkjes (ZEG) vertaald; `zeg()` haalt de tekst door `__vertaal` omdat wolkjes op het canvas staan.

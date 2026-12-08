@@ -411,3 +411,13 @@ paars mantelpakje); jij (jongen met bruin piekhaar en blauw T-shirt); Pepperoni 
 en hieronder kort: 2 krant (voorpagina, kop leeg), 3 inval (nacht, zaklampen, Barrie door het raam), 4 bruiloft (Marco en Valentina, pizzataart, Luigi
 huilt), 5 startlijn (Henk, Luigi, Gianni, jij op scootmobielen, Mevrouw Bosch met de vlag), 6 vlag op de scheve Toren van Pizza met vuurwerk,
 7 aftiteling (iedereen buigt voor een rood gordijn, Pepperoni vooraan).
+
+## Afspraak 8 dec (Marcel): Pizzabaas 2 wordt de echte Pizzabaas — maar eerst de Engelse versie af
+Volgorde:
+1. **Engels afmaken** (de naam blijft "Pizzabaas", ook in het Engels). Nog te doen: tekst op canvassen (minispelletjes, filmpjes, krantenkop op
+   plaat 2), de rest van de dynamische vragen, zeldzame schermen; daarna een Engelse speelronde. Praatwolkjes boven klanten: gedaan (`zeg`).
+2. **Dan de wissel:** de oude `pizzabaas.html` wordt een backup die niemand via een link kan vinden (niet op de startpagina, `noindex`);
+   `pizzabaas2.html` wordt de echte Pizzabaas op de startpagina (uit het blok 🧪 Testfase, testcode weg, label "Testversie" weg).
+3. **Verse start voor iedereen:** alle opgeslagen spellen (`pizzabaas2:<naam>`) en de Pizzabaas-scores op het online scorebord resetten,
+   zodat niemand een voorsprong heeft (er stonden al scores van Ben in de testversie). Scorebord-wissen via de Scores-app of de spreadsheet.
+4. Misschien: nog echte MIDI's zoeken (Cancan, Wilhelm Tell, Toreador, Canon) — Mutopia staat in de toegestane hosts.

@@ -3614,7 +3614,7 @@ function kiesPizza(m) { // kiesPizza.uitv = er was iets lekkers, maar dat was op
     if (r > bo) { bo = r; best = { p, o }; } }
   if (best && best.o >= 1) { kiesPizza.uitv = false; return best; } return null;
 }
-function zeg(m, tekst) { if (vandaag.feest && vandaag.feest.zeg && m && m.soort && Math.random() < 0.35) tekst = pak(vandaag.feest.zeg); wolkjes.push({ m, tekst, t: 3 }); } // speciale dag: piraten, Halloween…
+function zeg(m, tekst) { if (vandaag.feest && vandaag.feest.zeg && m && m.soort && Math.random() < 0.35) tekst = pak(vandaag.feest.zeg); wolkjes.push({ m, tekst: window.__vertaal ? __vertaal(String(tekst)) : tekst, t: 3 }); } /* Engels: het praatwolkje vertalen (wordt op het canvas getekend, dus de vertaler op het scherm ziet het niet) */ // speciale dag: piraten, Halloween…
 // ---------- om de tafels heen lopen ----------
 // raster van halve tegels over de zaal; tafelbladen, stoelen, planten en de jukebox zijn bezet. zoekPad zoekt met A* een weg
 // en trekt die daarna strak (rechte stukken waar dat kan); loopNaar loopt die route af
