@@ -760,3 +760,6 @@ H4 (22 nov, Marcel vond "het verhaal loopt af" vaag): het doel heet nu "Help Mar
 (verliefd, etentje, Luigi komt erachter, aanzoek en bruiloft; `HOOFDSTUK[4].stappen`). Het verhaal liep alleen in zaak 1 (`liefdeOchtend` en `marco1`
 hadden `!S.zaak`): nu in elke zaak; een dag na de intro van H4 komt Marco het zeker vertellen (verplicht), en na een "nee" vraagt hij het later
 nog eens. Simulatie in de tweede zaak: bruiloft op dag 8 na de intro.
+22 nov (later): hond-spelletje duidelijker (Bobby loopt óver de deurmat, mat licht geel op met "NU!", Barrie = 🧍 met zonnebril, rode balk als de
+buurvrouw kijkt, iets trager, startscherm); de stinkbom telt nu ook voor "Win een minispel van Barrie"; H4-stappen zeggen wanneer de volgende stap komt
+("over ±3 dagen").

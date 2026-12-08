@@ -2846,18 +2846,22 @@ function toonRatten() {
 // HOND (16 nov): Barrie loopt met zijn hond heen en weer over de stoep; tik als de hond precies op Luigi's deurmat staat (en er geen voorbijganger kijkt).
 // Drie pogingen, twee raak = gelukt. Elke keer sneller.
 function toonHond() {
-  klusBegin('hond'); const [c, x] = klusScherm('🐕 Even de hond uitlaten…', 'Barrie loopt met Bobby langs Pizzeria Luigi. <b>Tik als Bobby precies op de deurmat staat.</b> Maar niet als er iemand kijkt 👀! Twee keer raak = gelukt.');
-  let pos = 30, dir = 1, snel = 150, poging = 0, raak = 0, kijk = 0, volgKijk = 2 + Math.random() * 2, bericht = '', bt = 0, klaar = false, laatst = performance.now(); const mat = [150, 190], drollen = [];
+  klusBegin('hond'); const [c, x] = klusScherm('🐕 Even de hond uitlaten…', 'Barrie (met zonnebril) laat Bobby uit, heen en weer over de stoep voor Pizzeria Luigi. <b>Tik als Bobby op de deurmat staat</b> (de mat licht dan geel op). Maar niet als de buurvrouw kijkt 👀! Twee keer raak (van 3 pogingen) = gelukt.');
+  let pos = 30, dir = 1, snel = 120, poging = 0, raak = 0, kijk = 0, volgKijk = 3 + Math.random() * 2, bericht = '', bt = 0, klaar = false, laatst = performance.now(); const mat = [140, 200], drollen = [];
   c.addEventListener('pointerdown', (e) => { e.preventDefault(); if (klaar || bt > 0.6) return; poging++;
     const op = pos >= mat[0] && pos <= mat[1];
     if (kijk > 0) { bericht = '👀 "Hé! Ruim dat op!" Betrapt…'; poging = 9; } else if (op) { raak++; drollen.push(pos); bericht = '💩 Plop! Precies op de mat.'; ding(220, 0.15, 'triangle', 0.08); } else { bericht = 'Mis! Bobby wil niet…'; boos(); }
     bt = 1.1; snel += 50; });
   function teken() { x.fillStyle = '#9fc5e8'; x.fillRect(0, 0, 340, 420); x.fillStyle = '#c0392b'; x.fillRect(60, 40, 220, 200); x.fillStyle = '#2e9d52'; x.fillRect(60, 40, 220, 34);
     x.fillStyle = '#fff'; x.font = 'bold 18px system-ui'; x.textAlign = 'center'; x.fillText('PIZZERIA LUIGI', 170, 64); x.fillStyle = '#5a3216'; x.fillRect(145, 150, 50, 90); x.fillStyle = '#ffe08a'; x.fillRect(150, 110, 40, 30);
-    x.fillStyle = '#bbb'; x.fillRect(0, 240, 340, 120); x.fillStyle = '#7a5a3a'; x.fillRect(mat[0], 244, mat[1] - mat[0], 14); x.fillStyle = '#fff'; x.font = 'bold 9px system-ui'; x.fillText('WELKOM', 170, 254);
-    x.font = '22px system-ui'; for (const d of drollen) x.fillText('💩', d, 268);
-    x.font = '36px system-ui'; x.save(); x.translate(pos, 300); if (dir < 0) x.scale(-1, 1); x.fillText('🐕', 0, 0); x.restore(); x.font = '40px system-ui'; x.fillText('🕶️', pos - dir * 40, 295);
-    if (kijk > 0) { x.font = '44px system-ui'; x.fillText('👵', 300, 330); x.font = '30px system-ui'; x.fillText('👀', 300, 290); }
+    x.fillStyle = '#bbb'; x.fillRect(0, 240, 340, 120); // de stoep; Bobby loopt óver de deurmat (22 nov: hij liep er eerst onderlangs)
+    const opMat = pos >= mat[0] && pos <= mat[1] && !(kijk > 0);
+    x.fillStyle = opMat ? '#ffd23f' : '#7a5a3a'; x.fillRect(mat[0], 276, mat[1] - mat[0], 30); x.fillStyle = opMat ? '#5a3216' : '#fff'; x.font = 'bold 11px system-ui'; x.fillText('WELKOM', 170, 295);
+    x.font = '22px system-ui'; for (const d of drollen) x.fillText('💩', d, 300);
+    x.font = '40px system-ui'; x.save(); x.translate(pos, 300); if (dir < 0) x.scale(-1, 1); x.fillText('🐕', 0, 0); x.restore();
+    x.font = '46px system-ui'; x.fillText('🧍', pos - dir * 46, 300); x.font = '18px system-ui'; x.fillText('🕶️', pos - dir * 46 + 1, 272); // Barrie, met zonnebril
+    if (opMat && bt <= 0) { x.fillStyle = '#c0392b'; x.font = 'bold 20px system-ui'; x.fillText('NU!', 170, 340); }
+    if (kijk > 0) { x.font = '44px system-ui'; x.fillText('👵', 305, 230); x.font = '26px system-ui'; x.fillText('👀', 305, 186); x.fillStyle = 'rgba(192,57,43,.9)'; x.fillRect(20, 110, 300, 34); x.fillStyle = '#fff'; x.font = 'bold 15px system-ui'; x.fillText('👀 De buurvrouw kijkt! Niet tikken!', 170, 132); }
     x.fillStyle = '#000a'; x.fillRect(8, 370, 324, 40); x.fillStyle = '#fff'; x.font = 'bold 15px system-ui'; x.fillText(bericht || `Raak: ${raak} van 2 · poging ${Math.min(3, poging + 1)} van 3`, 170, 395); }
   function stap(nu) { if (!$('klusdoek')) return; const dt = Math.min(0.05, (nu - laatst) / 1000); laatst = nu; bt -= dt; if (bt <= 0) bericht = '';
     pos += dir * snel * dt; if (pos > 320) { pos = 320; dir = -1; } if (pos < 20) { pos = 20; dir = 1; }
@@ -2865,7 +2869,7 @@ function toonHond() {
     teken();
     if (!klaar && (raak >= 2 || poging >= 3) && bt < 0.2) { klaar = true; const ok = raak >= 2 && poging < 9; klusAf('hond', ok, ok ? 'Bobby heeft zijn werk gedaan.' : poging >= 9 ? 'Een oma zag het gebeuren en belde de wijkagent.' : 'Bobby wilde niet.', '🚨 Een oma zag Barrie en belde de wijkagent. € 200 boete voor "niet opruimen", en de hele buurt praat erover (populariteit −8).'); return; }
     requestAnimationFrame(stap); }
-  window.__klus = () => ({ pos, raak, poging, kijk, mat }); teken(); requestAnimationFrame(stap);
+  window.__klus = () => ({ pos, raak, poging, kijk, mat }); teken(); klusStart(c, x, () => { laatst = performance.now(); requestAnimationFrame(stap); });
 }
 // SCOOTER: vier banden; tik op een band om het ventiel open te draaien (5 tikken per band). Luigi kan elk moment naar buiten komen: als de deur
 // kraakt (♪), heb je nog even; bij een open deur stoppen met tikken. 15 seconden.
@@ -2942,7 +2946,7 @@ function toonSluip() {
   const aan = (e) => { e.preventDefault(); houd = true; }, uit = () => { houd = false; };
   knop.addEventListener('pointerdown', aan); c.addEventListener('pointerdown', aan); for (const el of [knop, c]) { el.addEventListener('pointerup', uit); el.addEventListener('pointerleave', uit); el.addEventListener('pointercancel', uit); }
   function eind(gelukt) { klaar = true; houd = false;
-    if (gelukt) { S.klus = { k: 'stinkbom', tot: S.dag + d.dagen, van: S.dag }; barrieUit = `💨 Gelukt! Barrie legt de stinkbom onder de toonbank en glipt weg. ${d.tekst} (${d.dagen} dagen meer klanten)`; }
+    if (gelukt) { mijl('klusspel'); mijl('klus_stinkbom'); S.klus = { k: 'stinkbom', tot: S.dag + d.dagen, van: S.dag }; /* 22 nov: telde niet mee voor 'Win een minispel van Barrie' */ barrieUit = `💨 Gelukt! Barrie legt de stinkbom onder de toonbank en glipt weg. ${d.tekst} (${d.dagen} dagen meer klanten)`; }
     else if (kans(0.5)) { ge(-200); S.rep = Math.max(0, S.rep - 8); barrieUit = '🚨 Luigi zag Barrie en belde de politie! Op het bureau zei Barrie meteen dat jij hem stuurde. € 200 boete, en de hele stad praat erover (populariteit −8).'; }
     else { S.sabotage = pak(['rat', 'stinkbom', 'keuring']); S.luigiRust = 0; S.ruzie = Math.min(100, S.ruzie + 15); barrieUit = '😬 Betrapt! Luigi gooit een pan naar Barrie, die net op tijd wegrent. "Dit is OORLOG!" Morgen neemt Luigi wraak…'; }
     kassa(); bewaar(); tekenKnoppen(); setTimeout(toonAchterkamer, 1600); }
@@ -4982,7 +4986,9 @@ const HOOFDSTUK = [null,
   { n: 'De achterkamer', ik: '🗝️', af: () => heb('inval'), afn: 'Overleef de grote inval (komt vanzelf als je 10 doelen hebt)' },
   { n: 'Oorlog met Luigi', ik: '😡', af: () => S.liefde && S.liefde.fase >= 5, afn: 'Help Marco, je jongste ober: hij is verliefd op Valentina, de dochter van Luigi. Speel hun verhaal uit (het komt vanzelf, elke paar dagen een stap)',
     stappen: () => { const f = S.liefde ? S.liefde.fase : -1; if (f == 9) return [['Marco is ontslagen: het verhaal is voorbij', true]];
-      return [['Marco vertelt dat hij verliefd is', f >= 1], ['Valentina komt stiekem eten', f >= 2], ['Luigi komt erachter…', f >= 3], ['Het aanzoek (en de bruiloft)', f >= 5]]; } },
+      const L = S.liefde || {}, na = (d) => { const n = Math.max(0, d - S.dag); return n <= 0 ? ' (komt eraan: misschien vandaag al)' : ` (over ±${n} dag${n > 1 ? 'en' : ''})`; };
+      const wanneer = f < 0 || (f == 0 && !L.dag) ? na((S.introGezien && S.introGezien[4] != null ? S.introGezien[4] : S.dag) + 1) : f == 0 ? na(L.dag) : f == 1 ? na(L.dag + (L.hart ? 1 : 2)) : f == 2 ? na(L.dag + 2) : f == 3 ? na(L.dag + 4) : '';
+      return [['Marco vertelt dat hij verliefd is' + (f < 1 ? wanneer : ''), f >= 1], ['Valentina komt stiekem eten' + (f == 1 ? wanneer : ''), f >= 2], ['Luigi komt erachter…' + (f == 2 ? wanneer : ''), f >= 3], ['Het aanzoek (en de bruiloft)' + (f == 3 ? wanneer : ''), f >= 5]]; } },
   { n: 'IJs en ouderen', ik: '🍨', af: () => heb('henk'), afn: 'Versla opa Henk in de scootmobielrace' },
   { n: 'De Toren van Pizza', ik: '🗼', af: () => heb('vlag'), afn: 'Hijs de Italiaanse vlag op de toren (bij de bouwplaats; 100 vlagfiches van elke kleur, de toren moet open zijn en je hebt 10 doelen van dit hoofdstuk)' } ];
 const doelenH6 = () => DOELEN.filter((d) => d.h == 6 && S.doelen && S.doelen[d.id]).length; // de vlag mag pas als je 10 doelen van hoofdstuk 6 hebt
