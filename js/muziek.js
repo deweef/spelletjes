@@ -141,15 +141,16 @@ const Muziek = (() => {
     mel.forEach((x, k) => rol[x.i] = k == 0 ? 'solo' : (k == mel.length - 1 && x.s.hoog < 52 && mel.length > 1) ? 'bas' : x.akkoord > 0.4 ? 'akk' : 'tweede');
     return rol;
   }
-  function speelMidi(ctx, data, t0, stijl = 'italiaans', lead, snel = 1, max) { // -> eindtijd; snel = 1.1 is 10% sneller; max = na zoveel seconden uitfaden en stoppen
-    const P = planner(ctx); try { return speelMidiNu(ctx, data, t0, stijl, lead, snel, P.noot, P.slag, max); } finally { P.start(); } }
-  function speelMidiNu(ctx, data, t0, stijl, lead, snel, noot, slag, max) {
+  function speelMidi(ctx, data, t0, stijl = 'italiaans', lead, snel = 1, max, luid = 1) { // luid = extra volume voor een zacht bestand // -> eindtijd; snel = 1.1 is 10% sneller; max = na zoveel seconden uitfaden en stoppen
+    const P = planner(ctx); try { return speelMidiNu(ctx, data, t0, stijl, lead, snel, P.noot, P.slag, max, luid); } finally { P.start(); } }
+  function speelMidiNu(ctx, data, t0, stijl, lead, snel, noot, slag, max, luid = 1) {
     t0 = naFade(ctx, t0); const S = STIJL[stijl] || STIJL.italiaans, R = ROL[stijl] || ROL.italiaans, B = bus(ctx), uit = ctx.createGain();
-    uit.gain.value = { hoempa: 1, klassiek: 1.1, rock: 0.45, volks: 0.5 }[S.soort] || 1; uit.connect(B.muz); B.muz.gain.cancelScheduledValues(t0); B.muz.gain.setValueAtTime(1, t0);
+    uit.gain.value = ({ hoempa: 1, klassiek: 1.1, rock: 0.45, volks: 0.5 }[S.soort] || 1) * luid; uit.connect(B.muz); B.muz.gain.cancelScheduledValues(t0); B.muz.gain.setValueAtTime(1, t0);
     const solo = lead || (S.leads ? S.leads[Math.floor(Math.random() * S.leads.length)] : S.mel); speel.laatste = solo;
     const rol = rollen(data), sterk = { solo: 0.42, tweede: 0.34, akk: 0.13, bas: 0.42, drum: 0.3 };
+    let vs = 0, vn = 0; for (const sp of data.sporen) for (const n of sp.noten) { vs += n[3]; vn++; } const vk = vn ? Math.min(2, 0.75 / Math.max(0.05, vs / vn)) : 1; // 22 nov: zachte bestanden (pianissimo) even hard maken als de rest
     data.sporen.forEach((sp, i) => { const r = rol[i];
-      for (const [st0, du0, m, v] of sp.noten) { const t = t0 + st0 / snel, du = du0 / snel, vol = sterk[r] * (0.4 + 0.8 * v); if (max && st0 / snel > max) continue;
+      for (const [st0, du0, m, v0] of sp.noten) { const v = Math.min(1, v0 * vk), t = t0 + st0 / snel, du = du0 / snel, vol = sterk[r] * (0.4 + 0.8 * v); if (max && st0 / snel > max) continue;
         if (r == 'drum') { slag(ctx, m == 35 || m == 36 ? 'kick' : m == 38 || m == 40 ? 'snare' : 'hihat', t, vol * (m < 37 ? 1.2 : 0.5), uit); continue; }
         let ins = r == 'solo' ? solo : R[r] || S.akk;
         if (ins == solo && r != 'solo' && R.pad) ins = R.pad; // tweede stem niet op hetzelfde instrument als de solist
