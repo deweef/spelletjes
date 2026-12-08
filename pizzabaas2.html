@@ -5044,6 +5044,7 @@ const DOELEN = [
   { id: 'recherche', h: 3, k: 'r', f: 5, n: 'Kom zonder kleerscheuren langs de kunstrechercheur', ok: () => antw('rechercheur:1') || antw('rechercheur:2') || heb('rechercheurNiks') },
   { id: 'gokgroen', h: 3, k: 'r', f: 5, geheim: 'Rood, zwart of… iets anders?', n: 'De gokker gokt goed op groen', ok: () => heb('gokgroen') },
   // H4 Oorlog met Luigi
+  { id: 'boekhouder', tip: 'In de stad bij Banca Fortuna: zet Meneer Cijfer aan (📒). Hij brengt elke avond alles boven € 500 naar de bank.', h: 4, k: 'g', f: 3, n: 'Zet Meneer Cijfer, de boekhouder, aan (bank)', ok: () => !!S.boekhouder }, // 22 nov (Marcel)
   { id: 'streken', h: 4, k: 'r', f: 5, n: 'Doe 3 streken met Barrie', ok: () => (S.klusTel || 0) >= 3 },
   { id: 'klusspel', h: 4, k: 'r', f: 5, n: 'Win een minispel van Barrie', ok: () => heb('klusspel') },
   { id: 'bobby', h: 4, k: 'r', f: 3, n: 'Bobby op Luigi\'s deurmat', ok: () => heb('klus_hond') },

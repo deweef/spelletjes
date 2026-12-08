@@ -763,3 +763,4 @@ nog eens. Simulatie in de tweede zaak: bruiloft op dag 8 na de intro.
 22 nov (later): hond-spelletje duidelijker (Bobby loopt óver de deurmat, mat licht geel op met "NU!", Barrie = 🧍 met zonnebril, rode balk als de
 buurvrouw kijkt, iets trager, startscherm); de stinkbom telt nu ook voor "Win een minispel van Barrie"; H4-stappen zeggen wanneer de volgende stap komt
 ("over ±3 dagen").
+Nieuw H4-doel `boekhouder` (22 nov, Marcel): Meneer Cijfer aanzetten bij de bank (🟢 3; H4 heeft nu 16 doelen; telt ook als je al verder bent).
