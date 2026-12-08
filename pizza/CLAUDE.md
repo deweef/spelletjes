@@ -775,3 +775,4 @@ blijft Nederlands; tekst op canvassen (minispelletjes, film) wordt (nog) niet ve
 Ronde 1 (±280 zinnen): beginscherm, knoppen, LCD, rondleiding, hoofdstukken en intro's, alle doelen + tips H1, doelenscherm, kist/feest, Mario's tips,
 menu's tafel/stoel/plant/vloer. Volgende rondes: vragen van klanten (het meeste werk), stad, minispelletjes, dagoverzicht, verhaalplaten, aftiteling.
 Teksten verzamelen: Playwright-script dat schermen opent en alle tekstknopen oogst (zo is ronde 1 gemaakt).
+Engels ronde 2 (8 dec): 706 teksten van de klantvragen (wie, vraag, antwoordknoppen; alleen de vaste, niet de 26 vragen met een functie). Totaal ±990 zinnen. Nog te doen: dynamische vragen (als patronen), de uitkomsten na een antwoord, stad, minispelletjes, dagoverzicht, platen, aftiteling.
