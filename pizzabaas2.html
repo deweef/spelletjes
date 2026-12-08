@@ -5451,10 +5451,19 @@ function speelLied(id, vals, stijl) { // vals = zo zing jij (een beetje ernaast)
 // Italiaanse liedjes (21 nov, Marcel): de opening speelt er willekeurig één, en de jukebox heeft "🎲 Verrassing". Nieuw Italiaans liedje = in LIED zetten en hier bij.
 const ITALIAANS = ['funiculi', 'santalucia', 'bella', 'tarantella', 'donna', 'vincero'];
 const pakItaliaans = () => { const k = pak(ITALIAANS.filter((k) => LIED[k] && k != pakItaliaans.vorig)); pakItaliaans.vorig = k; return k; }; // niet twee keer hetzelfde achter elkaar
+// jukebox (22 nov, Marcel): een wachtrij (`jukeWacht`), 10 willekeurige Italiaanse liedjes in één keer, en ⏭️ om een liedje over te slaan
+let jukeWacht = [];
+const jukeBezig = () => ac && ac.currentTime < liedTot - 0.3;
+function jukeSpeel(id) { if (jukeBezig() || jukeWacht.length) jukeWacht.push(id); else speelLied(id); }
+setInterval(() => { if (!jukeWacht.length || jukeBezig() || !$('welkom').classList.contains('verborgen') || !$('plaatscene').classList.contains('verborgen') || !$('film').classList.contains('verborgen')) return; speelLied(jukeWacht.shift()); }, 700);
 function jukeboxKeuze(e) { // een liedje uitkiezen: € 1 uit de kassa (eigenlijk betaalt de klant, maar wie op de jukebox drukt, betaalt zelf 😉)
-  const bezig = ac && ac.currentTime < liedTot;
-  toonKeuze('🎵 Jukebox: kies een liedje', [{ ik: '🎲', n: 'Verrassing: een Italiaans liedje', pr: '€ 1' + (bezig ? ' (na het huidige liedje)' : ''), uit: S.geld < 1, doe: () => { ge(-1); kassa(); speelLied(pakItaliaans()); mijl('jukebox'); } }].concat(Object.entries(LIED).filter(([k, L]) => (k != 'jingle' || isDecember()) && (!L.buurt || L.buurt == (S.buurt || 'oud'))).sort((a, b) => !!b[1].buurt - !!a[1].buurt).map(([k, L]) => ({ ik: L.buurt ? '⭐' : '🎵', n: L.n, pr: '€ 1' + (bezig ? ' (na het huidige liedje)' : ''), uit: S.geld < 1,
-    doe: () => { ge(-1); kassa(); speelLied(k); mijl('jukebox'); if (!jukeboxKeuze.gedaan) { jukeboxKeuze.gedaan = true; vandaag.gezellig += 0.2; } } }))), { left: e.clientX, top: e.clientY, width: 0, height: 0 }, 'jukebox', '⭐ = speciaal voor deze buurt. 💶 Een liedje kost € 1, uit je eigen kassa. De klanten vinden het gezellig.'); }
+  const bezig = jukeBezig(), rij = bezig || jukeWacht.length ? ' (in de wachtrij)' : '', betaald = () => { mijl('jukebox'); if (!jukeboxKeuze.gedaan) { jukeboxKeuze.gedaan = true; vandaag.gezellig += 0.2; } };
+  const extra = [{ ik: '🎲', n: 'Verrassing: een Italiaans liedje', pr: '€ 1' + rij, uit: S.geld < 1, doe: () => { ge(-1); kassa(); jukeSpeel(pakItaliaans()); betaald(); } },
+    { ik: '🔟', n: '10 Italiaanse liedjes achter elkaar (shuffle)', pr: '€ 8' + rij, uit: S.geld < 8, doe: () => { ge(-8); kassa(); let vorig = null; for (let i = 0; i < 10; i++) { let k; do k = pakItaliaans(); while (k == vorig && ITALIAANS.length > 1); vorig = k; jukeSpeel(k); } betaald(); meld('🎶 10 liedjes in de wachtrij!', 2500); } }];
+  if (bezig) extra.push({ ik: '⏭️', n: 'Volgend nummer (dit liedje overslaan)', pr: jukeWacht.length ? `nog ${jukeWacht.length} in de wachtrij` : 'gratis', doe: () => { if (ac && typeof Muziek != 'undefined') { Muziek.stop(ac, 0.8); liedTot = 0; } } });
+  if (jukeWacht.length) extra.push({ ik: '🗑️', n: 'Wachtrij leegmaken', pr: `${jukeWacht.length} liedje${jukeWacht.length > 1 ? 's' : ''}`, doe: () => { jukeWacht = []; } });
+  toonKeuze('🎵 Jukebox: kies een liedje', extra.concat(Object.entries(LIED).filter(([k, L]) => (k != 'jingle' || isDecember()) && (!L.buurt || L.buurt == (S.buurt || 'oud'))).sort((a, b) => !!b[1].buurt - !!a[1].buurt).map(([k, L]) => ({ ik: L.buurt ? '⭐' : '🎵', n: L.n, pr: '€ 1' + rij, uit: S.geld < 1,
+    doe: () => { ge(-1); kassa(); jukeSpeel(k); betaald(); } }))), { left: e.clientX, top: e.clientY, width: 0, height: 0 }, 'jukebox', `⭐ = speciaal voor deze buurt. 💶 Een liedje kost € 1, uit je eigen kassa. De klanten vinden het gezellig.${jukeWacht.length ? ` 🎶 In de wachtrij: ${jukeWacht.length}.` : ''}`); }
 const speelWillekeurig = () => speelLied(isDecember() && (S.adventLied == S.dag || Math.random() < 0.5) ? 'jingle' : pak(Object.keys(LIED).filter((k) => k != 'jingle' && (!LIED[k].buurt || LIED[k].buurt == (S.buurt || 'oud'))))); // in december vaak Jingle Bells
 
 // ---------- het zwarte schermpje in het paneel ----------
