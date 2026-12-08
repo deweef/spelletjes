@@ -121,6 +121,13 @@
   #startladen { position: relative; color: #fff; font: 700 18px system-ui, sans-serif; text-shadow: 0 2px 4px rgba(0,0,0,.7); transition: opacity .3s; }
   #welkom.wacht #titellogo, #welkom.wacht #titeltik { visibility: hidden; animation-play-state: paused; }
   @media (max-height: 430px) { .introkok { display: none; } #eindkaart .vraagtekst { font-size: 15px; } .scherm:not(#welkom) { padding-top: 6px; padding-bottom: 6px; } } /* telefoon liggend: de knoppen onderaan blijven in beeld */
+  /* 8 dec (Marcel): op een groot scherm (iPad) de filmpjes en minispelletjes groter, zo hoog als past (de breedte volgt uit de verhouding) */
+  @media (min-width: 700px) and (min-height: 600px) {
+    #filmdoek, #racedoek, #torendoek, #acrodoek, #klusdoek, #sluipdoek { width: auto !important; height: min(calc(100dvh - 215px), 820px) !important; max-width: 92vw !important; }
+    #klusdoek, #sluipdoek { height: min(calc(100dvh - 250px), 820px) !important; }
+    .kaart:has(> #filmdoek), .kaart:has(> #racedoek), .kaart:has(> #torendoek), .kaart:has(> #acrodoek) { max-width: min(92vw, 760px) !important; padding: 10px 14px !important; }
+    #eetjij { width: 230px !important; height: 230px !important; } #eethij { width: 160px !important; height: 160px !important; } #wiel { max-width: 230px !important; }
+  }
   #titelkaart.in { animation: kaartin .35s ease-out both; }
   @keyframes kaartin { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
   #titelkaart { position: relative; margin: 0 14px max(18px, env(safe-area-inset-bottom)); max-width: 400px; background: rgba(255,247,232,.94); padding: 14px 18px; }
@@ -2597,16 +2604,16 @@ function eetKlaar() {
   bewaar(); if (eet.jij > 0) stuurRecord('eetwedstrijd', S.eetBest, $('eetbord'), 'punten');
 }
 // online scorebord (zelfde script als Fladderfeest): alleen met een naam, en alleen een record dat beter is dan wat al ingestuurd is
-function stuurRecord(onderdeel, best, el, eenheid) {
+function stuurRecord(onderdeel, best, el, eenheid) { // onderdeel met 'tijd' in de naam: laag is beter (zo telt het scorebord-script het ook)
   if (!speler || !best) return; const lk = 'pizzabaas_ingestuurd_' + onderdeel + ':' + speler; let al = 0; try { al = +localStorage.getItem(lk) || 0; } catch (e) {}
-  if (best <= al) return;
+  if (onderdeel.includes('tijd') ? al && best >= al : best <= al) return;
   fetch(BORD_URL + '?actie=opslaan&naam=' + encodeURIComponent(speler) + '&onderdeel=' + onderdeel + '&modus=gewoon&score=' + best, { redirect: 'follow' }).then((r) => r.json())
     .then((d) => { try { localStorage.setItem(lk, best); localStorage.setItem('pizzabaas_bord', JSON.stringify(d)); } catch (e) {} bordLijst(onderdeel, el, eenheid, d); }).catch(() => {});
 }
 function bordLijst(onderdeel, el, eenheid, d) {
   if (!el) return;
-  const zet = (d) => { const l = (d && d[onderdeel + '_gewoon']) || []; const kop = { pizzawaarde: 'Ranglijst: waarde van je pizzeria', pizzamaand: 'Ranglijst: waarde na 30 dagen' }[onderdeel] || 'Scorebord', eu = eenheid == '€' ? '€ ' : '';
-    el.innerHTML = l.length ? `<b>🏆 ${kop}</b><br>` + l.map((x, i) => `${i + 1}. ${esc(x.naam)}: ${eu}${x.score}`).join(' · ') : (speler ? '' : 'Kies je naam op de startpagina, dan komt je record op het scorebord.'); };
+  const zet = (d) => { const l = (d && d[onderdeel + '_gewoon']) || []; const kop = { pizzawaarde: 'Ranglijst: waarde van je pizzeria', pizzamaand: 'Ranglijst: waarde na 30 dagen', pizzabaas_tijd: 'Snelst uitgespeeld' }[onderdeel] || 'Scorebord', eu = eenheid == '€' ? '€ ' : '', na = eenheid == 'dagen' ? ' dagen' : '';
+    el.innerHTML = l.length ? `<b>🏆 ${kop}</b><br>` + l.map((x, i) => `${i + 1}. ${esc(x.naam)}: ${eu}${x.score}${na}`).join(' · ') : (speler ? '' : 'Kies je naam op de startpagina, dan komt je record op het scorebord.'); };
   if (d) return zet(d); try { zet(JSON.parse(localStorage.getItem('pizzabaas_bord') || 'null')); } catch (e) {}
   fetch(BORD_URL, { redirect: 'follow' }).then((r) => r.json()).then((d) => { try { localStorage.setItem('pizzabaas_bord', JSON.stringify(d)); } catch (e) {} zet(d); }).catch(() => {});
 }
@@ -5183,12 +5190,14 @@ function toonVlag() {
 function toonAftiteling() { // de aftiteling: alle personages, en hoe lang je erover deed
   const rij = (e, n, w) => `<tr><td style="font-size:22px">${e}</td><td><b>${n}</b><br><small>${w}</small></td></tr>`;
   $('eindkaart').innerHTML = `<img src="pizza/plaat7.jpg" alt="Iedereen maakt een buiging" style="width:100%;border-radius:10px;margin-bottom:8px"><h1>👑 Uitgespeeld!</h1><p>De Italiaanse vlag wappert op de Toren van Pizza. De stad heeft een nieuwe pizzabaas: <b>${esc(speler || 'jij')}</b>!</p>
+    <p style="font-size:18px;text-align:center;margin:4px 0">⏱️ Uitgespeeld in <b>${S.uitgespeeld - 1} dagen</b></p><div id="tijdbord" class="buurt" style="text-align:center;margin-bottom:6px"></div>
     ${eindStand()}<p><b>Met dank aan:</b></p><table>
     ${rij('👨‍🍳', 'Mario', 'kok, zanger, pizza-acrobaat')}${rij('🕶️', 'Luigi', S.liefde && S.liefde.fase == 9 ? 'aartsrivaal, en toch een beetje vriend' : 'aartsrivaal, schoonvader van Marco, toch een beetje vriend')}${rij('🤵💃', 'Marco en Valentina', S.liefde && S.liefde.fase == 9 ? 'Marco woont nu bij zijn tante in Napels (Valentina schrijft hem elke dag)' : S.liefde && S.liefde.vrede ? 'getrouwd bij Luigi' : 'getrouwd in jouw zaak')}
     ${rij('🦼', 'Opa Henk', 'snelste opa van de stad (volgens hemzelf)')}${rij('🍦', 'Gianni IJskoud', 'de vijand van je vijand')}${rij('😎', 'Barrie de Bink', 'streken op bestelling')}
     ${rij('🎩', 'Gerrit Gleufhoed', 'kunstliefhebber')}${rij('🤳', 'Kimberley', 'influencer')}${rij('🐈', 'Pepperoni', 'rattenvanger')}${rij('🧑‍🍳', 'Ben, Dana, Anja en Marcel', 'bedenkers en testers')}${rij('🪗', 'FluidR3 GM-soundfont', 'de instrumenten van de muziek (Frank Wen, CC BY 3.0)')}${rij('🎼', 'Rabanus Flavus (Peter Gerloff)', 'de arrangementen van Funiculì, Santa Lucia en Bella ciao (CC0, Wikimedia Commons)')}${rij('🎹', 'Mutopia Project', 'Für Elise, Eine kleine Nachtmusik, Ode an die Freude en de Bergkoning (publiek domein)')}</table>
     <p class="buurt">Je kunt gewoon doorspelen, of opnieuw beginnen (📊 Gisteren). Grazie mille!</p><button class="groot" id="verder">Doorspelen</button>`;
   $('einde').classList.remove('verborgen'); $('verder').onclick = () => { $('einde').classList.add('verborgen'); controleerDoelen(); }; kassa(); setTimeout(kassa, 300);
+  if (S.uitgespeeld) { bordLijst('pizzabaas_tijd', $('tijdbord'), 'dagen'); stuurRecord('pizzabaas_tijd', S.uitgespeeld - 1, $('tijdbord'), 'dagen'); } // scorebord: in hoeveel dagen uitgespeeld (laag = beter)
 }
 // MARIO (16 nov, idee Marcel): aan het begin van elk hoofdstuk vertelt hij wat er nieuw is (S.introGezien[h]), en in hoofdstuk 1-2 geeft hij
 // elke ochtend een tip voor het eerstvolgende doel (`marioTip`, met `tip` in DOELEN, anders de naam van het doel).
@@ -5500,8 +5509,9 @@ function zetTaal() {
   const E = TAAL_EN, rx = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), L = '(?<![\\p{L}\\p{N}])', R = '(?![\\p{L}\\p{N}])';
   DAGNAAM.splice(0, 7, ...E.dagen); MAAND.splice(0, 12, ...E.maanden);
   const woorden = new RegExp(Object.keys(E.W).sort((a, b) => b.length - a.length).map((k) => (/^[\p{L}\p{N}]/u.test(k) ? L : '') + rx(k) + (/[\p{L}\p{N}]$/u.test(k) ? R : '')).join('|'), 'gu');
-  const patronen = E.P.map(([nl, en]) => [new RegExp(rx(nl).replace(/\\\{n\\\}/g, '(\\d[\\d.,]*)').replace(/\\\{x\\\}/g, '(.+?)'), 'gu'), en]);
-  const vertaal = (t) => { for (const [re, en] of patronen) t = t.replace(re, (...g) => en.replace(/\{(\d)\}/g, (_, i) => g[+i + 1])); return t.replace(woorden, (m) => E.W[m]); };
+  const patronen = E.P.map(([nl, en]) => { const anker = nl.split(/\{[nx]\}/).sort((a, b) => b.length - a.length)[0]; // het langste vaste stuk: alleen proberen als dat in de tekst staat (snel)
+    return [new RegExp(rx(nl).replace(/\\\{n\\\}/g, '(\\d[\\d.,]*)').replace(/\\\{x\\\}$/, '(.+)').replace(/\\\{x\\\}/g, '(.+?)'), 'gu'), en, anker]; });
+  const vertaal = (t) => { for (const [re, en, anker] of patronen) if (t.includes(anker)) t = t.replace(re, (...g) => en.replace(/\{(\d)\}/g, (_, i) => vertaal(g[+i + 1]))); return t.replace(woorden, (m) => E.W[m]); }; // ingevulde stukjes ook vertalen
   const knoop = (n) => { const v = n.nodeValue; if (!v || !/[A-Za-zÀ-ÿ]/.test(v)) return; const w = vertaal(v); if (w != v) n.nodeValue = w; };
   const doe = (el) => { if (el.nodeType == 3) return knoop(el); if (el.nodeType != 1 || /^(SCRIPT|STYLE|TEXTAREA)$/.test(el.nodeName)) return; const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n; while ((n = tw.nextNode())) knoop(n); };
   new MutationObserver((ms) => { for (const m of ms) { if (m.type == 'characterData') knoop(m.target); else m.addedNodes.forEach(doe); } }).observe(document.body, { childList: true, characterData: true, subtree: true });

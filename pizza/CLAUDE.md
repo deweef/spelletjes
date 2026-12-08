@@ -776,3 +776,8 @@ Ronde 1 (±280 zinnen): beginscherm, knoppen, LCD, rondleiding, hoofdstukken en 
 menu's tafel/stoel/plant/vloer. Volgende rondes: vragen van klanten (het meeste werk), stad, minispelletjes, dagoverzicht, verhaalplaten, aftiteling.
 Teksten verzamelen: Playwright-script dat schermen opent en alle tekstknopen oogst (zo is ronde 1 gemaakt).
 Engels ronde 2 (8 dec): 706 teksten van de klantvragen (wie, vraag, antwoordknoppen; alleen de vaste, niet de 26 vragen met een functie). Totaal ±990 zinnen. Nog te doen: dynamische vragen (als patronen), de uitkomsten na een antwoord, stad, minispelletjes, dagoverzicht, platen, aftiteling.
+8 dec: op een groot scherm (≥700×600) worden filmpje, race, toren, acrobatiek, klusdoek/sluipdoek (minispelletjes) zo hoog als past (CSS met
+`height: calc(100dvh - 215px)` en `.kaart:has(> #…)` breder); eetwedstrijd-pizza's groter. Scorebord "Snelst uitgespeeld": onderdeel `pizzabaas_tijd`
+(heeft 'tijd' in de naam, dus laag = beter in extra/scorebord.gs), ingestuurd bij de aftiteling (`S.uitgespeeld - 1` dagen), `stuurRecord` kent nu laag-is-beter.
+Engels ronde 3: 286 zinnen + 76 patronen (vertaler: langste vaste stuk als snelle voorfilter, ingevulde stukjes worden ook vertaald). Uit de code halen
+(regex over de bron) mist veel: voortaan van het scherm oogsten.
