@@ -222,6 +222,7 @@
       <button class="knop" id="beginzelf" style="margin-top:8px">Overslaan, ik weet het al</button>
     </div>
     <p id="titeltablet" style="display:none;font-size:13px;margin:0 0 8px;background:#e8f1ff;border-radius:8px;padding:5px 8px">📱 Pizzabaas speelt het fijnst op een <b>tablet</b>, of met je telefoon <b>liggend</b>. Staand kan ook, maar alles is kleiner.</p>
+    <p style="text-align:right;margin:8px 0 0"><button class="knop" id="taalknop" style="font-size:13px;padding:4px 10px"></button></p>
     <div id="titelverder" style="display:none">
       <button class="groot" id="verderspelen" style="margin-top:0">▶️ Verder spelen</button>
       <button class="knop" id="nieuwspel" style="margin-top:8px">🔄 Nieuw spel</button>
@@ -273,11 +274,13 @@
 <div class="scherm verborgen" id="bank"><div class="kaart" id="bankkaart"></div></div>
 <div class="scherm verborgen" id="pizzas"><div class="kaart breed" id="pizzakaart"></div></div>
 
+<script src="pizza/taal-en.js"></script><!-- Engelse teksten (alleen gebruikt als je English kiest) -->
 <script src="js/muziek.js"></script><!-- muziek met echte instrumenten (gedeeld met andere spellen) -->
 <script>
 // Pizzabaas: een eigen pizzeria inrichten en draaiende houden (één zaak, klanten, kok, ober, inrichting, eigen pizza's).
 // Alles op een raster van 12 x 9 vakjes; rij 0-1 is de keuken, onderaan in het midden de deur.
 const $ = (id) => document.getElementById(id);
+const TAAL = (() => { try { return localStorage.getItem('pizzabaas_taal') || 'nl'; } catch (e) { return 'nl'; } })(); // 'nl' of 'en' (8 dec: Engelse versie in de maak, zie pizza/taal-en.js)
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const TEGEL = location.hash == '#tegel';
 if (TEGEL) document.body.classList.add('tegel');
@@ -5472,7 +5475,7 @@ function balk(nu) {
   if (nu - lcdT < 250) return; lcdT = nu;
   const f = modus == 'inrichten' ? 0 : Math.min(1, klok / DAG);
   const wacht = tel.wachtN ? Math.round(tel.wacht / tel.wachtN) : 0;
-  const rij = (a, b) => a.padEnd(13, ' ') + String(b).padStart(5, ' ');
+  const rij = (a, b) => (window.__vertaal ? __vertaal(a) : a).padEnd(13, ' ') + String(window.__vertaal ? __vertaal(String(b)) : b).padStart(5, ' '); // eerst vertalen, dan uitlijnen
   $('lcd').innerHTML = `<span class="kop">${datumKort()}  ${modus == 'inrichten' ? 'INRICHTEN' : uur(f)}</span><span class="kop">PIZZERIA ${esc((speler || 'DE BAAS').toUpperCase().slice(0, 10))}${S.zaak && BUURT[S.buurt] ? ' ' + BUURT[S.buurt].kort : ''}</span>` +
     [rij('POPULARITEIT', Math.round(S.rep)), rij('KOKS', S.ovens), rij('OBERS', S.obers), rij('MANAGER', S.manager ? 'JA' : 'NEE'), rij('TAFELS', S.spullen.filter(isTafel).length), rij('GEZELLIG', gemGezellig().toFixed(1)),
      rij("PIZZA'S", kl(tel.blij)), rij('WACHTTIJD', wacht + ' s')].join('\n') + `<span class="geld">€ ${Math.floor(S.geld)}</span>`;
@@ -5488,6 +5491,23 @@ function startTitel() { if (!$('welkom').classList.contains('wacht')) return; st
   $('voorstart').classList.add('weg'); $('welkom').classList.remove('wacht'); setTimeout(() => $('voorstart').remove(), 700); setTimeout(() => $('welkom').click(), 2600); } // na het vallen van het logo komt het kaartje vanzelf // de tik op Start maakt het geluid wakker: de muziek begint meteen bij de voorplaat
 // het voorblad laadt eerst alles (instrumenten, het liedje, de voorplaat); ondertussen bouwt de pizza zich punt voor punt op. Pas als hij af is, komt de Start-knop
 // (anders kun je te snel tikken en moet de iPad laden en spelen tegelijk: dan hapert de muziek). De context blijft stil tot de tik op Start.
+// ---------- taal (8 dec): Engels = een vertaler die Nederlandse tekst op het scherm vervangt door pizza/taal-en.js (TAAL_EN.W en patronen TAAL_EN.P) ----------
+// Alles blijft in dit ene bestand; wat nog niet in de woordenlijst staat, blijft Nederlands. Woordenlijst aanvullen: extra/taal_en.py, dan python3 extra/taal_en_maak.py pizza/taal-en.js.
+function zetTaal() {
+  const k = $('taalknop'); k.textContent = TAAL == 'en' ? '🇳🇱 Nederlands' : '🇬🇧 English (beta)';
+  k.onclick = (e) => { e.stopPropagation(); try { localStorage.setItem('pizzabaas_taal', TAAL == 'en' ? 'nl' : 'en'); } catch (x) {} location.reload(); };
+  if (TAAL != 'en' || !window.TAAL_EN) return; document.documentElement.lang = 'en';
+  const E = TAAL_EN, rx = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), L = '(?<![\\p{L}\\p{N}])', R = '(?![\\p{L}\\p{N}])';
+  DAGNAAM.splice(0, 7, ...E.dagen); MAAND.splice(0, 12, ...E.maanden);
+  const woorden = new RegExp(Object.keys(E.W).sort((a, b) => b.length - a.length).map((k) => (/^[\p{L}\p{N}]/u.test(k) ? L : '') + rx(k) + (/[\p{L}\p{N}]$/u.test(k) ? R : '')).join('|'), 'gu');
+  const patronen = E.P.map(([nl, en]) => [new RegExp(rx(nl).replace(/\\\{n\\\}/g, '(\\d[\\d.,]*)').replace(/\\\{x\\\}/g, '(.+?)'), 'gu'), en]);
+  const vertaal = (t) => { for (const [re, en] of patronen) t = t.replace(re, (...g) => en.replace(/\{(\d)\}/g, (_, i) => g[+i + 1])); return t.replace(woorden, (m) => E.W[m]); };
+  const knoop = (n) => { const v = n.nodeValue; if (!v || !/[A-Za-zÀ-ÿ]/.test(v)) return; const w = vertaal(v); if (w != v) n.nodeValue = w; };
+  const doe = (el) => { if (el.nodeType == 3) return knoop(el); if (el.nodeType != 1 || /^(SCRIPT|STYLE|TEXTAREA)$/.test(el.nodeName)) return; const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n; while ((n = tw.nextNode())) knoop(n); };
+  new MutationObserver((ms) => { for (const m of ms) { if (m.type == 'characterData') knoop(m.target); else m.addedNodes.forEach(doe); } }).observe(document.body, { childList: true, characterData: true, subtree: true });
+  doe(document.body); window.__vertaal = vertaal;
+}
+zetTaal();
 function voorbladLaden() {
   const taken = [new Promise((ok) => { const im = new Image(); im.onload = im.onerror = ok; im.src = 'pizza/plaat0.jpg'; })];
   if (typeof Muziek != 'undefined') { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); taken.push(Muziek.laadStijl('italiaans', ac), Muziek.laadLied(LIED.funiculi.midi), Muziek.laadStijl('effecten', ac)); } catch (e) {} }

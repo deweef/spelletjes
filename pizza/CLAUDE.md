@@ -767,3 +767,11 @@ Nieuw H4-doel `boekhouder` (22 nov, Marcel): Meneer Cijfer aanzetten bij de bank
 Liedjes (22 nov, Marcel): Funiculì en Santa Lucia faden na 75 s uit (`max` in LIED, `Muziek.speelMidi(…, max)`); de zelf uitgeschreven liedjes worden 2-4 keer herhaald tot ±25-35 s (na de LIED-lijst). Andiamo bij een hoofdstukintro stopt het introliedje.
 Jukebox (22 nov, Marcel): wachtrij `jukeWacht` (pompt elke 0,7 s als er niets speelt en er geen voorblad/plaat/film open is), "🔟 10 Italiaanse liedjes (shuffle)" voor € 8, "⏭️ Volgend nummer" (gratis, faadt het huidige liedje uit), "🗑️ Wachtrij leegmaken"; tekst "(in de wachtrij)" i.p.v. "(na het huidige liedje)".
 Echte MIDI-bestanden (8 dec): Für Elise, Eine kleine Nachtmusik, Ode an die Freude en de Bergkoning van het Mutopia Project (publiek domein, zie klank/liedjes/LEESMIJ.md); de notenversie blijft als reserve. `Muziek.speelMidi` trekt de sterkte gelijk (gemiddelde velocity) en heeft `luid` (LIED.luid: elise 1,7, bergkoning 2,2). Proefopnames: extra/proef/midi-*.mp3.
+Engelse versie (8 dec, Marcel: "begin met de eerste 20%"): op het titelkaartje een knop "🇬🇧 English (beta)" / "🇳🇱 Nederlands" (localStorage
+`pizzabaas_taal`, herladen; dezelfde opslag). Geen tweede bestand: `zetTaal()` zet bij Engels een MutationObserver op de body die elke Nederlandse tekst op
+het scherm vervangt via `pizza/taal-en.js` (TAAL_EN.W = vaste zinnen/woorden, langste eerst, met woordgrenzen; TAAL_EN.P = patronen met {n} getal en
+{x} tekst; dagen/maanden). Woordenlijst bewerken in `extra/taal_en.py`, dan `python3 extra/taal_en_maak.py pizza/taal-en.js`. Wat niet in de lijst staat
+blijft Nederlands; tekst op canvassen (minispelletjes, film) wordt (nog) niet vertaald. LCD vertaalt vóór het uitlijnen (`rij` in `balk`).
+Ronde 1 (±280 zinnen): beginscherm, knoppen, LCD, rondleiding, hoofdstukken en intro's, alle doelen + tips H1, doelenscherm, kist/feest, Mario's tips,
+menu's tafel/stoel/plant/vloer. Volgende rondes: vragen van klanten (het meeste werk), stad, minispelletjes, dagoverzicht, verhaalplaten, aftiteling.
+Teksten verzamelen: Playwright-script dat schermen opent en alle tekstknopen oogst (zo is ronde 1 gemaakt).
