@@ -2943,7 +2943,7 @@ function toonAtelier(v) {
     <div class="atelier"><div>${schilderijPlaatje(v, 150)}<br><small>Origineel</small><div style="display:grid;grid-template-columns:repeat(${K},1fr);gap:1px;width:${liggend ? 95 : 75}px;margin:6px auto 0">${doel.map((d) => `<i style="display:block;aspect-ratio:1;background:${css(pal[d])}"></i>`).join('')}</div><small>Met je ogen half dicht</small></div><div><div id="doek2" style="grid-template-columns:repeat(${K},1fr);width:${liggend ? 190 : 150}px">${doek.map((_, i) => `<button data-i="${i}"></button>`).join('')}</div><small>Jouw doek · <b id="ateliertijd">60</b> s</small></div></div>
     <div id="palet">${pal.map((p, i) => `<button data-k="${i}" style="background:${css(p)}" class="${i ? '' : 'aan'}"></button>`).join('')}</div>
     <div class="rij"><button class="knop rood" id="ateliereklaar">✅ Klaar</button></div>`;
-  const vak = $('doek2'), klok = setInterval(() => { tijd--; $('ateliertijd').textContent = tijd; if (tijd <= 0) klaar(); }, 1000);
+  const vak = $('doek2'), klok = setInterval(() => { tijd--; const kt = $('ateliertijd'); if (!kt) { clearInterval(klok); return; } kt.textContent = tijd; if (tijd <= 0) klaar(); }, 1000);
   $('palet').querySelectorAll('button').forEach((b) => b.onclick = () => { kwast = +b.dataset.k; $('palet').querySelectorAll('button').forEach((x) => x.classList.toggle('aan', x == b)); });
   const verf = (b) => { if (!b || b.dataset.i == null) return; doek[+b.dataset.i] = kwast; b.style.background = css(pal[kwast]); };
   vak.onpointerdown = (e) => { verf(e.target); vak.onpointermove = (e2) => verf(document.elementFromPoint(e2.clientX, e2.clientY)); };
