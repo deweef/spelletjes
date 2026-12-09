@@ -13,6 +13,12 @@ De originele MIDI's staan in `bronnen/`. Wikimedia blokkeert de cloudserver vaak
 | ode.json | Mutopia Project: BeethovenLv/ode (`bronnen/ode-mutopia.mid`) | Publiek domein |
 | bergkoning.json | Mutopia Project: GriegE/O46/Dans_l_antre_du_roi_de_la_montagne (`bronnen/bergkoning-mutopia.mid`) | Publiek domein |
 
+| bruiloftsmars.json | Mutopia: Mendelssohn, Marche nuptiale (orgel, transcriptie Th. Dubois) (`bronnen/bruiloftsmars-mutopia.mid`, eerste 80 s) | CC BY-SA 4.0 (Mutopia Project); deze JSON valt daardoor ook onder CC BY-SA 4.0 |
+| napolitaans.json | Mutopia: Tsjaikovski, Napolitan Dance (Swan Lake), arr. Laurence Sardain (`bronnen/napolitaans-mutopia.mid`) | Publiek domein |
+| donau.json | Mutopia: J. Strauss jr., The Blue Danube Waltz (main theme), N. Kouremenos / Christian Mondrup (`bronnen/donau-mutopia.mid`) | CC BY-SA 4.0; deze JSON ook |
+| donder.json | Mutopia: J. Strauss jr., Thunder and Lightning op. 324 (`bronnen/donder-mutopia.mid`, eerste 80 s) | Publiek domein |
+| carmen.json | Mutopia: Bizet, Carmen - Prelude (piano, Schirmer 1895) (`bronnen/carmen-mutopia.mid`, eerste 95 s; met het Toreador-thema) | CC BY-SA 2.5; deze JSON ook |
+
 Mutopia Project (www.mutopiaproject.org): vrije bladmuziek met MIDI, zoeken via `/cgibin/make-table.cgi?searchingfor=…` (staat sinds 8 dec in de toegestane
 hosts van de cloudomgeving). Alleen Publiek domein of CC BY gebruiken. De Canon van Pachelbel daar was alleen de baslijn (niet gebruikt); Carmen (Toreador)
 is CC BY-SA (niet gebruikt).

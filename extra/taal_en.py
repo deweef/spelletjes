@@ -1953,3 +1953,7 @@ W.update({
 "Zelfs geen krukje over?": "Not even a stool left?", "Mooi kleedje!": "Nice tablecloth!", "Leuke muziek!": "Nice music!", "Hier wil ik wel trouwen.": "I'd get married here.",
 "Een plantje zou geen kwaad kunnen.": "A little plant wouldn't hurt.", "Hebben jullie niks anders?": "Haven't you got anything else?",
 })
+
+# 9 dec: nieuwe liedjes
+W.update({"Bruiloftsmars (Mendelssohn)": "Wedding March (Mendelssohn)", "Napolitaanse dans (Tsjaikovski)": "Neapolitan Dance (Tchaikovsky)",
+ "Donder en bliksem (Strauss)": "Thunder and Lightning (Strauss)", "Toreador (Bizet, Carmen)": "Toreador (Bizet, Carmen)"})
