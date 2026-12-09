@@ -2471,7 +2471,7 @@ function tekenToren() {
   g2.font = '13px system-ui'; g2.fillText(S.torenBest ? `record ${S.torenBest}` : 'pizza\'s', TW / 2, 60);
   if (T.tt > 0) { g2.fillStyle = `rgba(46,157,82,${Math.min(1, T.tt * 2)})`; g2.font = 'bold 26px system-ui'; g2.fillText(T.tekst, TW / 2, 110); }
   if (T.uit) { g2.fillStyle = 'rgba(255,247,232,.92)'; g2.fillRect(30, 170, TW - 60, 150); g2.fillStyle = '#b33a1e'; g2.font = 'bold 24px system-ui'; g2.fillText('Mamma mia, omgevallen!', TW / 2, 210);
-    g2.fillStyle = '#3a2414'; g2.font = 'bold 20px system-ui'; g2.fillText(`${T.score} pizza's hoog`, TW / 2, 245); g2.font = '15px system-ui'; g2.fillText(T.record ? '🏆 Nieuw record!' : `record: ${S.torenBest}`, TW / 2, 272); g2.fillText('Tik om opnieuw te beginnen', TW / 2, 300); }
+    g2.fillStyle = '#3a2414'; g2.font = 'bold 20px system-ui'; g2.fillText(`${T.score} pizza's hoog`, TW / 2, 245); g2.font = '15px system-ui'; g2.fillText(T.record ? '🏆 Nieuw record!' : (S.torenBest ? `record: ${S.torenBest}` : ''), TW / 2, 272); g2.fillText('Tik om opnieuw te beginnen', TW / 2, 300); }
 }
 function torenKlaar() {
   const T = toren; T.uit = true; T.score = T.om.van - 1; T.record = T.score > (S.torenBest || 0);
@@ -5520,6 +5520,9 @@ function zetTaal() {
   const doe = (el) => { if (el.nodeType == 3) return knoop(el); if (el.nodeType != 1 || /^(SCRIPT|STYLE|TEXTAREA)$/.test(el.nodeName)) return; const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n; while ((n = tw.nextNode())) knoop(n); };
   new MutationObserver((ms) => { for (const m of ms) { if (m.type == 'characterData') knoop(m.target); else m.addedNodes.forEach(doe); } }).observe(document.body, { childList: true, characterData: true, subtree: true });
   doe(document.body); window.__vertaal = vertaal;
+  // tekst die op een canvas getekend wordt (minispelletjes, filmpjes, krantenkop, borden in de zaak): ook vertalen, met een geheugen zodat het snel blijft
+  const cache = new Map(), vt = (t) => { if (typeof t != 'string' || !/[a-zà-ÿ]{2}/i.test(t)) return t; let w = cache.get(t); if (w === undefined) { w = vertaal(t); if (cache.size > 3000) cache.clear(); cache.set(t, w); } return w; };
+  for (const f of ['fillText', 'strokeText', 'measureText']) { const o = CanvasRenderingContext2D.prototype[f]; CanvasRenderingContext2D.prototype[f] = function (t, ...r) { return o.call(this, vt(t), ...r); }; }
 }
 zetTaal();
 function voorbladLaden() {
