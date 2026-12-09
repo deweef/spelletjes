@@ -5513,12 +5513,19 @@ function zetTaal() {
   if (TAAL != 'en' || !window.TAAL_EN) return; document.documentElement.lang = 'en';
   const E = TAAL_EN, rx = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), L = '(?<![\\p{L}\\p{N}])', R = '(?![\\p{L}\\p{N}])';
   DAGNAAM.splice(0, 7, ...E.dagen); MAAND.splice(0, 12, ...E.maanden);
-  const woorden = new RegExp(Object.keys(E.W).sort((a, b) => b.length - a.length).map((k) => (/^[\p{L}\p{N}]/u.test(k) ? L : '') + rx(k) + (/[\p{L}\p{N}]$/u.test(k) ? R : '')).join('|'), 'gu');
+  /* vaste zinnen: per beginletter een lijst, de langste eerst (een grote zoekformule met 2.800 zinnen was op telefoons veel te traag) */
+  const isL = (c) => !!c && /[\p{L}\p{N}]/u.test(c), lijst = new Map();
+  for (const k of Object.keys(E.W).sort((a, b) => b.length - a.length)) { if (!k) continue; const c = k[0]; if (!lijst.has(c)) lijst.set(c, []); lijst.get(c).push([k, isL(k[0]), isL(k[k.length - 1])]); }
+  const woorden = (t) => { let uit = '', i = 0, van = 0; const n = t.length;
+    while (i < n) { const ks = lijst.get(t[i]); let raak = null;
+      if (ks) { const voorL = isL(t[i - 1]); for (const k of ks) { if (k[1] && voorL) continue; if (t.startsWith(k[0], i) && !(k[2] && isL(t[i + k[0].length]))) { raak = k[0]; break; } } }
+      if (raak) { uit += t.slice(van, i) + E.W[raak]; i += raak.length; van = i; } else i++; }
+    return van ? uit + t.slice(van) : t; };
   const patronen = E.P.map(([nl, en]) => { const anker = nl.split(/\{[nx]\}/).sort((a, b) => b.length - a.length)[0]; // het langste vaste stuk: alleen proberen als dat in de tekst staat (snel)
-    return [new RegExp(rx(nl).replace(/\\\{n\\\}/g, '(\\d[\\d.,]*)').replace(/\\\{x\\\}$/, '(.+)').replace(/\\\{x\\\}/g, '(.+?)'), 'gu'), en, anker]; });
-  const vertaal = (t) => { for (const [re, en, anker] of patronen) if (t.includes(anker)) t = t.replace(re, (...g) => en.replace(/\{(\d)\}/g, (_, i) => vertaal(g[+i + 1]))); return t.replace(woorden, (m) => E.W[m]); }; // ingevulde stukjes ook vertalen
-  const knoop = (n) => { const v = n.nodeValue; if (!v || !/[A-Za-zÀ-ÿ]/.test(v)) return; const w = vertaal(v); if (w != v) n.nodeValue = w; };
-  const doe = (el) => { if (el.nodeType == 3) return knoop(el); if (el.nodeType != 1 || /^(SCRIPT|STYLE|TEXTAREA)$/.test(el.nodeName)) return; const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n; while ((n = tw.nextNode())) knoop(n); };
+    return [new RegExp(rx(nl).replace(/\\\{n\\\}/g, '(\\d[\\d.,]*)').replace(/\\\{x\\\}$/, '(.+)').replace(/\\\{x\\\}/g, '(.+?)'), 'gu'), en, anker]; }); /* geen twee {x} vlak na elkaar: dan probeert hij eindeloos veel combinaties */
+  const vertaal = (t) => { for (const [re, en, anker] of patronen) if (t.includes(anker)) t = t.replace(re, (...g) => en.replace(/\{(\d)\}/g, (_, i) => vertaal(g[+i + 1]))); return woorden(t); }; // ingevulde stukjes ook vertalen
+  const knoop = (n) => { const v = n.nodeValue; if (!v || !/[A-Za-zÀ-ÿ]/.test(v)) return; const kern = v.trim(), heel = E.W[kern], w = heel !== undefined ? v.replace(kern, heel) : vertaal(v); /* hele zin bekend: meteen */ if (w != v) n.nodeValue = w; };
+  const doe = (el) => { if (el.nodeType == 3) return knoop(el); if (el.nodeType != 1 || /^(SCRIPT|STYLE|TEXTAREA)$/.test(el.nodeName)) return; const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, { acceptNode: (n) => /^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentNode.nodeName) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT }); /* niet de programmacode in <script> (300.000 tekens!) */ let n; while ((n = tw.nextNode())) knoop(n); };
   new MutationObserver((ms) => { for (const m of ms) { if (m.type == 'characterData') knoop(m.target); else m.addedNodes.forEach(doe); } }).observe(document.body, { childList: true, characterData: true, subtree: true });
   doe(document.body); window.__vertaal = vertaal;
   // tekst die op een canvas getekend wordt (minispelletjes, filmpjes, krantenkop, borden in de zaak): ook vertalen, met een geheugen zodat het snel blijft

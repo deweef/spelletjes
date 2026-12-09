@@ -2707,7 +2707,7 @@ P.extend([
 ("{x} betaalt alsnog: € {n}!", "{0} pays up after all: € {1}!"),
 ("{n} ijsjes en {n} warme chocomel", "{0} ice creams and {1} hot chocolates"),
 ("· {n} ijsjes", "· {0} ice creams"),
-("{x} {x} staat erin!", "{0} {1} is in!"),
+
 ("🔒 {x}: gaat open in hoofdstuk {n}.", "🔒 {0}: opens in chapter {1}."),
 (" Jouw record: {n} keer gevangen.", " Your record: {0} catches."),
 ("Een tweede pizzeria kan pas als je manager {x} al {n} dagen bij je werkt: die runt dan je zaak als jij er niet bent.", "A second pizzeria is only possible once your manager {0} has worked for you for {1} days: they'll run your place when you're away."),
@@ -3234,3 +3234,5 @@ P.extend([
 # getallen als woord (tafel voor twee, ons tweeën) en losse klantzinnen
 W.update({"twee": "two", "drie": "three", "vier": "four", "vijf": "five", "zes": "six", "tweeën": "two", "drieën": "three", "vieren": "four", "vijven": "five", "zessen": "six",
  "Margherita! Lekker!": "Margherita! Yum!"})
+
+W.update({"staat erin!": "is in!"})
