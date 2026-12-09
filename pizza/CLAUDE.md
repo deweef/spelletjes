@@ -1,5 +1,14 @@
 # Pizzabaas (`pizzabaas.html`, plaatjes in `pizza/`)
 
+**Wissel 9 dec:** de versie met hoofdstukken (was `pizzabaas2.html`, "Pizzabaas 1.1" in de Testfase) is nu de echte Pizzabaas: `pizzabaas.html`,
+op de startpagina, zonder testcode en zonder label "Testversie"/"concept", met Nederlands en Engels (knop op het titelkaartje, geen "beta" meer).
+De oude Pizzabaas staat als reserve in `pizzabaas-reserve.html` (`noindex`, nergens gelinkt, eigen opslag `pizzabaas:<naam>`; niet meer bijwerken).
+`pizzabaas2.html` stuurt alleen nog door naar `pizzabaas.html`. De opslag van het spel heet nog `pizzabaas2:<naam>`. Verse start: bij het eerste openen
+wist het spel per apparaat eenmalig `pizzabaas2*`, `pizzabaas_ingestuurd*` en `pizzabaas_bord` (vlag `pizzabaas_start` = '9dec'; wil je nog eens
+iedereen opnieuw laten beginnen, verander die waarde). De Pizzabaas-scores op het online scorebord wist Marcel zelf in de spreadsheet
+(onderdelen pizzatoren, eetwedstrijd, acrobatiek, pizzawaarde, pizzamaand, pizzabaas_tijd). Hieronder heet de nieuwe versie nog vaak "Pizzabaas 2"/`pizzabaas2.html`;
+bugfixes hoeven niet meer in twee bestanden.
+
 Plan en afspraken: `pizza/PLAN.md`.
 
 Pizzabaas (`pizzabaas.html`, concept, idee van Pizza Tycoon maar met eigen naam en grappen): eigen pizzeria van bovenaf op een raster

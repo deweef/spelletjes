@@ -83,11 +83,10 @@
   },
   {
     "naam": "Pizzabaas",
-    "omschrijving": "Huur een pizzeria en richt hem in met tafeltjes, kleedjes, kaarsjes en een jukebox. Laat klanten niet te lang wachten op hun pizza, betaal de huur en word de beste pizzabaas van de stad.",
+    "omschrijving": "Huur een pizzeria, richt hem in en bak de lekkerste pizza's. Versla Luigi in zes hoofdstukken, met minispelletjes, een tweede zaak en de vlag op de toren. Ook in het Engels.",
     "bestand": "pizzabaas.html",
     "plaatje": "pizzabaas.jpg",
-    "stand": "liggend",
-    "concept": true
+    "stand": "liggend"
   },
   {
     "naam": "Songfestival-hits",

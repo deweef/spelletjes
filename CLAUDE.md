@@ -43,7 +43,7 @@ bedenk dat de site openbaar is.
   Die staan in de lijst `ARNOLD` in `index.html` (niet in `spellen.json`: de service worker kan andere websites niet offline bewaren),
   plaatje in de hoofdmap (`arnold-boerderij.jpg`, schermafbeelding 640x400; `arnold-motor.jpg` = titelscherm van Motor Trial; nieuwe sites
   van Arnold moeten eerst bij Network access van de cloudomgeving worden toegestaan, anders kan Claude ze niet openen).
-- Onderaan staat het blok "🧪 Testfase" (lijst `TEST` in `index.html`, nu Pizzabaas 1.1 = `pizzabaas2.html`): openen vraagt code 9999 (`TESTCODE`; daarna
+- Onderaan kan een blok "🧪 Testfase" staan (lijst `TEST` in `index.html`, nu leeg, dan verdwijnt het blok): openen vraagt code 9999 (`TESTCODE`; daarna
   onthouden in localStorage `testfase`). Geen echte beveiliging, alleen tegen per ongeluk openen.
 - De spellen staan in twee blokken: 3D (`"soort": "3d"` in spellen.json; mooist op de pc, maar werkt ook op een
   telefoon) en 2D. 3D staat altijd bovenaan, ook in het overzicht.
@@ -51,7 +51,7 @@ bedenk dat de site openbaar is.
   het spel. Overzicht en tegels staan op alfabet (`laad` sorteert op naam). Elk blok heeft een link "↑ overzicht";
   de tegels hebben nog een anker `spel-<bestandsnaam>` (licht op als je ernaar linkt).
 - Elk spel heeft linksboven een terugknop `<a class="terug" href="./">‹</a>` (in een submap: `href="../"`).
-  In Fladderfeest, Orkenstorm 3D en Pizzabaas 2 gaat die knop tijdens het spelen eerst terug naar het menu (beginscherm) van het spel; alleen
+  In Fladderfeest, Orkenstorm 3D en Pizzabaas gaat die knop tijdens het spelen eerst terug naar het menu (beginscherm) van het spel; alleen
   vanuit dat menu naar de startpagina.
 
 ## Uitjes (geen spel)
@@ -67,7 +67,7 @@ Een lied is gewoon een notenlijst `{ noten: 'E4:1 A4:1 -:2 …', bas: 'A2:8 …'
 noem hem in het spel, zie `klank/LEESMIJ.md`); een nieuw instrument toevoegen met `extra/klank_knip.py` (download staat erin; raw.githubusercontent.com
 is vanuit de cloud bereikbaar). Per stijl ±1-1,4 MB, alleen geladen als hij nodig is; de service worker bewaart ze daarna offline.
 Zelf horen kan Claude het niet: maak een proefopname (Playwright + `OfflineAudioContext`, `Muziek.speel(off, …)`, `startRendering`, ffmpeg naar mp3)
-en stuur die naar Marcel. Gebruikt in: Pizzabaas 2 (`pizzabaas2.html`).
+en stuur die naar Marcel. Gebruikt in: Pizzabaas (`pizzabaas.html`).
 
 ## Online scorebord (voor alle spellen)
 Google Spreadsheet van Marcel met het Apps Script uit `extra/scorebord.gs` (web-app, voor alle spellen;

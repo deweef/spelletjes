@@ -416,7 +416,7 @@ huilt), 5 startlijn (Henk, Luigi, Gianni, jij op scootmobielen, Mevrouw Bosch me
 Volgorde:
 1. **Engels afmaken** (de naam blijft "Pizzabaas", ook in het Engels). Nog te doen: tekst op canvassen (minispelletjes, filmpjes, krantenkop op
    plaat 2), de rest van de dynamische vragen, zeldzame schermen; daarna een Engelse speelronde. Praatwolkjes boven klanten: gedaan (`zeg`).
-2. **Dan de wissel:** de oude `pizzabaas.html` wordt een backup die niemand via een link kan vinden (niet op de startpagina, `noindex`);
+2. **Gedaan 9 dec: de wissel** (zie pizza/CLAUDE.md bovenaan; muziek blijft zoals hij is, geen Copilot-check): de oude `pizzabaas.html` wordt een backup die niemand via een link kan vinden (niet op de startpagina, `noindex`);
    `pizzabaas2.html` wordt de echte Pizzabaas op de startpagina (uit het blok 🧪 Testfase, testcode weg, label "Testversie" weg).
 3. **Verse start voor iedereen:** alle opgeslagen spellen (`pizzabaas2:<naam>`) en de Pizzabaas-scores op het online scorebord resetten,
    zodat niemand een voorsprong heeft (er stonden al scores van Ben in de testversie). Scorebord-wissen via de Scores-app of de spreadsheet.
