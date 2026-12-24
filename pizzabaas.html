@@ -5523,13 +5523,14 @@ function zetTaal() {
     return van ? uit + t.slice(van) : t; };
   const patronen = E.P.map(([nl, en]) => { const anker = nl.split(/\{[nx]\}/).sort((a, b) => b.length - a.length)[0]; // het langste vaste stuk: alleen proberen als dat in de tekst staat (snel)
     return [new RegExp(rx(nl).replace(/\\\{n\\\}/g, '(\\d[\\d.,]*)').replace(/\\\{x\\\}$/, '(.+)').replace(/\\\{x\\\}/g, '(.+?)'), 'gu'), en, anker]; }); /* geen twee {x} vlak na elkaar: dan probeert hij eindeloos veel combinaties */
-  const vertaal = (t) => { for (const [re, en, anker] of patronen) if (t.includes(anker)) t = t.replace(re, (...g) => en.replace(/\{(\d)\}/g, (_, i) => vertaal(g[+i + 1]))); return woorden(t); }; // ingevulde stukjes ook vertalen
+  const vertaal = (t) => { const kern = t.trim(), heel = kern && E.W[kern]; if (typeof heel == 'string') return t.replace(kern, heel); /* hele zin bekend: meteen (anders kan een patroon er eerst een stukje van pakken) */ for (const [re, en, anker] of patronen) if (t.includes(anker)) t = t.replace(re, (...g) => en.replace(/\{(\d)\}/g, (_, i) => vertaal(g[+i + 1]))); return woorden(t); }; // ingevulde stukjes ook vertalen
   const knoop = (n) => { const v = n.nodeValue; if (!v || !/[A-Za-zÀ-ÿ]/.test(v)) return; const kern = v.trim(), heel = E.W[kern], w = heel !== undefined ? v.replace(kern, heel) : vertaal(v); /* hele zin bekend: meteen */ if (w != v) n.nodeValue = w; };
   const doe = (el) => { if (el.nodeType == 3) return knoop(el); if (el.nodeType != 1 || /^(SCRIPT|STYLE|TEXTAREA)$/.test(el.nodeName)) return; const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, { acceptNode: (n) => /^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentNode.nodeName) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT }); /* niet de programmacode in <script> (300.000 tekens!) */ let n; while ((n = tw.nextNode())) knoop(n); };
   new MutationObserver((ms) => { for (const m of ms) { if (m.type == 'characterData') knoop(m.target); else m.addedNodes.forEach(doe); } }).observe(document.body, { childList: true, characterData: true, subtree: true });
   doe(document.body); window.__vertaal = vertaal;
   // tekst die op een canvas getekend wordt (minispelletjes, filmpjes, krantenkop, borden in de zaak): ook vertalen, met een geheugen zodat het snel blijft
   const cache = new Map(), vt = (t) => { if (typeof t != 'string' || !/[a-zà-ÿ]{2}/i.test(t)) return t; let w = cache.get(t); if (w === undefined) { w = vertaal(t); if (cache.size > 3000) cache.clear(); cache.set(t, w); } return w; };
+  for (const f of ['alert', 'confirm', 'prompt']) { const o = window[f]; window[f] = (t, ...r) => o.call(window, typeof t == 'string' ? vertaal(t) : t, ...r); } /* ook de pop-upvragen */
   for (const f of ['fillText', 'strokeText', 'measureText']) { const o = CanvasRenderingContext2D.prototype[f]; CanvasRenderingContext2D.prototype[f] = function (t, ...r) { return o.call(this, vt(t), ...r); }; }
 }
 zetTaal();
