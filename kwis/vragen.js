@@ -196,3 +196,12 @@ const JAAR = [
  ['November', ['Antonelli (20) jongste wereldkampioen Formule 1 ooit','Kasuaris Daisy ontsnapt in Elst','Grand Theft Auto VI is er eindelijk','Democraten winnen de Amerikaanse verkiezingen','Kabinet bijna gevallen over de belastingen','Hack legt vriezers van supermarkten plat','Zonnigste november ooit gemeten','Máxima beëdigd als reservist','Robert Pattinson is de nieuwe James Bond']],
  ['December', ['Koeltekaart is het Woord van het Jaar','Mona Keijzer begint Vooruit CVN','Jens van \'t Wout en Xandra Velzeboer Sporters van het Jaar','Eisenkot volgt Netanyahu op','Raalte zonder stroom','Rechter verbiedt verkoop van Meta\'s slimme bril','Nieuwslezer Jeroen Overbeek overlijdt (60)','Michael Caine (93) en Clint Eastwood (96) overlijden']],
 ];
+
+// Proefronde om het samen spelen te testen (?proef = deel 6): telt nergens mee en verklapt niets uit de echte delen.
+const PROEF=[
+{ id:'p1', d:6, c:'sport', v:'In welk jaar werd Oranje Europees kampioen bij de mannen?', o:['1988','1974','1992','2000'], u:'In München, met 2-0 tegen de Sovjet-Unie.' },
+{ id:'p2', d:6, c:'sport', v:'Wie schoot in 2010 de WK-finale tegen Nederland binnen?', o:['Andrés Iniesta','David Villa','Xavi','Fernando Torres'], u:'In de verlenging, vier minuten voor tijd. Sorry.' },
+{ id:'p3', d:6, c:'schat', g:7.32, eh:'meter', v:'Hoe breed is een voetbaldoel?', u:'En 2,44 meter hoog. Omgerekend acht yard bij acht voet.' },
+{ id:'p4', d:6, c:'nep', nep:false, v:'Scheidsrechter geeft 36 rode kaarten in één wedstrijd', u:'Echt, in Argentinië in 2011. In november 2026 ging een jeugdwedstrijd in Brazilië daar nog overheen, met ruim vijftig.' },
+{ id:'p5', d:6, c:'sport', v:'Welk land werd het vaakst wereldkampioen bij de mannen?', o:['Brazilië','Duitsland','Italië','Argentinië'], u:'Vijf keer. Duitsland en Italië staan op vier.' },
+];

@@ -82,7 +82,7 @@ const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const naam=i=>esc((S.namen[i]||'').trim()||'Speler '+(i+1));
 const leesGetal=t=>{t=t.replace(/\s/g,'').replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.');return/^\d+(\.\d+)?$/.test(t)?+t:null};
 const hussel=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-const vanDeel=n=>VRAGEN.filter(v=>v.d===n);
+const vanDeel=n=>n===6?PROEF:VRAGEN.filter(v=>v.d===n);
 const foute=()=>VRAGEN.filter(v=>{const a=S.antw[v.id];return v.g===undefined&&a&&(a[0]===false||a[1]===false)});
 let R=null, klok=null, ctl=null, api=null;
 

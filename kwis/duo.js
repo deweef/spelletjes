@@ -68,5 +68,5 @@ function duoSpeel(){
 function begin(){
   const q=new URLSearchParams(location.search),g=gLees(q.get('spel'));
   if((g||q.has('vrienden'))&&!S.ikNaam&&!Object.keys(S.antw).length&&!S.live)S.namen=['',''];
-  g?groepLink(g):start();
+  g?groepLink(g):q.has('proef')?groepNieuw(true):start();
 }

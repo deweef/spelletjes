@@ -16,6 +16,7 @@ Niet op de startpagina en `noindex`; alleen via https://deweef.github.io/spellet
   1 min tussenstand, volgende ronde. Punten: 10 per goed antwoord, schatten 10/7/4 (binnen 10/25/50%), volgorde 2 per goede plek of 10.
   Scores gaan via het gedeelde scorebord (`extra/scorebord.gs`, niet aangepast) als onderdeel `kwis_<deel>_<startminuut>_r<ronde>`, modus `kwis`;
   r0 = aangemeld. Ingestuurd wordt het totaal + 1, want het script weigert 0. Het bord geeft hooguit 10 namen terug.
+- `?proef`: korte proefronde (deel 6 = `PROEF` in `vragen.js`, 5 voetbalvragen, 2 rondes van 2 minuten) om het samen spelen te testen.
 - `duo.js`: alleen spelen (20 s per vraag, bonus voor snelheid) en `begin()`. `?vrienden` = beginscherm zonder vaste namen.
   In `antw` staat `null` voor de speler die niet op deze telefoon speelde.
 - Voortgang in localStorage `kwis2026`.
