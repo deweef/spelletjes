@@ -11,11 +11,13 @@ Niet op de startpagina en `noindex`; alleen via https://deweef.github.io/spellet
 - `rondes.js`: drie speelrondes naar De Kwis (BNNVARA, 2013-2018, van Joep en Rob; onderdelen volgens Wikipedia): de lopende band (`BAND`),
   de nieuwscentrifuge (`MIX`) en de spannende toon (gebruikt al beantwoorde meerkeuzevragen). Of die onderdelen in de theaterkwis zitten is
   niet bekend. Andere ideeën: "Wat weet je van…?" (vijf trefwoorden), citaten koppelen, puzzel van twaalf, eerder/later, foto langzaam scherp.
-- `duo.js`: ieder op de eigen telefoon, zonder server. Beide telefoons kiezen hetzelfde deel en dezelfde starttijd en rekenen met hun klok uit
-  welke vraag aan de beurt is (20 s vraag, 10 s antwoord). Alleen meerkeuze en echt/verzonnen. Scores vergelijken door de telefoons naast elkaar
-  te leggen. In `antw` staat dan `null` voor de speler die niet op deze telefoon speelde.
-- Vriendenlink: `/kwis/?vrienden` opent dat scherm meteen, zonder vaste namen. Alleen spelen kan ook (dan loopt de klok door zodra je antwoordt).
-  Er is geen inlog en geen gedeelde stand: scores staan alleen op de eigen telefoon en gaan rond met de knop Score delen.
+- `groep.js`: samen op afstand, ieder op de eigen telefoon. Iemand maakt een spel (deel, starttijd, 5 of 8 minuten per ronde) en stuurt de link
+  `?spel=<deel>.<startminuut base36>.<minuten>`; het hele spel zit in die link. Alles loopt op de klok van de telefoon: invullen, 1 min rekenen,
+  1 min tussenstand, volgende ronde. Punten: 10 per goed antwoord, schatten 10/7/4 (binnen 10/25/50%), volgorde 2 per goede plek of 10.
+  Scores gaan via het gedeelde scorebord (`extra/scorebord.gs`, niet aangepast) als onderdeel `kwis_<deel>_<startminuut>_r<ronde>`, modus `kwis`;
+  r0 = aangemeld. Ingestuurd wordt het totaal + 1, want het script weigert 0. Het bord geeft hooguit 10 namen terug.
+- `duo.js`: alleen spelen (20 s per vraag, bonus voor snelheid) en `begin()`. `?vrienden` = beginscherm zonder vaste namen.
+  In `antw` staat `null` voor de speler die niet op deze telefoon speelde.
 - Voortgang in localStorage `kwis2026`.
 - Onderwerpen (`CAT` in index.html): haags, muziek, sport, nl, dieren, tech, tv, wereld, applaus (overledenen), mode; `nep`, `wanneer` en `schat`
   zijn vraagsoorten. Welke rondes de echte show heeft is niet bekend; deze indeling is een inschatting.

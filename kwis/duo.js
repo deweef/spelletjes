@@ -1,30 +1,31 @@
-// Ieder op de eigen telefoon. Geen server: beide telefoons rekenen vanaf dezelfde starttijd uit welke vraag aan de beurt is.
+// Alleen spelen op de eigen telefoon, met een klok per vraag. (Samen spelen zit in groep.js.)
 const DUO_VRAAG=20, DUO_ANTW=10, DUO_T=(DUO_VRAAG+DUO_ANTW)*1000;
 const duoVragen=n=>vanDeel(n).filter(v=>!v.sp&&!v.rij&&v.g===undefined);
 let wakker=null;
 const klokTijd=t=>new Date(t).toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'});
 const zelfde=(a,b)=>a.trim().toLowerCase()===b.trim().toLowerCase();
+// Bekende naam = die speler. Nieuwe naam op een lege telefoon = speler 1. Anders telt de ronde niet mee in 'Wie weet wat?'.
+function wieBenIk(ik){
+  let me=S.namen.findIndex(x=>zelfde(x,ik)),gast=false;
+  if(me<0){me=0;if(Object.keys(S.antw).length)gast=true;else S.namen=[ik,'']}
+  return {me,gast};
+}
 function duo(){
   if(S.live&&Date.now()<S.live.t0+duoVragen(S.live.n).length*DUO_T)return duoSpeel();
-  let ik=S.ikNaam||'',n=[1,2,3,4,5].find(x=>duoVragen(x).some(v=>!S.antw[v.id]))||1,t0=Math.ceil((Date.now()+25000)/60000)*60000;
+  let ik=S.ikNaam||'',n=[1,2,3,4,5].find(x=>duoVragen(x).some(v=>!S.antw[v.id]))||1;
   const teken=()=>{const L=duoVragen(n).length;
-    zet(`<div class="kop"><button class="terug" id="stop" aria-label="Terug naar het beginscherm">‹</button></div><h1 style="font-size:46px">Ieder op de eigen telefoon</h1>
-    <p style="margin-top:12px">Speel alleen, of met zoveel mensen als je wilt. Kies dan allemaal hetzelfde deel en dezelfde starttijd, dan lopen de vragen vanzelf gelijk. Snel én goed levert de meeste punten op.</p>
+    zet(`<div class="kop"><button class="terug" id="stop" aria-label="Terug naar het beginscherm">‹</button></div><h1 style="font-size:46px">Alleen spelen</h1>
+    <p style="margin-top:12px">Twintig seconden per vraag. Snel én goed levert de meeste punten op. Stuur je score daarna naar de rest.</p>
     <h2>Wie ben jij?</h2><input id="ik" class="ikveld" maxlength="14" autocomplete="off" placeholder="Typ je naam" aria-label="Jouw naam">
     <h2>Welk deel?</h2><div class="navr">${[1,2,3,4,5].map(x=>`<button class="hoofd groot ${x===n?'':'dof'}" data-n="${x}" aria-pressed="${x===n}">${x}</button>`).join('')}</div><p style="margin-top:8px">${L} vragen, ongeveer ${Math.round(L*DUO_T/60000)} minuten. Muziek, schatten en volgorde zitten hier niet bij; die staan bij De delen.</p>
-    <h2>Samen: start om ${klokTijd(t0)}</h2><div class="navr"><button class="hoofd dof" id="min">Eerder</button><button class="hoofd dof" id="plus">Later</button></div>
-    <button class="hoofd" id="go">Klaarzetten voor ${klokTijd(t0)}</button><h2>Alleen</h2><button class="hoofd dof" id="solo" style="margin-top:0">Nu meteen beginnen</button><p id="ikmis" role="alert" style="margin-top:10px"></p>`);
+    <button class="hoofd" id="solo">Nu meteen beginnen</button><p id="ikmis" role="alert" style="margin-top:10px"></p>`);
     $('#ik').value=ik;$('#ik').oninput=e=>ik=e.target.value;
     $('#stop').onclick=start;
     app.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{n=+b.dataset.n;hou()});
-    $('#min').onclick=()=>{if(t0-60000>Date.now()+3000)t0-=60000;hou()};$('#plus').onclick=()=>{t0+=60000;hou()};
-    const zet_=(solo)=>{ik=ik.trim();if(!ik){$('#ikmis').textContent='Typ eerst je naam.';$('#ik').focus();return}
-      if(!solo&&t0<Date.now()+2000){t0=Math.ceil((Date.now()+25000)/60000)*60000;hou();$('#ikmis').textContent='Die tijd is net voorbij. Kies samen een nieuwe.';return}
-      // Bekende naam = die speler. Nieuwe naam op een lege telefoon = speler 1. Anders telt de ronde niet mee in 'Wie weet wat?'.
-      let me=S.namen.findIndex(x=>zelfde(x,ik)),gast=false;
-      if(me<0){me=0;if(Object.keys(S.antw).length)gast=true;else S.namen=[ik,'']}
-      S.ikNaam=ik;S.live={n,t0:solo?Date.now()+4000:t0,me,naam:ik,gast,solo,p:0,a:{}};bewaar();duoSpeel()};
-    $('#go').onclick=()=>zet_(false);$('#solo').onclick=()=>zet_(true)};
+    const zet_=solo=>{ik=ik.trim();if(!ik){$('#ikmis').textContent='Typ eerst je naam.';$('#ik').focus();return}
+      const {me,gast}=wieBenIk(ik);
+      S.ikNaam=ik;S.live={n,t0:Date.now()+4000,me,naam:ik,gast,solo,p:0,a:{}};bewaar();duoSpeel()};
+    $('#solo').onclick=()=>zet_(true)};
   const hou=()=>{const y=scrollY;teken();scrollTo(0,y)};
   teken();
 }
@@ -63,8 +64,9 @@ function duoSpeel(){
   stopAlles();tik();if(S.live)klok=setInterval(tik,100);
 }
 
-// Vriendenlink (?vrienden): op een nieuwe telefoon geen vaste namen, en meteen naar dit scherm.
-if(new URLSearchParams(location.search).has('vrienden')){
-  if(!S.ikNaam&&!Object.keys(S.antw).length&&!S.live)S.namen=['',''];
-  duo();
+// Begin van de pagina, na alle scripts. ?spel=.. = uitnodiging (groep.js), ?vrienden = zonder vaste namen.
+function begin(){
+  const q=new URLSearchParams(location.search),g=gLees(q.get('spel'));
+  if((g||q.has('vrienden'))&&!S.ikNaam&&!Object.keys(S.antw).length&&!S.live)S.namen=['',''];
+  g?groepLink(g):start();
 }
