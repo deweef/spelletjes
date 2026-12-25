@@ -46,7 +46,7 @@ function groepNieuw(proef){
   teken();
 }
 function groepMee(g,ik){
-  const wie=wieBenIk(ik);if(g.d===6)wie.gast=true;S.ikNaam=ik;S.groep={...g,naam:ik,...wie,a:{},verz:{}};bewaar();groepSpeel();
+  const wie=wieBenIk(ik);if(g.d===6)wie.gast=true;S.ikNaam=ik;gBewaar(S.groep);S.groep={...g,naam:ik,...wie,a:{},verz:{}};bewaar();gBewaar(S.groep);groepSpeel();
 }
 function groepLink(g){
   if(S.groep&&gCode(S.groep)===gCode(g))return groepSpeel();
@@ -148,10 +148,52 @@ function groepSpeel(kijk){
     }else{
       const eind=f==='einde',q=eind?N-1:r;
       if(nieuw){laatst=0;standR=q;teken(kop(eind?'Eindstand':`Na ronde ${q+1}`)+`<h1 style="font-size:44px;margin-bottom:14px">${eind?'De eindstand':'Tussenstand'}</h1><div id="stand" aria-live="polite"></div>${eind?'<button class="hoofd" id="thuis">Naar het begin</button>':`<p style="text-align:center;margin-top:16px;font-size:19px">${RS[q+1][0].slot?'Het slotspel':rNaam(q+1)} begint over <b id="af"></b></p>`}`);toonStand();
-        if(eind){$('#tijd').hidden=true;$('#thuis').onclick=start;try{wakker&&wakker.release()}catch(e){}}}
+        if(eind){if(!kijk){gBewaar(g);gStuur()}$('#tijd').hidden=true;$('#thuis').onclick=start;try{wakker&&wakker.release()}catch(e){}}}
       if(!eind)tijd(cyc-x);
       if(!eind||nu<gEind(g)+5*MIN||!BORD)net(q+1,eind?12000:7000);
     }
   };
   stopAlles();tik();klok=setInterval(tik,250);
+}
+
+// ---- Wie weet wat, van iedereen ----
+// Elke telefoon stuurt na afloop het aantal goede antwoorden per onderwerp in: vier onderwerpen per getal (16-tallig, + 1)
+// als kwis_<deel>_<startminuut>_g<0..3>, in de volgorde van CAT. S.spellen = gespeelde spellen, S.stuur = wat nog ingestuurd moet worden.
+const gTel=(d,c)=>vanDeel(d).filter(v=>v.c===c&&!v.rij);
+function gBewaar(g){
+  if(!g||g.d===6||!g.naam)return;
+  const c=gCode(g);S.spellen=S.spellen||[];if(!S.spellen.includes(c))S.spellen.push(c);
+  if(!g.stat&&Object.keys(g.a).length&&Date.now()>=gEind(g)-STANDT-REKEN){
+    g.stat=1;S.stuur=S.stuur||[];const C=Object.keys(CAT);
+    for(let k=0;k*4<C.length;k++){let w=0;C.slice(k*4,k*4+4).forEach((c,i)=>w+=gTel(g.d,c).filter(v=>g.a[v.id]&&g.a[v.id].pt>=10).length*16**i);S.stuur.push({o:`kwis_${g.d}_${g.t0/MIN}_g${k}`,naam:g.naam,w:w+1})}
+  }
+  bewaar();
+}
+let stuurt=false;
+async function gStuur(){
+  if(stuurt)return;stuurt=true;let mis=0;
+  while(S.stuur&&S.stuur.length&&mis<3){
+    const x=S.stuur[0],b=await bord(`?actie=opslaan&naam=${encodeURIComponent(x.naam)}&onderdeel=${x.o}&modus=kwis&score=${x.w}`),l=b&&b[x.o+'_kwis'];
+    if(l&&(l.length>=10||l.some(y=>y.naam===x.naam))){S.stuur.shift();bewaar()}else{mis++;await new Promise(r=>setTimeout(r,2000))}
+  }
+  stuurt=false;
+}
+function wieWeetTekst(){
+  const C=Object.keys(CAT),M={},wacht=new Set(),sp=(S.spellen||[]).map(gLees).filter(Boolean);
+  for(const g of sp){
+    const l=k=>(BORD&&BORD[`kwis_${g.d}_${g.t0/MIN}_g${k}_kwis`])||[],er=new Set();
+    for(let k=0;k*4<C.length;k++)for(const x of l(k)){const id=x.naam.toLowerCase(),m=M[id]||(M[id]={naam:x.naam,t:{}});er.add(id);
+      C.slice(k*4,k*4+4).forEach((c,i)=>{const n=gTel(g.d,c).length;if(!n)return;const t=m.t[c]||(m.t[c]=[0,0]);t[0]+=Math.min(n,Math.floor((x.score-1)/16**i)%16);t[1]+=n})}
+    if(Date.now()>=gEind(g)-STANDT)for(const x of gLijst(g,0))if(!er.has(x.naam.toLowerCase()))wacht.add(x.naam);
+  }
+  const P=Object.values(M);if(!P.length)return'';
+  const h=C.map(c=>{const L=P.filter(p=>p.t[c]).map(p=>({naam:p.naam,g:p.t[c][0],n:p.t[c][1]})).sort((a,b)=>b.g/b.n-a.g/a.n);if(!L.length)return'';
+    const top=L[0].g/L[0].n,b=L.filter(x=>x.g/x.n===top),wie=L[0].n<3?'Nog te weinig vragen':!top?'Niemand, oeps':L.length>1&&b.length===L.length?'Even sterk: overleggen':'Vertrouw op '+b.map(x=>esc(x.naam)).join(' of ');
+    return `<div class="balk"><strong>${CAT[c]} <span>${wie}</span></strong>${L.map(x=>`<div class="${top&&x.g/x.n===top?'':'b'}"><div class="baan"><i style="width:${x.g/x.n*100}%"></i></div><span>${esc(x.naam)} ${x.g} van ${x.n}</span></div>`).join('')}</div>`}).join('');
+  return `<h2>Wie weet wat?</h2>${wacht.size?`<p style="font-size:15px;margin-bottom:12px">Nog niet binnen: ${[...wacht].map(esc).join(', ')}. Dat komt vanzelf zodra zij deze pagina openen op de telefoon waarmee ze speelden.</p>`:''}${h}`;
+}
+async function wieWeetWat(){
+  const el=$('#wieweet');if(!(S.spellen||[]).length){el.innerHTML=sterk();return}
+  el.innerHTML=wieWeetTekst()||'<h2>Wie weet wat?</h2><p>Even de scores ophalen…</p>';
+  await gStuur();await bord();if($('#wieweet')===el)el.innerHTML=wieWeetTekst()||sterk();
 }

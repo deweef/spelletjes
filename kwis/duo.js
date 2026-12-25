@@ -66,6 +66,7 @@ function duoSpeel(){
 
 // Begin van de pagina, na alle scripts. ?spel=.. = uitnodiging (groep.js), ?vrienden = zonder vaste namen.
 function begin(){
+  gBewaar(S.groep);
   const q=new URLSearchParams(location.search),g=gLees(q.get('spel'));
   if((g||q.has('vrienden'))&&!S.ikNaam&&!Object.keys(S.antw).length&&!S.live)S.namen=['',''];
   g?groepLink(g):q.has('proef')?groepNieuw(true):start();

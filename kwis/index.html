@@ -81,6 +81,7 @@ const KEY='kwis2026';
 const CAT={nep:'Echt of verzonnen?',haags:'Haags gedoe',muziek:'Draai \'m, Mereltje!',sport:'Zweet, goud en strafschoppen',nl:'Nederland op z\'n kop',dieren:'De beestenbende',tech:'Computer zegt nee',tv:'Buis en bekend',wereld:'De wereld',applaus:'Nog één keer applaus',mode:'Pak aan!',wanneer:'Wanneer was dat?',schat:'Hoeveel denk je?'};
 // Een deel gaat alleen open als Marcel het zegt: zet het nummer dan in OPEN. Alleen een drempel: de vragen staan openbaar in vragen.js.
 const DELEN=[1,2,3,4], OPEN=[1];
+let HERHAAL=false; // de herhaalspelletjes: pas op true als Marcel het zegt
 const isOpen=n=>n===6||OPEN.includes(n);
 const gespeeld=n=>isOpen(n)&&vanDeel(n).filter(v=>S.antw[v.id]).length>=vanDeel(n).length*.6;
 const jaarOpen=()=>gespeeld(4);
@@ -127,12 +128,13 @@ function start(){
   <button class="knop2" id="fout" ${f?'':'disabled'}><b>Alleen de foute vragen</b><small>${f?f+' om nog eens te proberen':'Nog geen fouten. Speel eerst een deel.'}</small></button>
   <button class="knop2" id="gen" ${genVragen().length<20?'disabled':''}><b>Generale repetitie</b><small>${genVragen().length<20?'🔒 Gaat open als je deel 1 hebt gespeeld':'20 gespeelde vragen door elkaar, samen antwoorden, 25 seconden per vraag'}</small></button>
   <button class="knop2" id="jaar" ${jaarOpen()?'':'disabled'}><b>Het jaar in 12 minuten</b><small>${jaarOpen()?'Per maand wat je moet weten. Laatste spiekmoment voor de show!':'🔒 Gaat open als je deel 4 hebt gespeeld. Nu zou het alles verklappen.'}</small></button>
-  ${sterk()}
+  <div id="wieweet"></div>
   <p class="klein" style="margin-top:30px">Foto's via Wikimedia Commons: <a href="https://github.com/deweef/spelletjes/blob/main/kwis/LEESMIJ.md">makers en licenties</a>. Muziek via Spotify.</p>
   <button class="stil" id="wis">Alles wissen en opnieuw beginnen</button>`);
   [0,1].forEach(i=>{const e=$('#n'+i);e.value=S.namen[i];e.oninput=()=>{S.namen[i]=e.value;bewaar()}});
   app.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>speelDeel(+b.dataset.d));
-  $('#duo').onclick=()=>duo();$('#groep').onclick=()=>groepNieuw();$('#rband').onclick=band;$('#rmix').onclick=mix;$('#rinzet').onclick=inzet;
+  if(!HERHAAL)for(const i of ['rband','rmix','rinzet','fout','gen'])if($('#'+i)){$('#'+i).disabled=true;$('#'+i+' small').textContent='🔒 Nog even geduld'}
+  wieWeetWat();$('#duo').onclick=()=>duo();$('#groep').onclick=()=>groepNieuw();$('#rband').onclick=band;$('#rmix').onclick=mix;$('#rinzet').onclick=inzet;
   $('#jaar').onclick=()=>jaar(0);
   $('#fout').onclick=()=>speel({soort:'fout',lijst:hussel(foute()).slice(0,20),i:0,p:[0,0]});
   $('#gen').onclick=()=>speel({soort:'gen',lijst:hussel(genVragen()).slice(0,20),i:0,p:[0,0]});

@@ -17,6 +17,9 @@ Niet op de startpagina en `noindex`; alleen via https://deweef.github.io/spellet
   45 s tussenstand, volgende ronde. Punten: 10 per goed antwoord (+3 als de laatste keuze binnen 10 s viel), schatten 10/7/4 (binnen 10/25/50%), volgorde 2 per goede plek of 10.
   Scores gaan via het gedeelde scorebord (`extra/scorebord.gs`, niet aangepast) als onderdeel `kwis_<deel>_<startminuut>_r<ronde>`, modus `kwis`;
   r0 = aangemeld. Ingestuurd wordt het totaal + 1, want het script weigert 0. Het bord geeft hooguit 10 namen terug.
+- 'Wie weet wat?' toont iedereen die meedeed: na afloop stuurt elke telefoon het aantal goede antwoorden per onderwerp in (`..._g0` t/m `_g3`, zie onderaan groep.js).
+  De volgorde van `CAT` en de vragen van een gespeeld deel dus niet meer wijzigen. Eigen score van een niet-ingestuurd spel gaat mee zodra die telefoon de pagina opent.
+- `HERHAAL` in index.html: de herhaalspelletjes gaan pas open (`true`) als Marcel het zegt.
 - `?proef`: korte proefronde (deel 6 = `PROEF` in `vragen.js`, 5 voetbalvragen, 2 korte rondes) om het samen spelen te testen.
 - `duo.js`: alleen spelen (20 s per vraag, bonus voor snelheid) en `begin()`. `?vrienden` = beginscherm zonder vaste namen.
   In `antw` staat `null` voor de speler die niet op deze telefoon speelde.
