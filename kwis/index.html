@@ -29,7 +29,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 .baan{height:10px;border-radius:5px;background:var(--fles2);overflow:hidden}.baan i{display:block;height:100%;background:var(--a)}.balk .b i{background:var(--b)}
 .balk span{font-size:14px;font-variant-numeric:tabular-nums}
 .kop{display:flex;align-items:center;justify-content:space-between;gap:10px;font-variant-numeric:tabular-nums;margin-bottom:8px}
-.punt{display:inline-block;padding:3px 10px;border-radius:20px;background:var(--a);color:var(--inkt);font-weight:700;margin-left:6px;font-size:15px}.punt.b{background:var(--b)}
+.punt{display:inline-block;white-space:nowrap;padding:3px 10px;border-radius:20px;background:var(--a);color:var(--inkt);font-weight:700;margin-left:6px;font-size:15px}.punt.b{background:var(--b)}
 .kaart{background:var(--papier);color:var(--inkt);border-radius:14px;padding:18px;box-shadow:0 8px 24px #0005}
 .soort{color:var(--rood);font-weight:700;font-size:15px}
 .vraag{font-size:24px;font-weight:700;line-height:1.2;margin:4px 0 14px;text-wrap:pretty}
@@ -91,7 +91,7 @@ function start(){
   R=null;const f=foute().length;
   zet(`<a class="terug" href="../" aria-label="Terug naar de startpagina">‹</a>
   <h1>Kwis<br>training <b>2026</b></h1>
-  <p style="margin-top:12px">Vijf delen, elk ongeveer twintig minuten. Geef de telefoon door: jullie kiezen om de beurt, daarna komt het antwoord.</p>
+  <p style="margin-top:12px">Vijf delen, deel 1 is het grootst. Stoppen mag altijd, je gaat later verder waar je was. Geef de telefoon door: jullie kiezen om de beurt, daarna komt het antwoord.</p>
   <div class="namen"><label>Speler 1<input id="n0" maxlength="14" autocomplete="off"></label><label>Speler 2<input id="n1" maxlength="14" autocomplete="off"></label></div>
   <h2>De delen</h2>${[1,2,3,4,5].map(n=>{const d=S.deel[n],L=vanDeel(n);
     const ged=L.filter(v=>S.antw[v.id]).length,kl=d&&ged>=L.length;const st=!d||!ged?'':kl?d.p[0]+' – '+d.p[1]:'vraag '+(ged+1);
@@ -123,7 +123,7 @@ function vraag(){
   const v=R.lijst[R.i], gen=R.soort==='gen';
   const opties=v.g!==undefined?[]:v.rij?hussel(v.rij.map((x,i)=>i)):v.nep!==undefined?['Echt gebeurd','Verzonnen']:hussel(v.o);
   const goed=v.nep!==undefined?(v.nep?'Verzonnen':'Echt gebeurd'):v.o&&v.o[0];
-  zet(`<div class="kop"><button class="terug" id="stop" aria-label="Terug naar het beginscherm">‹</button><span>Vraag ${R.i+1} van ${R.lijst.length}</span><span>${gen?`<span class="punt">${R.p[0]} goed</span>`:`<span class="punt">${naam(0)} ${R.p[0]}</span><span class="punt b">${naam(1)} ${R.p[1]}</span>`}</span></div>
+  zet(`<div class="kop"><button class="terug" id="stop" aria-label="Terug naar het beginscherm">‹</button><span style="white-space:nowrap">${R.i+1} van ${R.lijst.length}</span><span>${gen?`<span class="punt">${R.p[0]} goed</span>`:`<span class="punt">${naam(0)} ${R.p[0]}</span><span class="punt b">${naam(1)} ${R.p[1]}</span>`}</span></div>
   ${gen?'<div class="klok"><i style="width:100%"></i></div>':''}
   <div class="kaart"><div class="soort">${CAT[v.c]}</div><div class="vraag ${v.nep!==undefined?'kop-nep':''}">${esc(v.v)}</div>
   ${v.foto?`<img src="foto/${v.foto}.jpg" alt="Foto bij de vraag">`:''}
