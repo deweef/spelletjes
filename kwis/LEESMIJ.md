@@ -8,6 +8,12 @@ Niet op de startpagina en `noindex`; alleen via https://deweef.github.io/spellet
 - `vragen.js`: `VRAGEN` en `JAAR` (de maandkaarten). Velden: `id`, `d` deel, `c` onderwerp, `m` maand (weglaten als die niet zeker is),
   `v` vraag, `u` uitleg, `foto` (bestand in `foto/`), `sp` Spotify-track. Soort vraag: `o` (vier antwoorden, het eerste is goed),
   `g` (schatten: het juiste getal, met `eh` als eenheid; wie het dichtst bij zit krijgt het punt), `nep` (true = verzonnen, false = echt) of `rij` (goede volgorde, `[maand, tekst]`, samen op te lossen).
+- `rondes.js`: drie speelrondes naar De Kwis (BNNVARA, 2013-2018, van Joep en Rob; onderdelen volgens Wikipedia): de lopende band (`BAND`),
+  de nieuwscentrifuge (`MIX`) en de spannende toon (gebruikt al beantwoorde meerkeuzevragen). Of die onderdelen in de theaterkwis zitten is
+  niet bekend. Andere ideeën: "Wat weet je van…?" (vijf trefwoorden), citaten koppelen, puzzel van twaalf, eerder/later, foto langzaam scherp.
+- `duo.js`: ieder op de eigen telefoon, zonder server. Beide telefoons kiezen hetzelfde deel en dezelfde starttijd en rekenen met hun klok uit
+  welke vraag aan de beurt is (20 s vraag, 10 s antwoord). Alleen meerkeuze en echt/verzonnen. Scores vergelijken door de telefoons naast elkaar
+  te leggen. In `antw` staat dan `null` voor de speler die niet op deze telefoon speelde.
 - Voortgang in localStorage `kwis2026`.
 - Verzonnen koppen gaan nooit over echte personen. De echte feiten zijn op 25 december 2026 opgezocht (Wikipedia, NOS, omroepen).
 

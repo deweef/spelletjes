@@ -43,6 +43,13 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 .nr{flex:none;width:30px;height:30px;border-radius:50%;background:var(--lijn);display:grid;place-items:center;font-weight:800}
 .rij .opt{justify-content:flex-start}.opt.gekozen{border-color:var(--rood)}.opt.gekozen .nr{background:var(--rood);color:#fff}
 #gok input{display:block;width:100%;font-size:26px;font-weight:700;padding:10px 14px;border:2px solid var(--lijn);border-radius:10px;background:#fff;margin-top:4px}#mis{color:var(--rood);margin:6px 0 0;font-size:15px}.antgetal{font-size:46px;color:var(--rood);margin-bottom:12px}
+.band{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;min-height:112px;border-bottom:8px solid var(--inkt);margin-bottom:12px;align-items:end}
+.ding{text-align:center;font-size:12px;letter-spacing:-.02em;hyphens:auto;line-height:1.15;padding-bottom:6px;overflow-wrap:anywhere;animation:rol .5s ease-out}.ding b{display:block;font-size:40px;line-height:1.2}@keyframes rol{from{transform:translateX(120px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.ding{animation:none}}
+.hoofd.ik{background:var(--a);color:var(--inkt);min-height:84px}.hoofd.ik.b{background:var(--b)}
+.hoofd.uit{opacity:.45}.hoofd.dof{background:var(--fles2)}.hoofd:disabled{opacity:.6}.navr .groot{font-size:36px}
+.blokjes{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.blokjes button{background:#fff;border:2px solid var(--lijn);border-radius:4px;padding:10px 12px;min-height:46px;font:700 17px/1.2 Georgia,"Times New Roman",serif}.blokjes .gekozen{background:var(--inkt);color:var(--papier);border-color:var(--inkt)}
+.gevkop{font:700 18px/1.25 Georgia,"Times New Roman",serif;border-left:5px solid var(--lijn);padding-left:10px}.gevkop.ja{border-color:#2f7d46}#hint{min-height:24px;font-weight:600}
 .uitleg{border-top:2px solid var(--lijn);margin-top:14px;padding-top:12px}
 .uitleg strong{font-size:19px}
 .jaarlijn{display:flex;margin:14px 0 4px;gap:3px}.jaarlijn span{flex:1;text-align:center;font-size:12px;padding:4px 0;background:#e8dfca;color:var(--zacht);border-radius:4px}
@@ -58,7 +65,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 .navr{display:flex;gap:10px}.navr button{flex:1}
 .klein{font-size:13px;opacity:.85}.klein a{color:inherit}
 </style></head><body><main id="app"></main>
-<script src="vragen.js"></script>
+<script src="vragen.js"></script><script src="rondes.js"></script><script src="duo.js"></script>
 <script>
 const $=s=>document.querySelector(s), app=$('#app');
 const KEY='kwis2026';
@@ -73,7 +80,7 @@ const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const naam=i=>esc((S.namen[i]||'').trim()||'Speler '+(i+1));
 const hussel=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const vanDeel=n=>VRAGEN.filter(v=>v.d===n);
-const foute=()=>VRAGEN.filter(v=>{const a=S.antw[v.id];return v.g===undefined&&a&&(!a[0]||!a[1])});
+const foute=()=>VRAGEN.filter(v=>{const a=S.antw[v.id];return v.g===undefined&&a&&(a[0]===false||a[1]===false)});
 let R=null, klok=null, ctl=null, api=null;
 
 function stopAlles(){clearInterval(klok);klok=null;if(ctl){try{ctl.pause();ctl.destroy()}catch(e){}ctl=null}}
@@ -81,10 +88,10 @@ function zet(h){stopAlles();app.innerHTML=h;scrollTo(0,0)}
 
 function sterk(){
   const t={};
-  for(const v of VRAGEN){const a=S.antw[v.id];if(!a||v.rij)continue;const c=t[v.c]=t[v.c]||[0,0,0];c[0]+=a[0]?1:0;c[1]+=a[1]?1:0;c[2]++}
-  const h=Object.keys(CAT).filter(c=>t[c]).map(c=>{const [a,b,n]=t[c];
-    const wie=n<3?'Nog te weinig vragen':a===b?'Even sterk: overleggen':'Vertrouw op '+naam(a>b?0:1);
-    return `<div class="balk"><strong>${CAT[c]} <span>${wie}</span></strong><div><div class="baan"><i style="width:${a/n*100}%"></i></div><span>${naam(0)} ${a} van ${n}</span></div><div class="b"><div class="baan"><i style="width:${b/n*100}%"></i></div><span>${naam(1)} ${b} van ${n}</span></div></div>`}).join('');
+  for(const v of VRAGEN){const a=S.antw[v.id];if(!a||v.rij)continue;const c=t[v.c]=t[v.c]||[0,0,0,0];c[0]+=a[0]?1:0;c[1]+=a[1]?1:0;if(a[0]!==null)c[2]++;if(a[1]!==null)c[3]++}
+  const h=Object.keys(CAT).filter(c=>t[c]).map(c=>{const [a,b,n,m]=t[c],qa=a/(n||1),qb=b/(m||1);
+    const wie=n<3||m<3?'Nog te weinig vragen':qa===qb?'Even sterk: overleggen':'Vertrouw op '+naam(qa>qb?0:1);
+    return `<div class="balk"><strong>${CAT[c]} <span>${wie}</span></strong><div><div class="baan"><i style="width:${qa*100}%"></i></div><span>${naam(0)} ${a} van ${n}</span></div><div class="b"><div class="baan"><i style="width:${qb*100}%"></i></div><span>${naam(1)} ${b} van ${m}</span></div></div>`}).join('');
   return h?`<h2>Wie weet wat?</h2>${h}`:'';
 }
 function start(){
@@ -93,9 +100,13 @@ function start(){
   <h1>Kwis<br>training <b>2026</b></h1>
   <p style="margin-top:12px">Vijf delen, deel 1 is het grootst. Stoppen mag altijd, je gaat later verder waar je was. Geef de telefoon door: jullie kiezen om de beurt, daarna komt het antwoord.</p>
   <div class="namen"><label>Speler 1<input id="n0" maxlength="14" autocomplete="off"></label><label>Speler 2<input id="n1" maxlength="14" autocomplete="off"></label></div>
-  <h2>De delen</h2>${[1,2,3,4,5].map(n=>{const d=S.deel[n],L=vanDeel(n);
+  <h2>De delen</h2><button class="knop2" id="duo"><b>${S.live?'Ga verder op je eigen telefoon':'Ieder op de eigen telefoon'}</b><small>Zelfde vraag, zelfde klok, op twee telefoons tegelijk</small></button>${[1,2,3,4,5].map(n=>{const d=S.deel[n],L=vanDeel(n);
     const ged=L.filter(v=>S.antw[v.id]).length,kl=d&&ged>=L.length;const st=!d||!ged?'':kl?d.p[0]+' – '+d.p[1]:'vraag '+(ged+1);
     return `<button class="deel" data-d="${n}"><span class="groot">${n}</span><span><b>${DAG[n-1]}</b><small>${L.length} vragen${kl?', gespeeld':st?', ga verder':''}</small></span><span class="st">${st}</span></button>`}).join('')}
+  <h2>Speelrondes</h2><p style="font-size:15px">Naar <i>De Kwis</i>, de oude tv-quiz van Joep en Rob. Elk ongeveer vijf minuten. Ze verklappen soms iets uit een later deel.</p>
+  <button class="knop2" id="rband"><b>De lopende band</b><small>Vier voorwerpen, één nieuwsfeit. Wie het snelst tikt, mag raden.</small></button>
+  <button class="knop2" id="rmix"><b>De nieuwscentrifuge</b><small>Samen vier verknipte krantenkoppen redden, in 90 seconden</small></button>
+  <button class="knop2" id="rinzet" ${inzetVragen().length<6?'disabled':''}><b>De spannende toon</b><small>${inzetVragen().length<6?'Kan zodra jullie een deel gespeeld hebben':'Punten inzetten, en steeds minder tijd'}</small></button>
   <h2>Extra oefenen</h2>
   <button class="knop2" id="jaar"><b>Het jaar in 12 minuten</b><small>Per maand wat je moet weten. Verklapt wel antwoorden, dus liefst na de delen.</small></button>
   <button class="knop2" id="fout" ${f?'':'disabled'}><b>Alleen de foute vragen</b><small>${f?f+' om nog eens te proberen':'Nog geen fouten. Speel eerst een deel.'}</small></button>
@@ -105,6 +116,7 @@ function start(){
   <button class="stil" id="wis">Alles wissen en opnieuw beginnen</button>`);
   [0,1].forEach(i=>{const e=$('#n'+i);e.value=S.namen[i];e.oninput=()=>{S.namen[i]=e.value;bewaar()}});
   app.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>speelDeel(+b.dataset.d));
+  $('#duo').onclick=duo;$('#rband').onclick=band;$('#rmix').onclick=mix;$('#rinzet').onclick=inzet;
   $('#jaar').onclick=()=>jaar(0);
   $('#fout').onclick=()=>speel({soort:'fout',lijst:hussel(foute()).slice(0,20),i:0,p:[0,0]});
   $('#gen').onclick=()=>speel({soort:'gen',lijst:hussel(VRAGEN.filter(v=>!v.rij&&!v.sp&&v.g===undefined)).slice(0,20),i:0,p:[0,0]});
