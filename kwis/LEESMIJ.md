@@ -11,12 +11,13 @@ Niet op de startpagina en `noindex`; alleen via https://deweef.github.io/spellet
 - `rondes.js`: drie speelrondes naar De Kwis (BNNVARA, 2013-2018, van Joep en Rob; onderdelen volgens Wikipedia): de lopende band (`BAND`),
   de nieuwscentrifuge (`MIX`) en de spannende toon (gebruikt al beantwoorde meerkeuzevragen). Of die onderdelen in de theaterkwis zitten is
   niet bekend. Andere ideeën: "Wat weet je van…?" (vijf trefwoorden), citaten koppelen, puzzel van twaalf, eerder/later, foto langzaam scherp.
-- `groep.js`: samen op afstand, ieder op de eigen telefoon. Iemand maakt een spel (deel, starttijd, rondes van 15 vragen in 7,5 minuut, daarna een slotspel: de nieuwscentrifuge) en stuurt de link
-  `?spel=<deel>.<startminuut base36>.<minuten>`; het hele spel zit in die link. Alles loopt op de klok van de telefoon: invullen, 15 s rekenen,
-  45 s tussenstand, volgende ronde. Punten: 10 per goed antwoord, schatten 10/7/4 (binnen 10/25/50%), volgorde 2 per goede plek of 10.
+- `groep.js`: samen op afstand, ieder op de eigen telefoon. Iemand maakt een spel (deel, starttijd, rondes van 15 vragen, daarna een slotspel: de nieuwscentrifuge) en stuurt de link
+  `?spel=<deel>.<startminuut base36>.<seconden per vraag>`; het hele spel zit in die link. Alles loopt op de klok van de telefoon: iedereen krijgt tegelijk
+  dezelfde vraag, 30 s om te antwoorden (wisselen mag) en 8 s het antwoord; na de ronde 15 s rekenen,
+  45 s tussenstand, volgende ronde. Punten: 10 per goed antwoord (+3 als de laatste keuze binnen 10 s viel), schatten 10/7/4 (binnen 10/25/50%), volgorde 2 per goede plek of 10.
   Scores gaan via het gedeelde scorebord (`extra/scorebord.gs`, niet aangepast) als onderdeel `kwis_<deel>_<startminuut>_r<ronde>`, modus `kwis`;
   r0 = aangemeld. Ingestuurd wordt het totaal + 1, want het script weigert 0. Het bord geeft hooguit 10 namen terug.
-- `?proef`: korte proefronde (deel 6 = `PROEF` in `vragen.js`, 5 voetbalvragen, 2 rondes van 2 minuten) om het samen spelen te testen.
+- `?proef`: korte proefronde (deel 6 = `PROEF` in `vragen.js`, 5 voetbalvragen, 2 korte rondes) om het samen spelen te testen.
 - `duo.js`: alleen spelen (20 s per vraag, bonus voor snelheid) en `begin()`. `?vrienden` = beginscherm zonder vaste namen.
   In `antw` staat `null` voor de speler die niet op deze telefoon speelde.
 - Sloten (`isOpen`, `gespeeld` in index.html): een deel gaat alleen open als Marcel het zegt (nummer in `OPEN` zetten en publiceren). De speelrondes, foute vragen en generale repetitie gebruiken alleen
