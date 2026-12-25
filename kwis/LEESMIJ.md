@@ -14,6 +14,8 @@ Niet op de startpagina en `noindex`; alleen via https://deweef.github.io/spellet
 - `duo.js`: ieder op de eigen telefoon, zonder server. Beide telefoons kiezen hetzelfde deel en dezelfde starttijd en rekenen met hun klok uit
   welke vraag aan de beurt is (20 s vraag, 10 s antwoord). Alleen meerkeuze en echt/verzonnen. Scores vergelijken door de telefoons naast elkaar
   te leggen. In `antw` staat dan `null` voor de speler die niet op deze telefoon speelde.
+- Vriendenlink: `/kwis/?vrienden` opent dat scherm meteen, zonder vaste namen. Alleen spelen kan ook (dan loopt de klok door zodra je antwoordt).
+  Er is geen inlog en geen gedeelde stand: scores staan alleen op de eigen telefoon en gaan rond met de knop Score delen.
 - Voortgang in localStorage `kwis2026`.
 - Onderwerpen (`CAT` in index.html): haags, muziek, sport, nl, dieren, tech, tv, wereld, applaus (overledenen), mode; `nep`, `wanneer` en `schat`
   zijn vraagsoorten. Welke rondes de echte show heeft is niet bekend; deze indeling is een inschatting.
