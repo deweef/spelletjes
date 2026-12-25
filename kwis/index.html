@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kwistraining 2026</title>
+<style>
+:root{--fles:#12382f;--fles2:#1b4a3e;--papier:#f7f0e1;--inkt:#1c2521;--rood:#d8402a;--a:#f0b429;--b:#6fc3df;--zacht:#5d6a62;--lijn:#d9cfb8}
+*{box-sizing:border-box;touch-action:manipulation}
+[hidden]{display:none!important}
+html,body{margin:0;min-height:100%;background:var(--fles);color:var(--papier);font:17px/1.45 "Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif}
+body{padding-bottom:env(safe-area-inset-bottom)}
+main{max-width:620px;margin:0 auto;padding:16px 16px 40px}
+h1,h2,.groot{font-family:"Avenir Next Condensed","Arial Narrow",Impact,"Roboto Condensed",sans-serif;font-weight:800;line-height:1.02;margin:0;text-wrap:balance}
+h1{font-size:clamp(52px,16vw,88px)}h1 b{color:var(--a)}
+h2{font-size:30px;margin:34px 0 12px}
+p{margin:0 0 12px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:10px}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+.terug{display:inline-block;color:var(--papier);text-decoration:none;font-size:34px;line-height:1;padding:4px 14px 8px 0;background:none}
+.namen{display:flex;gap:10px;margin:18px 0 0}
+.namen label{flex:1;min-width:0;font-size:14px}
+.namen input{width:100%;background:var(--fles2);border:0;border-bottom:4px solid var(--a);border-radius:6px 6px 0 0;padding:10px 12px;font-weight:700;font-size:18px}
+.namen label+label input{border-color:var(--b)}
+.deel{display:grid;grid-template-columns:54px 1fr auto;gap:12px;align-items:center;width:100%;text-align:left;background:var(--papier);color:var(--inkt);padding:12px 14px;margin-bottom:8px;min-height:68px}
+.deel .groot{font-size:44px;color:var(--rood)}.deel b{display:block}.deel small{color:var(--zacht);font-size:14px}
+.deel .st{font-weight:700;text-align:right;font-variant-numeric:tabular-nums;font-size:15px}
+.knop2{display:block;width:100%;text-align:left;background:var(--fles2);padding:14px;margin-bottom:8px}.knop2 b{display:block}.knop2 small{opacity:.85;font-size:14px}
+.knop2:disabled{opacity:.5}
+.balk{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;margin-bottom:14px}.balk strong{grid-column:1/-1;font-size:16px;display:flex;justify-content:space-between;gap:10px;align-items:baseline}.balk strong span{font-weight:500;text-align:right}
+.baan{height:10px;border-radius:5px;background:var(--fles2);overflow:hidden}.baan i{display:block;height:100%;background:var(--a)}.balk .b i{background:var(--b)}
+.balk span{font-size:14px;font-variant-numeric:tabular-nums}
+.kop{display:flex;align-items:center;justify-content:space-between;gap:10px;font-variant-numeric:tabular-nums;margin-bottom:8px}
+.punt{display:inline-block;padding:3px 10px;border-radius:20px;background:var(--a);color:var(--inkt);font-weight:700;margin-left:6px;font-size:15px}.punt.b{background:var(--b)}
+.kaart{background:var(--papier);color:var(--inkt);border-radius:14px;padding:18px;box-shadow:0 8px 24px #0005}
+.soort{color:var(--rood);font-weight:700;font-size:15px}
+.vraag{font-size:24px;font-weight:700;line-height:1.2;margin:4px 0 14px;text-wrap:pretty}
+.kop-nep{font-family:Georgia,"Times New Roman",serif;font-size:27px}
+.kaart img{display:block;width:100%;max-height:36vh;object-fit:contain;border-radius:8px;margin-bottom:12px;background:#e8dfca}
+.beurt{padding:9px 12px;border-radius:8px;font-weight:700;margin-bottom:10px;color:var(--inkt)}
+.beurt.a{background:var(--a)}.beurt.b{background:var(--b)}.beurt.s{background:var(--lijn)}
+.opt{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:52px;text-align:left;background:#fff;border:2px solid var(--lijn);padding:10px 14px;margin-bottom:8px;font-weight:600}
+.opt.goed{background:#d6ecd4;border-color:#2f7d46}.opt.fout{opacity:.62}.opt:disabled{cursor:default;color:var(--inkt)}
+.opt .wie{display:flex;gap:4px;flex:none}.opt .wie i{font-style:normal;font-size:14px;padding:2px 8px;border-radius:12px;background:var(--a)}.opt .wie i.b{background:var(--b)}
+.nr{flex:none;width:30px;height:30px;border-radius:50%;background:var(--lijn);display:grid;place-items:center;font-weight:800}
+.rij .opt{justify-content:flex-start}.opt.gekozen{border-color:var(--rood)}.opt.gekozen .nr{background:var(--rood);color:#fff}
+.uitleg{border-top:2px solid var(--lijn);margin-top:14px;padding-top:12px}
+.uitleg strong{font-size:19px}
+.jaarlijn{display:flex;margin:14px 0 4px;gap:3px}.jaarlijn span{flex:1;text-align:center;font-size:12px;padding:4px 0;background:#e8dfca;color:var(--zacht);border-radius:4px}
+.jaarlijn .nu{background:var(--rood);color:#fff;font-weight:800;flex:3}
+.hoofd{width:100%;background:var(--rood);color:#fff;font-weight:700;font-size:19px;padding:14px;margin-top:12px;min-height:54px}
+.stil{background:none;text-decoration:underline;padding:12px 4px;font-size:15px}
+#muziek{position:relative;height:80px;margin-bottom:6px;border-radius:12px;overflow:hidden}
+#speler{height:80px}
+#afdek{position:absolute;inset:0 64px 0 0;background:var(--fles);color:var(--papier);display:flex;align-items:center;padding:0 14px;font-weight:600;font-size:15px}
+.klok{height:10px;background:var(--fles2);border-radius:5px;overflow:hidden;margin-bottom:12px}.klok i{display:block;height:100%;background:var(--a)}
+.maand{background:var(--papier);color:var(--inkt);border-radius:14px;padding:20px;min-height:420px}.maand h2{margin:0 0 10px;font-size:52px;color:var(--rood)}
+.maand ul{margin:0;padding-left:20px}.maand li{margin-bottom:9px}
+.navr{display:flex;gap:10px}.navr button{flex:1}
+.klein{font-size:13px;opacity:.85}.klein a{color:inherit}
+</style></head><body><main id="app"></main>
+<script src="vragen.js"></script>
+<script>
+const $=s=>document.querySelector(s), app=$('#app');
+const KEY='kwis2026';
+const CAT={nep:'Echt of verzonnen?',nieuws:'Nieuws',wie:'Wie is dit, wie zei dit?',muziek:'Muziek',wanneer:'Wanneer was dat?',cultuur:'Sport, film en tv'};
+const DAG=['Vrijdag: de opwarmer','Zaterdag','Zondag','Maandag','Dinsdag: vlak voor de show'];
+const MND=['jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','dec'];
+const MAAND=JAAR.map(x=>x[0].toLowerCase());
+let S={namen:['Marcel','Anja'],antw:{},deel:{}};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const bewaar=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const naam=i=>esc((S.namen[i]||'').trim()||'Speler '+(i+1));
+const hussel=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const vanDeel=n=>VRAGEN.filter(v=>v.d===n);
+const foute=()=>VRAGEN.filter(v=>{const a=S.antw[v.id];return a&&(!a[0]||!a[1])});
+let R=null, klok=null, ctl=null, api=null;
+
+function stopAlles(){clearInterval(klok);klok=null;if(ctl){try{ctl.pause();ctl.destroy()}catch(e){}ctl=null}}
+function zet(h){stopAlles();app.innerHTML=h;scrollTo(0,0)}
+
+function sterk(){
+  const t={};
+  for(const v of VRAGEN){const a=S.antw[v.id];if(!a||v.rij)continue;const c=t[v.c]=t[v.c]||[0,0,0];c[0]+=a[0]?1:0;c[1]+=a[1]?1:0;c[2]++}
+  const h=Object.keys(CAT).filter(c=>t[c]).map(c=>{const [a,b,n]=t[c];
+    const wie=n<3?'Nog te weinig vragen':a===b?'Even sterk: overleggen':'Vertrouw op '+naam(a>b?0:1);
+    return `<div class="balk"><strong>${CAT[c]} <span>${wie}</span></strong><div><div class="baan"><i style="width:${a/n*100}%"></i></div><span>${naam(0)} ${a} van ${n}</span></div><div class="b"><div class="baan"><i style="width:${b/n*100}%"></i></div><span>${naam(1)} ${b} van ${n}</span></div></div>`}).join('');
+  return h?`<h2>Wie weet wat?</h2>${h}`:'';
+}
+function start(){
+  R=null;const f=foute().length;
+  zet(`<a class="terug" href="../" aria-label="Terug naar de startpagina">‹</a>
+  <h1>Kwis<br>training <b>2026</b></h1>
+  <p style="margin-top:12px">Vijf delen, elk ongeveer twintig minuten. Geef de telefoon door: jullie kiezen om de beurt, daarna komt het antwoord.</p>
+  <div class="namen"><label>Speler 1<input id="n0" maxlength="14" autocomplete="off"></label><label>Speler 2<input id="n1" maxlength="14" autocomplete="off"></label></div>
+  <h2>De delen</h2>${[1,2,3,4,5].map(n=>{const d=S.deel[n],L=vanDeel(n).length;
+    const st=!d?'':d.klaar?d.p[0]+' – '+d.p[1]:'vraag '+(d.i+1);
+    return `<button class="deel" data-d="${n}"><span class="groot">${n}</span><span><b>${DAG[n-1]}</b><small>${L} vragen${d&&d.klaar?', gespeeld':d?', ga verder':''}</small></span><span class="st">${st}</span></button>`}).join('')}
+  <h2>Extra oefenen</h2>
+  <button class="knop2" id="jaar"><b>Het jaar in 12 minuten</b><small>Per maand wat je moet weten. Verklapt wel antwoorden, dus liefst na de delen.</small></button>
+  <button class="knop2" id="fout" ${f?'':'disabled'}><b>Alleen de foute vragen</b><small>${f?f+' om nog eens te proberen':'Nog geen fouten. Speel eerst een deel.'}</small></button>
+  <button class="knop2" id="gen"><b>Generale repetitie</b><small>20 vragen door elkaar, samen antwoorden, 25 seconden per vraag</small></button>
+  ${sterk()}
+  <p class="klein" style="margin-top:30px">Foto's via Wikimedia Commons: <a href="https://github.com/deweef/spelletjes/blob/main/kwis/LEESMIJ.md">makers en licenties</a>. Muziek via Spotify.</p>
+  <button class="stil" id="wis">Alles wissen en opnieuw beginnen</button>`);
+  [0,1].forEach(i=>{const e=$('#n'+i);e.value=S.namen[i];e.oninput=()=>{S.namen[i]=e.value;bewaar()}});
+  app.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>speelDeel(+b.dataset.d));
+  $('#jaar').onclick=()=>jaar(0);
+  $('#fout').onclick=()=>speel({soort:'fout',lijst:hussel(foute()).slice(0,20),i:0,p:[0,0]});
+  $('#gen').onclick=()=>speel({soort:'gen',lijst:hussel(VRAGEN.filter(v=>!v.rij&&!v.sp)).slice(0,20),i:0,p:[0,0]});
+  $('#wis').onclick=()=>{if(confirm('Alle antwoorden en scores wissen?')){S={namen:S.namen,antw:{},deel:{}};bewaar();start()}};
+}
+function speelDeel(n){
+  let d=S.deel[n];
+  if(d&&d.klaar&&!confirm('Dit deel is al gespeeld. Opnieuw spelen?'))return;
+  if(!d||d.klaar)d=S.deel[n]={i:0,p:[0,0]};
+  speel({soort:'deel',n,lijst:vanDeel(n),i:d.i,p:d.p.slice()});
+}
+function speel(r){R=r;vraag()}
+function volgende(){R.i++;if(R.soort==='deel'){S.deel[R.n]={i:R.i,p:R.p,klaar:R.i>=R.lijst.length};bewaar()}R.i>=R.lijst.length?einde():vraag()}
+
+function vraag(){
+  const v=R.lijst[R.i], gen=R.soort==='gen';
+  const opties=v.rij?hussel(v.rij.map((x,i)=>i)):v.nep!==undefined?['Echt gebeurd','Verzonnen']:hussel(v.o);
+  const goed=v.nep!==undefined?(v.nep?'Verzonnen':'Echt gebeurd'):v.o&&v.o[0];
+  zet(`<div class="kop"><button class="terug" id="stop" aria-label="Terug naar het beginscherm">‹</button><span>Vraag ${R.i+1} van ${R.lijst.length}</span><span>${gen?`<span class="punt">${R.p[0]} goed</span>`:`<span class="punt">${naam(0)} ${R.p[0]}</span><span class="punt b">${naam(1)} ${R.p[1]}</span>`}</span></div>
+  ${gen?'<div class="klok"><i style="width:100%"></i></div>':''}
+  <div class="kaart"><div class="soort">${CAT[v.c]}</div><div class="vraag ${v.nep!==undefined?'kop-nep':''}">${esc(v.v)}</div>
+  ${v.foto?`<img src="foto/${v.foto}.jpg" alt="Foto bij de vraag">`:''}
+  ${v.sp?`<div id="muziek"><div id="speler"></div><div id="afdek">Tik rechts op ▶ voor de muziek</div></div>`:''}
+  <div class="beurt" id="beurt" aria-live="polite"></div>
+  <div class="${v.rij?'rij':''}" id="opties">${opties.map((o,i)=>`<button class="opt" data-i="${i}">${v.rij?'<span class="nr"></span>':''}<span>${esc(v.rij?v.rij[o][1]:o)}</span><span class="wie"></span></button>`).join('')}</div>
+  <div id="na"></div></div>`);
+  $('#stop').onclick=start;
+  if(v.sp)muziek(v.sp);
+  const kn=[...app.querySelectorAll('.opt')], beurt=$('#beurt');
+  const zeg=(c,t)=>{beurt.className='beurt '+c;beurt.innerHTML=t};
+  if(v.rij){
+    const vol=[];zeg('s','Samen: tik op wat het eerst kwam');
+    const toon=()=>{kn.forEach((k,i)=>{const p=vol.indexOf(i);k.classList.toggle('gekozen',p>=0);k.querySelector('.nr').textContent=p>=0?p+1:''});
+      $('#na').innerHTML=vol.length===kn.length?'<button class="hoofd" id="klopt">Klopt dit?</button>':'';
+      if($('#klopt'))$('#klopt').onclick=()=>{const ok=vol.every((x,p)=>opties[x]===p);
+        if(ok){R.p[0]++;R.p[1]++}S.antw[v.id]=[ok,ok];bewaar();
+        $('#opties').innerHTML=v.rij.map((x,p)=>`<div class="opt ${opties[vol[p]]===p?'goed':''}"><span class="nr">${p+1}</span><span>${esc(x[1])} <b>(${MND[x[0]-1]})</b></span></div>`).join('');
+        klaar(v,ok?'Helemaal goed, allebei een punt!':'Niet helemaal. Zo zat het:')}};
+    kn.forEach((k,i)=>k.onclick=()=>{const p=vol.indexOf(i);p>=0?vol.splice(p,1):vol.push(i);toon()});return;
+  }
+  const keus=[];
+  const af=()=>{clearInterval(klok);klok=null;
+    const g=keus.map(k=>opties[k]===goed);
+    if(gen){if(g[0])R.p[0]++}
+    else{g.forEach((x,i)=>{if(x)R.p[i]++});S.antw[v.id]=[!!g[0],!!g[1]];bewaar()}
+    kn.forEach((k,i)=>{k.disabled=true;k.classList.add(opties[i]===goed?'goed':'fout');
+      if(!gen)k.querySelector('.wie').innerHTML=keus.map((x,s)=>x===i?`<i class="${s?'b':''}">${naam(s)}</i>`:'').join('')});
+    klaar(v,gen?(g[0]?'Goed!':keus.length?'Helaas.':'Tijd om!'):g[0]&&g[1]?'Allebei goed!':g[0]?naam(0)+' heeft het goed':g[1]?naam(1)+' heeft het goed':'Allebei mis')};
+  zeg(gen?'s':'a',gen?'Samen: kies één antwoord':naam(0)+' kiest. '+naam(1)+' kijkt even weg!');
+  let laatst=0; // een dubbeltik telt niet als keuze van de ander
+  kn.forEach((k,i)=>k.onclick=()=>{if(Date.now()-laatst<600)return;laatst=Date.now();keus.push(i);if(gen||keus.length===2)return af();
+    zeg('b','Genoteerd! Geef door: '+naam(1)+' kiest');k.blur()});
+  if(gen){const t0=Date.now();klok=setInterval(()=>{const r=1-(Date.now()-t0)/25000;$('.klok i').style.width=Math.max(0,r*100)+'%';if(r<=0)af()},100)}
+}
+function klaar(v,kop){
+  $('#beurt').hidden=true;if($('#afdek'))$('#afdek').remove();
+  const n=$('#na');
+  n.innerHTML=`<div class="uitleg" aria-live="polite"><strong>${kop}</strong><p>${esc(v.u||'')}</p>${v.m?`<div class="jaarlijn" role="img" aria-label="Dit was in ${MAAND[v.m-1]}">${MND.map((m,i)=>`<span class="${i===v.m-1?'nu':''}">${i===v.m-1?MAAND[i]:m[0]}</span>`).join('')}</div>`:''}</div><button class="hoofd" id="ver">${R.i+1<R.lijst.length?'Volgende vraag':'Naar de uitslag'}</button>`;
+  $('#ver').onclick=volgende;$('#ver').scrollIntoView({block:'end',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+}
+function einde(){
+  const [a,b]=R.p,n=R.lijst.length,gen=R.soort==='gen';
+  const kop=gen?`${a} van de ${n}`:a===b?`Gelijk: ${a} – ${b}`:`${naam(a>b?0:1)} wint`;
+  const zin=gen?(a>=16?'Jullie zijn er klaar voor. Laad de telefoon op!':a>=10?'Laatste worden jullie hier niet mee.':'Nog even de foute vragen doen.'):`${naam(0)} ${a}, ${naam(1)} ${b}, van de ${n}. ${R.soort==='deel'&&R.n<5?'Tot morgen voor deel '+(R.n+1)+'.':''}`;
+  zet(`<h1 style="font-size:clamp(46px,14vw,76px);margin-top:20px">${kop}</h1><p style="margin-top:12px;font-size:19px">${zin}</p><button class="hoofd" id="thuis">Naar het begin</button>${gen?'':sterk()}`);
+  $('#thuis').onclick=start;
+}
+function jaar(i){
+  const [m,l]=JAAR[i];
+  zet(`<div class="kop"><button class="terug" id="stop" aria-label="Terug naar het beginscherm">‹</button><span>${i+1} van 12</span></div><div class="maand"><h2>${m}</h2><ul>${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+  <div class="navr">${i?'<button class="hoofd" id="vo" style="background:var(--fles2)">Vorige</button>':''}<button class="hoofd" id="vl">${i<11?JAAR[i+1][0]:'Klaar'}</button></div>`);
+  $('#stop').onclick=start;if(i)$('#vo').onclick=()=>jaar(i-1);$('#vl').onclick=()=>i<11?jaar(i+1):start();
+}
+// Spotify: zelfde aanpak als songfestival/index.html. De titel zit onder een afdekking tot het antwoord er is.
+let wacht=null;
+function muziek(id){
+  const maak=()=>{const el=$('#speler');if(!el)return;api.createController(el,{uri:'spotify:track:'+id,width:'100%',height:80},c=>{if(!document.contains($('#muziek'))){try{c.destroy()}catch(e){}return}ctl=c})};
+  if(api)return maak();
+  wacht=maak;
+  if(!$('#spjs')){window.onSpotifyIframeApiReady=a=>{api=a;if(wacht)wacht()};
+    const s=document.createElement('script');s.id='spjs';s.src='https://open.spotify.com/embed/iframe-api/v1';s.async=true;
+    s.onerror=()=>{s.remove();if($('#afdek'))$('#afdek').textContent='Geen muziek (geen internet?). Gok maar!'};document.body.appendChild(s)}
+}
+start();
+</script></body></html>

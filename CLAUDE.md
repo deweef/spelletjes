@@ -57,6 +57,9 @@ bedenk dat de site openbaar is.
 ## Uitjes (geen spel)
 - `uitjes/boijmans.html`: fotopresentatie van een bezoek aan het Depot Boijmans (Marisol, Van Gogh, collectie), één los bestand met de foto's erin (base64), Verder/Terug-knop. Niet op de startpagina en `noindex`; alleen via de link te vinden.
 
+## Kwistraining (geen spel)
+- `kwis/`: oefenpagina voor de Oudejaars Kwis van Joep en Rob (29 dec 2026), niet op de startpagina en `noindex`. Uitleg: `kwis/LEESMIJ.md`.
+
 ## Muziek in de spellen (16 nov)
 Muziek met echte instrumenten in plaats van piepjes: `js/muziek.js` (gedeeld, `<script src="js/muziek.js">`; vanuit een submap `../js/muziek.js`).
 Een lied is gewoon een notenlijst `{ noten: 'E4:1 A4:1 -:2 …', bas: 'A2:8 …' (mag weg: dan kiest `Muziek.harmoniseer` zelf de akkoorden), tempo }`
