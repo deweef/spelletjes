@@ -19,8 +19,8 @@ Niet op de startpagina en `noindex`; alleen via https://deweef.github.io/spellet
 - `?proef`: korte proefronde (deel 6 = `PROEF` in `vragen.js`, 5 voetbalvragen, 2 rondes van 2 minuten) om het samen spelen te testen.
 - `duo.js`: alleen spelen (20 s per vraag, bonus voor snelheid) en `begin()`. `?vrienden` = beginscherm zonder vaste namen.
   In `antw` staat `null` voor de speler die niet op deze telefoon speelde.
-- Sloten (`isOpen`, `gespeeld` in index.html): deel 1-4 gaan open op vr 25, za 26, ma 28 en di 29 dec om 0:00 (3 x 45 vragen en dinsdag 32). De speelrondes, foute vragen en generale repetitie gebruiken alleen
-  gespeelde delen; het jaaroverzicht gaat open na deel 4 of dinsdag 17:00. Alleen een drempel, de repo is openbaar.
+- Sloten (`isOpen`, `gespeeld` in index.html): een deel gaat alleen open als Marcel het zegt (nummer in `OPEN` zetten en publiceren). De speelrondes, foute vragen en generale repetitie gebruiken alleen
+  gespeelde delen; het jaaroverzicht gaat open als deel 4 gespeeld is. Alleen een drempel, de repo is openbaar.
 - Geen dubbele vragen: een antwoord dat al in een eerder deel stond (ook in een uitleg of volgordevraag) niet nog eens vragen.
 - Voortgang in localStorage `kwis2026`.
 - Onderwerpen (`CAT` in index.html): haags, muziek, sport, nl, dieren, tech, tv, wereld, applaus (overledenen), mode; `nep`, `wanneer` en `schat`
@@ -48,3 +48,4 @@ Niet op de startpagina en `noindex`; alleen via https://deweef.github.io/spellet
 | wout | Alex Sirac | CC BY 4.0 |
 
 Licentieteksten: https://creativecommons.org/licenses/ en https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/
+- `preview.jpg` (1200x630): het plaatje bij de link in de groepsapp (og:image).

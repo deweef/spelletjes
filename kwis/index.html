@@ -1,5 +1,10 @@
 <!doctype html>
 <html lang="nl"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta property="og:title" content="Kwistraining 2026">
+<meta property="og:description" content="Wat weet jij nog van 2026? Speel mee op je eigen telefoon.">
+<meta property="og:image" content="https://deweef.github.io/spelletjes/kwis/preview.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
 <title>Kwistraining 2026</title>
 <style>
 :root{--fles:#12382f;--fles2:#1b4a3e;--papier:#f7f0e1;--inkt:#1c2521;--rood:#d8402a;--a:#f0b429;--b:#6fc3df;--zacht:#5d6a62;--lijn:#d9cfb8}
@@ -74,13 +79,12 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 const $=s=>document.querySelector(s), app=$('#app');
 const KEY='kwis2026';
 const CAT={nep:'Echt of verzonnen?',haags:'Haags gedoe',muziek:'Draai \'m, Mereltje!',sport:'Zweet, goud en strafschoppen',nl:'Nederland op z\'n kop',dieren:'De beestenbende',tech:'Computer zegt nee',tv:'Buis en bekend',wereld:'De wereld',applaus:'Nog één keer applaus',mode:'Pak aan!',wanneer:'Wanneer was dat?',schat:'Hoeveel denk je?'};
-// Delen gaan open op vr 25, za 26, ma 28 en di 29 december 2026 (0:00 op de klok van de telefoon). Alleen een drempel: de vragen staan openbaar in vragen.js.
-const DELEN=[1,2,3,4], OPEN=[25,26,28,29];
-const isOpen=(n,t=Date.now())=>n===6||t>=new Date(2026,11,OPEN[n-1]).getTime();
+// Een deel gaat alleen open als Marcel het zegt: zet het nummer dan in OPEN. Alleen een drempel: de vragen staan openbaar in vragen.js.
+const DELEN=[1,2,3,4], OPEN=[1];
+const isOpen=n=>n===6||OPEN.includes(n);
 const gespeeld=n=>isOpen(n)&&vanDeel(n).filter(v=>S.antw[v.id]).length>=vanDeel(n).length*.6;
-const jaarOpen=()=>gespeeld(4)||Date.now()>=new Date(2026,11,29,17).getTime();
+const jaarOpen=()=>gespeeld(4);
 const genVragen=()=>VRAGEN.filter(v=>S.antw[v.id]&&!v.rij&&!v.sp&&v.g===undefined);
-const WEEKDAG=['vrijdag','zaterdag','maandag','dinsdag'];
 const DAG=['Vrijdag: de opwarmer','Zaterdag','Maandag','Dinsdag: het staartje'];
 const MND=['jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','dec'];
 const MAAND=JAAR.map(x=>x[0].toLowerCase());
@@ -114,7 +118,7 @@ function start(){
   <div class="namen"><label>Speler 1<input id="n0" maxlength="14" autocomplete="off"></label><label>Speler 2<input id="n1" maxlength="14" autocomplete="off"></label></div>
   <h2>De delen</h2><button class="knop2 op" id="groep"><b>${S.groep&&Date.now()<gEind(S.groep)?'Ga verder met jullie spel':'Samen, ieder op de eigen telefoon'}</b><small>Rondes op de klok met een tussenstand. Ook met vrienden op afstand.</small></button><button class="knop2" id="duo"><b>${S.live?'Ga verder waar je was':'Alleen, op je eigen telefoon'}</b><small>Snel antwoorden levert extra punten op</small></button><p style="font-size:15px;margin:14px 0 8px">Of samen op één telefoon:</p>${DELEN.map(n=>{const d=S.deel[n],L=vanDeel(n);
     const ged=L.filter(v=>S.antw[v.id]).length,kl=d&&ged>=L.length;const st=!d||!ged?'':kl?(d.p[0]||d.p[1]?d.p[0]+' – '+d.p[1]:'klaar'):'vraag '+(ged+1);
-    if(!isOpen(n))return `<button class="deel dicht" disabled><span class="groot">${n}</span><span><b>${DAG[n-1]}</b><small>Gaat ${WEEKDAG[n-1]} open</small></span><span class="st">🔒</span></button>`;
+    if(!isOpen(n))return `<button class="deel dicht" disabled><span class="groot">${n}</span><span><b>${DAG[n-1]}</b><small>Nog even geduld</small></span><span class="st">🔒</span></button>`;
     return `<button class="deel" data-d="${n}"><span class="groot">${n}</span><span><b>${DAG[n-1]}</b><small>${L.length} vragen${kl?', gespeeld':st?', ga verder':''}</small></span><span class="st">${st}</span></button>`}).join('')}
   <h2>Na afloop: herhalen</h2><p style="font-size:15px">Geen nieuwe vragen, maar het nieuws uit de delen die je al speelde. Zo blijft het hangen. De eerste drie komen uit <i>De Kwis</i>, de oude tv-quiz van Joep en Rob.</p>
   <button class="knop2" id="rband" ${bandPool().length<5?'disabled':''}><b>De lopende band</b><small>${bandPool().length<5?'🔒 Gaat open als je deel 1 hebt gespeeld':'Vier voorwerpen, één nieuwsfeit. Met zijn tweeën: wie het snelst tikt, mag raden.'}</small></button>
@@ -122,7 +126,7 @@ function start(){
   <button class="knop2" id="rinzet" ${inzetVragen().length<6?'disabled':''}><b>De spannende toon</b><small>${inzetVragen().length<6?'🔒 Gaat open als je deel 1 hebt gespeeld':'Met zijn tweeën: punten inzetten, en steeds minder tijd'}</small></button>
   <button class="knop2" id="fout" ${f?'':'disabled'}><b>Alleen de foute vragen</b><small>${f?f+' om nog eens te proberen':'Nog geen fouten. Speel eerst een deel.'}</small></button>
   <button class="knop2" id="gen" ${genVragen().length<20?'disabled':''}><b>Generale repetitie</b><small>${genVragen().length<20?'🔒 Gaat open als je deel 1 hebt gespeeld':'20 gespeelde vragen door elkaar, samen antwoorden, 25 seconden per vraag'}</small></button>
-  <button class="knop2" id="jaar" ${jaarOpen()?'':'disabled'}><b>Het jaar in 12 minuten</b><small>${jaarOpen()?'Per maand wat je moet weten. Laatste spiekmoment voor de show!':'🔒 Gaat dinsdag open, na deel 4. Nu zou het alles verklappen.'}</small></button>
+  <button class="knop2" id="jaar" ${jaarOpen()?'':'disabled'}><b>Het jaar in 12 minuten</b><small>${jaarOpen()?'Per maand wat je moet weten. Laatste spiekmoment voor de show!':'🔒 Gaat open als je deel 4 hebt gespeeld. Nu zou het alles verklappen.'}</small></button>
   ${sterk()}
   <p class="klein" style="margin-top:30px">Foto's via Wikimedia Commons: <a href="https://github.com/deweef/spelletjes/blob/main/kwis/LEESMIJ.md">makers en licenties</a>. Muziek via Spotify.</p>
   <button class="stil" id="wis">Alles wissen en opnieuw beginnen</button>`);
