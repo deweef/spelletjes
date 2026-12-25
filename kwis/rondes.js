@@ -2,24 +2,30 @@
 // BAND: w = vier voorwerpen van vaag naar duidelijk [plaatje, woord]; o = eerste antwoord is goed.
 const BAND=[
 {w:[['🌡️','thermometer'],['✈️','vliegveld'],['💶','goksite'],['💨','föhn']],o:['Gokkers en de opgewarmde weermeter in Parijs','Code rood voor hitte in Nederland','Schiphol ligt plat door de sneeuw','Tweede vakantiegeld wordt afgeschaft'],u:'De meter bij Charles de Gaulle sprong in april ineens omhoog. Het vermoeden: een föhn.'},
-{w:[['🐀','rattenvanger'],['🚧','hek van twee meter'],['🐴','paardentrailer'],['🪶','veren']],o:['Kasuaris Daisy ontsnapt in Elst','Een aap ontsnapt uit de Beekse Bergen','Vogelspinnen in de bagage','Twee paarden in een stadsbus'],u:'Ze liep in november een half uur los rond.'},
-{w:[['💰','miljonair'],['🇩🇰','Deens eiland'],['🚢','duwbak'],['🌊','Oostzee']],o:['De redding van bultrug Timmy','Hantavirus op de Hondius','Trump wil Groenland','Excursie van het koningspaar'],u:'Naar de Noordzee gebracht in mei. Bij Anholt spoelde later toch een dode bultrug aan.'},
+{w:[['🐀','rattenvanger'],['🚧','hek van twee meter'],['🐴','paardentrailer'],['🪶','veren']],o:['Kasuaris Daisy ontsnapt in Elst','Een aap ontsnapt uit de Beekse Bergen','Bruiloft op de manege in Elst','Rattenplaag bij een kinderboerderij'],u:'Ze liep in november een half uur los rond.'},
+{w:[['💰','miljonair'],['🇩🇰','Deens eiland'],['🚢','duwbak'],['🌊','Oostzee']],o:['De redding van bultrug Timmy','Miljonair zinkt met zijn jacht','Trump wil Groenland','Excursie van het koningspaar'],u:'Naar de Noordzee gebracht in mei. Bij Anholt spoelde later toch een dode bultrug aan.'},
 {w:[['🤝','deal met verdachten'],['🇷🇴','Roemenië'],['📿','armbanden'],['🪖','goud op je hoofd']],o:['De gouden helm is terug','Een Roemeen wint het Songfestival','Kroonjuwelen gevonden in Assen','Skelet van een musketier gevonden'],u:'In april, met twee van de drie armbanden.'},
 {w:[['🗳️','stemactie'],['📺','talkshow'],['🎄','kerst'],['🐇','konijn']],o:['Flappie stijgt in de Top 2000','De verkiezing Dier van het Jaar','De Bondgenoten wint de Televizier-Ring','Het Woord van het Jaar'],u:'Van plek 1656 naar 56, dankzij Youp van \'t Hek en Eva Jinek.'},
-{w:[['☎️','belletje'],['🧑‍💻','nep-collega van de IT'],['💸','losgeld'],['📱','telefoonprovider']],o:['De hack bij Odido','De hack bij Albert Heijn','De verkoop van DigiD','Het verbod op de slimme bril'],u:'De gegevens van 6,2 miljoen klanten lagen in februari op straat.'},
-{w:[['🔨','veiling'],['🤷','misverstand'],['🏘️','Pijnacker'],['⛸️','schaatsen']],o:['Het pak van Jutta Leerdam','De kapotte medailles van Milaan','De beurt van Joep Wennemars','Het goud van Femke Kok'],u:'195.000 euro voor een pak dat ze op de Spelen niet bleek te hebben gedragen.'},
+{w:[['☎️','belletje'],['🧑‍💻','nep-collega van de IT'],['💸','losgeld'],['📱','telefoonprovider']],o:['De hack bij Odido','De storing bij Tikkie','De nepberichten van PostNL','De stakende helpdesk'],u:'De gegevens van 6,2 miljoen klanten lagen in februari op straat.'},
+{w:[['🔨','veiling'],['🤷','misverstand'],['🏘️','Pijnacker'],['⛸️','schaatsen']],o:['Het pak van Jutta Leerdam','De condooms van Cortina','Het nieuwe dak van Thialf','Het goud van Femke Kok'],u:'195.000 euro voor een pak dat ze op de Spelen niet bleek te hebben gedragen.'},
 {w:[['🚚','vrachtwagen'],['🇮🇹','Italië'],['🐣','Pasen'],['🍫','chocola']],o:['De gestolen KitKats','Tekort aan paaseieren','Python in de wc','De boycot van Nutella'],u:'12 ton, spoorloos op weg naar Polen.'},
 {w:[['🎓','hoogleraar'],['🪱','bodemleven'],['🏆','prijs'],['🩲','onderbroek']],o:['De Ig Nobelprijs voor begraven onderbroeken','De beste kapper van Nederland','Het WK tuinieren','De nieuwe collectie van Zeeman'],u:'Hoe minder onderbroek er overblijft, hoe gezonder de bodem.'},
-{w:[['🏟️','Madison Square Garden'],['🏈','American football'],['🎤','zangeres'],['💍','ringen']],o:['Taylor Swift trouwt','De rustshow van de WK-finale','De comeback van Céline Dion','Tien keer Harry Styles'],u:'Met Travis Kelce, begin juli in New York.'},
+{w:[['🏟️','Madison Square Garden'],['🏈','American football'],['🎤','zangeres'],['💍','ringen']],o:['Taylor Swift trouwt','De rustshow van de WK-finale','De scheiding van Beyoncé','Tien keer Harry Styles'],u:'Met Travis Kelce, begin juli in New York.'},
 ];
+// d = pas te zien als dat deel gespeeld is (zonder d: deel 1)
+BAND[BAND.length-1].d=2;
+const bandPool=()=>BAND.filter(b=>gespeeld(b.d||1));
 // MIX: vier koppen in drie stukken
+// (MIXD = het deel dat gespeeld moet zijn; de eerste set van een deel is het slotspel in groep.js)
 const MIX=[
 [['Dorp','steelt elkaars','opblaasbare kerstman'],['Hoogleraar','begraaft wereldwijd','onderbroeken'],['Wolfhond','rent mee over','olympische finish'],['Pizzaketen','belegt pizza met','HEMA-rookworst']],
 [['Jongen (9)','maakt met AI','python in de wc'],['Kasuaris','springt over hek en','wandelt door Elst'],['Dieven','gaan ervandoor met','12 ton KitKats'],['Talkshow','helpt konijn','hoog in Top 2000']],
-[['Student','eet uit protest','AI-kunst op'],['Statenlid','declareert 117','etentjes'],['Koe','krabt zichzelf met','een bezem'],['Hackers','ontdooien','vriezers van supermarkten']],
-[['Smokkelaar','verstopt in sokken','vogelspinnen'],['Paarden','nemen in Detroit','de stadsbus'],['Wetenschappers','gaan een eindje rijden met','antimaterie'],['Bultrug','vaart in duwbak','naar de Noordzee']],
+[['Student','eet uit protest','AI-kunst op'],['Statenlid','declareert 117','etentjes'],['Robot','legt geloften af in','boeddhistische tempel'],['Ontsnapte aap','trapt na vier weken in','kooi met eten']],
+[['Smokkelaar','verstopt in sokken','vogelspinnen'],['Cybercriminelen','ontdooien','vriezers van supermarkten'],['Laboratorium','gaat een eindje rijden met','antimaterie'],['AI-baas','bestelt voor café 3000','rubberen handschoenen']],
+[['Paarden','nemen in Detroit','de stadsbus'],['Dansende robot','maait van tafel','al het servies'],['Kamerlid','draagt op haar hoed','bladzijden uit kinderboek'],['Vogelbescherming','vraagt leeftijd voor','webcam met parende vogels']],
 ];
-
+const MIXD=[1,1,2,3,4];
+const mixPool=()=>MIX.filter((m,i)=>gespeeld(MIXD[i]));
 const kopje=(t,p)=>`<div class="kop"><button class="terug" id="stop" aria-label="Terug naar het beginscherm">‹</button><span style="white-space:nowrap">${t}</span><span><span class="punt">${naam(0)} ${p[0]}</span><span class="punt b">${naam(1)} ${p[1]}</span></span></div>`;
 const beurtVan=k=>{const i=(S[k]||0);S[k]=i+1;bewaar();return i};
 function uitslag(kop,zin,nog){
@@ -30,7 +36,7 @@ const wint=(p,nog)=>uitslag(p[0]===p[1]?`Gelijk: ${p[0]} – ${p[1]}`:`${naam(p[
 
 // ---- De lopende band ----
 function band(){
-  const r=beurtVan('rBand')%2, L=BAND.slice(r*5,r*5+5), p=[0,0];let i=0;
+  const P=bandPool(),r=beurtVan('rBand')*5,L=[0,1,2,3,4].map(k=>P[(r+k)%P.length]),p=[0,0];let i=0;
   const toon=()=>{
     const b=L[i];let n=0,vast=-1,mis=[];
     zet(kopje(`${i+1} van ${L.length}`,p)+`<div class="kaart"><div class="soort">De lopende band</div><div class="vraag">Welk nieuws rolt hier voorbij?</div><div class="band" id="band" aria-live="polite"></div><div id="onder"></div></div>`);
@@ -51,7 +57,7 @@ function band(){
 
 // ---- De nieuwscentrifuge ----
 function mix(){
-  const K=MIX[beurtVan('rMix')%MIX.length], st=hussel(K.flatMap((k,i)=>k.map((t,j)=>({t,i,j})))), gev=[];let sel=[];const TIJD=90;
+  const M=mixPool(),K=M[beurtVan('rMix')%M.length], st=hussel(K.flatMap((k,i)=>k.map((t,j)=>({t,i,j})))), gev=[];let sel=[];const TIJD=90;
   zet(`<div class="kop"><button class="terug" id="stop" aria-label="Terug naar het beginscherm">‹</button><span class="punt" id="tel">0 van 4</span></div><div class="klok"><i style="width:100%"></i></div><div class="kaart"><div class="soort">De nieuwscentrifuge</div><div class="vraag">Vier koppen door elkaar. Tik drie stukken aan die samen één kop zijn.</div><p id="hint" role="status"></p><div class="blokjes">${st.map((x,k)=>`<button data-k="${k}">${esc(x.t)}</button>`).join('')}</div><div id="gev"></div><div id="na"></div></div>`);
   $('#stop').onclick=start;const kn=[...document.querySelectorAll('.blokjes button')];
   const regel=(i,c)=>`<p class="gevkop ${c}">${esc(K[i].join(' '))}</p>`;

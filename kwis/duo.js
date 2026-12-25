@@ -12,12 +12,12 @@ function wieBenIk(ik){
 }
 function duo(){
   if(S.live&&Date.now()<S.live.t0+duoVragen(S.live.n).length*DUO_T)return duoSpeel();
-  let ik=S.ikNaam||'',n=[1,2,3,4,5].find(x=>duoVragen(x).some(v=>!S.antw[v.id]))||1;
+  let ik=S.ikNaam||'',n=DELEN.find(x=>isOpen(x)&&duoVragen(x).some(v=>!S.antw[v.id]))||1;
   const teken=()=>{const L=duoVragen(n).length;
     zet(`<div class="kop"><button class="terug" id="stop" aria-label="Terug naar het beginscherm">‹</button></div><h1 style="font-size:46px">Alleen spelen</h1>
     <p style="margin-top:12px">Twintig seconden per vraag. Snel én goed levert de meeste punten op. Stuur je score daarna naar de rest.</p>
     <h2>Wie ben jij?</h2><input id="ik" class="ikveld" maxlength="14" autocomplete="off" placeholder="Typ je naam" aria-label="Jouw naam">
-    <h2>Welk deel?</h2><div class="navr">${[1,2,3,4,5].map(x=>`<button class="hoofd groot ${x===n?'':'dof'}" data-n="${x}" aria-pressed="${x===n}">${x}</button>`).join('')}</div><p style="margin-top:8px">${L} vragen, ongeveer ${Math.round(L*DUO_T/60000)} minuten. Muziek, schatten en volgorde zitten hier niet bij; die staan bij De delen.</p>
+    <h2>Welk deel?</h2><div class="navr">${DELEN.map(x=>`<button class="hoofd groot ${x===n?'':'dof'}" data-n="${x}" aria-pressed="${x===n}" ${isOpen(x)?'':'disabled'}>${isOpen(x)?x:'🔒'}</button>`).join('')}</div><p style="margin-top:8px">${L} vragen, ongeveer ${Math.round(L*DUO_T/60000)} minuten. Muziek, schatten en volgorde zitten hier niet bij; die staan bij De delen.</p>
     <button class="hoofd" id="solo">Nu meteen beginnen</button><p id="ikmis" role="alert" style="margin-top:10px"></p>`);
     $('#ik').value=ik;$('#ik').oninput=e=>ik=e.target.value;
     $('#stop').onclick=start;
