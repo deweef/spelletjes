@@ -15,6 +15,9 @@ Niet op de startpagina en `noindex`; alleen via https://deweef.github.io/spellet
   welke vraag aan de beurt is (20 s vraag, 10 s antwoord). Alleen meerkeuze en echt/verzonnen. Scores vergelijken door de telefoons naast elkaar
   te leggen. In `antw` staat dan `null` voor de speler die niet op deze telefoon speelde.
 - Voortgang in localStorage `kwis2026`.
+- Onderwerpen (`CAT` in index.html): haags, muziek, sport, nl, dieren, tech, tv, wereld, applaus (overledenen), mode; `nep`, `wanneer` en `schat`
+  zijn vraagsoorten. Welke rondes de echte show heeft is niet bekend; deze indeling is een inschatting.
+- Kaart in de Leerhoek (deweef/leren, blok Marcel) linkt hierheen.
 - Verzonnen koppen gaan nooit over echte personen. De echte feiten zijn op 25 december 2026 opgezocht (Wikipedia, NOS, omroepen).
 
 ## Foto's (Wikimedia Commons, verkleind)
