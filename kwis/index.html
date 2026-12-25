@@ -206,7 +206,7 @@ function klaar(v,kop){
 function einde(){
   const [a,b]=R.p,n=R.lijst.length,gen=R.soort==='gen';
   const kop=gen?`${a} van de ${n}`:a===b?`Gelijk: ${a} – ${b}`:`${naam(a>b?0:1)} wint`;
-  const zin=gen?(a>=16?'Jullie zijn er klaar voor. Laad de telefoon op!':a>=10?'Laatste worden jullie hier niet mee.':'Nog even de foute vragen doen.'):`${naam(0)} ${a}, ${naam(1)} ${b}, van de ${n}. ${R.soort==='deel'&&R.n<5?'Tot de volgende keer voor deel '+(R.n+1)+'.':''}`;
+  const zin=gen?(a>=16?'Jullie zijn er klaar voor. Laad de telefoon op!':a>=10?'Laatste worden jullie hier niet mee.':'Nog even de foute vragen doen.'):`${naam(0)} ${a}, ${naam(1)} ${b}, van de ${n}. ${R.soort==='deel'&&R.n<4?'Tot de volgende keer voor deel '+(R.n+1)+'.':''}`;
   zet(`<h1 style="font-size:clamp(46px,14vw,76px);margin-top:20px">${kop}</h1><p style="margin-top:12px;font-size:19px">${zin}</p><button class="hoofd" id="thuis">Naar het begin</button>${gen?'':sterk()}`);
   $('#thuis').onclick=start;
 }
