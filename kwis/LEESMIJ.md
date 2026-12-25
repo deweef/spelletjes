@@ -48,4 +48,4 @@ Niet op de startpagina en `noindex`; alleen via https://deweef.github.io/spellet
 | wout | Alex Sirac | CC BY 4.0 |
 
 Licentieteksten: https://creativecommons.org/licenses/ en https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/
-- `preview.jpg` (1200x630): het plaatje bij de link in de groepsapp (og:image).
+- `preview2.jpg` (1200x630): het plaatje bij de link in de groepsapp (og:image).
