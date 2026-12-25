@@ -178,9 +178,11 @@ async function gStuur(){
   }
   stuurt=false;
 }
+let spelKeus=null; // per avond een eigen overzicht, er wordt niets doorgeteld
 function wieWeetTekst(){
-  const C=Object.keys(CAT),M={},wacht=new Set(),sp=(S.spellen||[]).map(gLees).filter(Boolean);
-  for(const g of sp){
+  const C=Object.keys(CAT),M={},wacht=new Set(),sp=(S.spellen||[]).map(gLees).filter(g=>g&&Date.now()>=gEind(g)-STANDT-REKEN).sort((a,b)=>b.t0-a.t0);
+  const nu=sp.find(g=>gCode(g)===spelKeus)||sp[0];
+  for(const g of nu?[nu]:[]){
     const l=k=>(BORD&&BORD[`kwis_${g.d}_${g.t0/MIN}_g${k}_kwis`])||[],er=new Set();
     for(let k=0;k*4<C.length;k++)for(const x of l(k)){const id=x.naam.toLowerCase(),m=M[id]||(M[id]={naam:x.naam,t:{}});er.add(id);
       C.slice(k*4,k*4+4).forEach((c,i)=>{const n=gTel(g.d,c).length;if(!n)return;const t=m.t[c]||(m.t[c]=[0,0]);t[0]+=Math.min(n,Math.floor((x.score-1)/16**i)%16);t[1]+=n})}
@@ -190,10 +192,12 @@ function wieWeetTekst(){
   const h=C.map(c=>{const L=P.filter(p=>p.t[c]).map(p=>({naam:p.naam,g:p.t[c][0],n:p.t[c][1]})).sort((a,b)=>b.g/b.n-a.g/a.n);if(!L.length)return'';
     const top=L[0].g/L[0].n,b=L.filter(x=>x.g/x.n===top),wie=L[0].n<3?'Nog te weinig vragen':!top?'Niemand, oeps':L.length>1&&b.length===L.length?'Even sterk: overleggen':'Vertrouw op '+b.map(x=>esc(x.naam)).join(' of ');
     return `<div class="balk"><strong>${CAT[c]} <span>${wie}</span></strong>${L.map(x=>`<div class="${top&&x.g/x.n===top?'':'b'}"><div class="baan"><i style="width:${x.g/x.n*100}%"></i></div><span>${esc(x.naam)} ${x.g} van ${x.n}</span></div>`).join('')}</div>`}).join('');
-  return `<h2>Wie weet wat?</h2>${wacht.size?`<p style="font-size:15px;margin-bottom:12px">Nog niet binnen: ${[...wacht].map(esc).join(', ')}. Dat komt vanzelf zodra zij deze pagina openen op de telefoon waarmee ze speelden.</p>`:''}${h}`;
+  const dag=g=>new Date(g.t0).toLocaleDateString('nl-NL',{weekday:'long'});
+  return `<h2>Wie weet wat?</h2>${sp.length>1?`<div class="navr" style="margin-bottom:14px;flex-wrap:wrap">${sp.map(g=>`<button class="hoofd ${g===nu?'':'dof'}" data-spel="${gCode(g)}" aria-pressed="${g===nu}">Deel ${g.d}, ${dag(g)}</button>`).join('')}</div>`:`<p style="font-size:15px;margin-bottom:12px">Deel ${nu.d}, ${dag(nu)}</p>`}${wacht.size?`<p style="font-size:15px;margin-bottom:12px">Nog niet binnen: ${[...wacht].map(esc).join(', ')}. Dat komt vanzelf zodra zij deze pagina openen op de telefoon waarmee ze speelden.</p>`:''}${h}`;
 }
 async function wieWeetWat(){
   const el=$('#wieweet');if(!(S.spellen||[]).length){el.innerHTML=sterk();return}
+  el.onclick=e=>{const b=e.target.closest('[data-spel]');if(b){spelKeus=b.dataset.spel;el.innerHTML=wieWeetTekst()}};
   el.innerHTML=wieWeetTekst()||'<h2>Wie weet wat?</h2><p>Even de scores ophalen…</p>';
   await gStuur();await bord();if($('#wieweet')===el)el.innerHTML=wieWeetTekst()||sterk();
 }

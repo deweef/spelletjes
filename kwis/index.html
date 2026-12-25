@@ -81,7 +81,7 @@ const KEY='kwis2026';
 const CAT={nep:'Echt of verzonnen?',haags:'Haags gedoe',muziek:'Draai \'m, Mereltje!',sport:'Zweet, goud en strafschoppen',nl:'Nederland op z\'n kop',dieren:'De beestenbende',tech:'Computer zegt nee',tv:'Buis en bekend',wereld:'De wereld',applaus:'Nog één keer applaus',mode:'Pak aan!',wanneer:'Wanneer was dat?',schat:'Hoeveel denk je?'};
 // Een deel gaat alleen open als Marcel het zegt: zet het nummer dan in OPEN. Alleen een drempel: de vragen staan openbaar in vragen.js.
 const DELEN=[1,2,3,4], OPEN=[1];
-let HERHAAL=false; // de herhaalspelletjes: pas op true als Marcel het zegt
+let HERHAAL=true; // de herhaalspelletjes: open van Marcel (gebruiken alleen gespeelde delen)
 const isOpen=n=>n===6||OPEN.includes(n);
 const gespeeld=n=>isOpen(n)&&vanDeel(n).filter(v=>S.antw[v.id]).length>=vanDeel(n).length*.6;
 const jaarOpen=()=>gespeeld(4);
