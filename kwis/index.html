@@ -42,6 +42,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 .opt .wie{display:flex;gap:4px;flex:none}.opt .wie i{font-style:normal;font-size:14px;padding:2px 8px;border-radius:12px;background:var(--a)}.opt .wie i.b{background:var(--b)}
 .nr{flex:none;width:30px;height:30px;border-radius:50%;background:var(--lijn);display:grid;place-items:center;font-weight:800}
 .rij .opt{justify-content:flex-start}.opt.gekozen{border-color:var(--rood)}.opt.gekozen .nr{background:var(--rood);color:#fff}
+#gok input{display:block;width:100%;font-size:26px;font-weight:700;padding:10px 14px;border:2px solid var(--lijn);border-radius:10px;background:#fff;margin-top:4px}#mis{color:var(--rood);margin:6px 0 0;font-size:15px}.antgetal{font-size:46px;color:var(--rood);margin-bottom:12px}
 .uitleg{border-top:2px solid var(--lijn);margin-top:14px;padding-top:12px}
 .uitleg strong{font-size:19px}
 .jaarlijn{display:flex;margin:14px 0 4px;gap:3px}.jaarlijn span{flex:1;text-align:center;font-size:12px;padding:4px 0;background:#e8dfca;color:var(--zacht);border-radius:4px}
@@ -61,7 +62,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 <script>
 const $=s=>document.querySelector(s), app=$('#app');
 const KEY='kwis2026';
-const CAT={nep:'Echt of verzonnen?',nieuws:'Nieuws',wie:'Wie is dit, wie zei dit?',muziek:'Muziek',wanneer:'Wanneer was dat?',cultuur:'Sport, film en tv'};
+const CAT={nep:'Echt of verzonnen?',nieuws:'Nieuws',wie:'Wie is dit, wie zei dit?',muziek:'Muziek',wanneer:'Wanneer was dat?',cultuur:'Sport, film en tv',schat:'Hoeveel denk je?'};
 const DAG=['Vrijdag: de opwarmer','Zaterdag','Zondag','Maandag','Dinsdag: vlak voor de show'];
 const MND=['jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','dec'];
 const MAAND=JAAR.map(x=>x[0].toLowerCase());
@@ -72,7 +73,7 @@ const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const naam=i=>esc((S.namen[i]||'').trim()||'Speler '+(i+1));
 const hussel=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const vanDeel=n=>VRAGEN.filter(v=>v.d===n);
-const foute=()=>VRAGEN.filter(v=>{const a=S.antw[v.id];return a&&(!a[0]||!a[1])});
+const foute=()=>VRAGEN.filter(v=>{const a=S.antw[v.id];return v.g===undefined&&a&&(!a[0]||!a[1])});
 let R=null, klok=null, ctl=null, api=null;
 
 function stopAlles(){clearInterval(klok);klok=null;if(ctl){try{ctl.pause();ctl.destroy()}catch(e){}ctl=null}}
@@ -92,9 +93,9 @@ function start(){
   <h1>Kwis<br>training <b>2026</b></h1>
   <p style="margin-top:12px">Vijf delen, elk ongeveer twintig minuten. Geef de telefoon door: jullie kiezen om de beurt, daarna komt het antwoord.</p>
   <div class="namen"><label>Speler 1<input id="n0" maxlength="14" autocomplete="off"></label><label>Speler 2<input id="n1" maxlength="14" autocomplete="off"></label></div>
-  <h2>De delen</h2>${[1,2,3,4,5].map(n=>{const d=S.deel[n],L=vanDeel(n).length;
-    const st=!d?'':d.klaar?d.p[0]+' – '+d.p[1]:'vraag '+(d.i+1);
-    return `<button class="deel" data-d="${n}"><span class="groot">${n}</span><span><b>${DAG[n-1]}</b><small>${L} vragen${d&&d.klaar?', gespeeld':d?', ga verder':''}</small></span><span class="st">${st}</span></button>`}).join('')}
+  <h2>De delen</h2>${[1,2,3,4,5].map(n=>{const d=S.deel[n],L=vanDeel(n);
+    const ged=L.filter(v=>S.antw[v.id]).length,kl=d&&ged>=L.length;const st=!d||!ged?'':kl?d.p[0]+' – '+d.p[1]:'vraag '+(ged+1);
+    return `<button class="deel" data-d="${n}"><span class="groot">${n}</span><span><b>${DAG[n-1]}</b><small>${L.length} vragen${kl?', gespeeld':st?', ga verder':''}</small></span><span class="st">${st}</span></button>`}).join('')}
   <h2>Extra oefenen</h2>
   <button class="knop2" id="jaar"><b>Het jaar in 12 minuten</b><small>Per maand wat je moet weten. Verklapt wel antwoorden, dus liefst na de delen.</small></button>
   <button class="knop2" id="fout" ${f?'':'disabled'}><b>Alleen de foute vragen</b><small>${f?f+' om nog eens te proberen':'Nog geen fouten. Speel eerst een deel.'}</small></button>
@@ -106,21 +107,21 @@ function start(){
   app.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>speelDeel(+b.dataset.d));
   $('#jaar').onclick=()=>jaar(0);
   $('#fout').onclick=()=>speel({soort:'fout',lijst:hussel(foute()).slice(0,20),i:0,p:[0,0]});
-  $('#gen').onclick=()=>speel({soort:'gen',lijst:hussel(VRAGEN.filter(v=>!v.rij&&!v.sp)).slice(0,20),i:0,p:[0,0]});
+  $('#gen').onclick=()=>speel({soort:'gen',lijst:hussel(VRAGEN.filter(v=>!v.rij&&!v.sp&&v.g===undefined)).slice(0,20),i:0,p:[0,0]});
   $('#wis').onclick=()=>{if(confirm('Alle antwoorden en scores wissen?')){S={namen:S.namen,antw:{},deel:{}};bewaar();start()}};
 }
 function speelDeel(n){
-  let d=S.deel[n];
-  if(d&&d.klaar&&!confirm('Dit deel is al gespeeld. Opnieuw spelen?'))return;
-  if(!d||d.klaar)d=S.deel[n]={i:0,p:[0,0]};
-  speel({soort:'deel',n,lijst:vanDeel(n),i:d.i,p:d.p.slice()});
+  const L=vanDeel(n);let ged=L.filter(v=>S.antw[v.id]);
+  if(ged.length>=L.length&&!confirm('Dit deel is al gespeeld. Opnieuw spelen?'))return;
+  if(!S.deel[n]||ged.length>=L.length){L.forEach(v=>delete S.antw[v.id]);S.deel[n]={p:[0,0]};ged=[];bewaar()}
+  speel({soort:'deel',n,lijst:[...ged,...L.filter(v=>!ged.includes(v))],i:ged.length,p:S.deel[n].p.slice()});
 }
 function speel(r){R=r;vraag()}
-function volgende(){R.i++;if(R.soort==='deel'){S.deel[R.n]={i:R.i,p:R.p,klaar:R.i>=R.lijst.length};bewaar()}R.i>=R.lijst.length?einde():vraag()}
+function volgende(){R.i++;R.i>=R.lijst.length?einde():vraag()}
 
 function vraag(){
   const v=R.lijst[R.i], gen=R.soort==='gen';
-  const opties=v.rij?hussel(v.rij.map((x,i)=>i)):v.nep!==undefined?['Echt gebeurd','Verzonnen']:hussel(v.o);
+  const opties=v.g!==undefined?[]:v.rij?hussel(v.rij.map((x,i)=>i)):v.nep!==undefined?['Echt gebeurd','Verzonnen']:hussel(v.o);
   const goed=v.nep!==undefined?(v.nep?'Verzonnen':'Echt gebeurd'):v.o&&v.o[0];
   zet(`<div class="kop"><button class="terug" id="stop" aria-label="Terug naar het beginscherm">‹</button><span>Vraag ${R.i+1} van ${R.lijst.length}</span><span>${gen?`<span class="punt">${R.p[0]} goed</span>`:`<span class="punt">${naam(0)} ${R.p[0]}</span><span class="punt b">${naam(1)} ${R.p[1]}</span>`}</span></div>
   ${gen?'<div class="klok"><i style="width:100%"></i></div>':''}
@@ -144,6 +145,19 @@ function vraag(){
         klaar(v,ok?'Helemaal goed, allebei een punt!':'Niet helemaal. Zo zat het:')}};
     kn.forEach((k,i)=>k.onclick=()=>{const p=vol.indexOf(i);p>=0?vol.splice(p,1):vol.push(i);toon()});return;
   }
+  if(v.g!==undefined){
+    const gok=[],nl=x=>x.toLocaleString('nl-NL',{maximumFractionDigits:2}),eh=v.eh?' '+esc(v.eh):'';
+    const vraagGok=()=>{const i=gok.length;zeg(i?'b':'a',(i?'Genoteerd! Geef door: ':'')+naam(i)+' schat.'+(i?'':' '+naam(1)+' kijkt even weg!'));
+      $('#opties').innerHTML=`<form id="gok"><label>Jouw schatting${v.eh?' ('+esc(v.eh)+')':''}<input id="getal" inputmode="decimal" autocomplete="off"></label><p id="mis" role="alert"></p><button class="hoofd">Vastzetten</button></form>`;
+      $('#gok').onsubmit=e=>{e.preventDefault();const t=$('#getal').value.replace(/\s/g,'').replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.');
+        if(!/^\d+(\.\d+)?$/.test(t)){$('#mis').textContent='Vul een getal in, bijvoorbeeld 1500.';return}
+        gok.push(+t);if(gok.length<2)return vraagGok();
+        const af=gok.map(x=>Math.abs(x-v.g)),g=[af[0]<=af[1],af[1]<=af[0]];
+        g.forEach((x,k)=>{if(x)R.p[k]++});S.antw[v.id]=g;
+        $('#opties').innerHTML=`<div class="antgetal groot">${nl(v.g)}${eh}</div>`+gok.map((x,k)=>`<div class="opt ${g[k]?'goed':''}"><span>${naam(k)}</span><span>${nl(x)}</span></div>`).join('');
+        klaar(v,af[0]===af[1]?'Precies even dichtbij, allebei een punt!':af[g[0]?0:1]===0?naam(g[0]?0:1)+' heeft het exact goed!':naam(g[0]?0:1)+' zit het dichtst bij')}};
+    vraagGok();return;
+  }
   const keus=[];
   const af=()=>{clearInterval(klok);klok=null;
     const g=keus.map(k=>opties[k]===goed);
@@ -159,6 +173,7 @@ function vraag(){
   if(gen){const t0=Date.now();klok=setInterval(()=>{const r=1-(Date.now()-t0)/25000;$('.klok i').style.width=Math.max(0,r*100)+'%';if(r<=0)af()},100)}
 }
 function klaar(v,kop){
+  if(R.soort==='deel'){S.deel[R.n]={p:R.p};bewaar()}
   $('#beurt').hidden=true;if($('#afdek'))$('#afdek').remove();
   const n=$('#na');
   n.innerHTML=`<div class="uitleg" aria-live="polite"><strong>${kop}</strong><p>${esc(v.u||'')}</p>${v.m?`<div class="jaarlijn" role="img" aria-label="Dit was in ${MAAND[v.m-1]}">${MND.map((m,i)=>`<span class="${i===v.m-1?'nu':''}">${i===v.m-1?MAAND[i]:m[0]}</span>`).join('')}</div>`:''}</div><button class="hoofd" id="ver">${R.i+1<R.lijst.length?'Volgende vraag':'Naar de uitslag'}</button>`;

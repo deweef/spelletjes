@@ -7,7 +7,7 @@ Niet op de startpagina en `noindex`; alleen via https://deweef.github.io/spellet
   de foute vragen, generale repetitie (20 vragen, 25 s, samen één antwoord), en per onderwerp wie het sterkst is.
 - `vragen.js`: `VRAGEN` en `JAAR` (de maandkaarten). Velden: `id`, `d` deel, `c` onderwerp, `m` maand (weglaten als die niet zeker is),
   `v` vraag, `u` uitleg, `foto` (bestand in `foto/`), `sp` Spotify-track. Soort vraag: `o` (vier antwoorden, het eerste is goed),
-  `nep` (true = verzonnen, false = echt) of `rij` (goede volgorde, `[maand, tekst]`, samen op te lossen).
+  `g` (schatten: het juiste getal, met `eh` als eenheid; wie het dichtst bij zit krijgt het punt), `nep` (true = verzonnen, false = echt) of `rij` (goede volgorde, `[maand, tekst]`, samen op te lossen).
 - Voortgang in localStorage `kwis2026`.
 - Verzonnen koppen gaan nooit over echte personen. De echte feiten zijn op 25 december 2026 opgezocht (Wikipedia, NOS, omroepen).
 
