@@ -28,7 +28,7 @@ Het spel kijkt in deze map. Vervang je een bestand, dan speelt de band na ongeve
 2. Klik hierboven op **Add file**, dan **Upload files**, sleep hem erin en klik op **Commit changes**.
 3. Herlaad het spel.
 
-Zolang een bestand het origineel is, hoor je onze eigen uitvoering (korter, soms sneller, met drums of kroegpiano). Een vervangen bestand klinkt zoals het is.
+Zolang een bestand het origineel is, hoor je onze eigen uitvoering (korter, soms sneller, met drums of kroegpiano). Een vervangen bestand wordt vanzelf kroegpiano.
 Origineel terug? Haal het uit de map [midi](../midi/README.md) en geef het weer de naam van het level. Ontbreekt een bestand of is het stuk, dan speelt het standaardnummer.
 
 **Deze map is openbaar.** Zet er alleen muziek in die vrij is of die je zelf verzonnen hebt. Bekende nummers zijn ook als zelf nagespeelde MIDI beschermd:

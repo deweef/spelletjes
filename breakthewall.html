@@ -343,7 +343,7 @@ async function speelEigen(e){const nr=++lied.nr;if(lied.eind)Muziek.stop(ac,.6);
  try{const ruw=e.bron?{...await Muziek.laadLied('klank/liedjes/'+e.bron+'.json'),luid:.75}:MidiStijl.lees(b64in(e.data)),d=STIJLEN[e.stijl]&&e.stijl!='gewoon'?MidiStijl.omzetten(ruw,e.stijl):ruw;if(!await Muziek.laadInstrumenten(d.sporen.filter(s=>s.ins).map(s=>s.ins),ac)){if(nr==lied.nr)lied.wat=null;return false}if(nr!=lied.nr)return false;
   lied.data=d;lied.m={stijl:'klassiek',luid:d.luid||1.5};lied.ruw=ruw;lied.om=e.bron?{tel:60/138}:{};lied.reg=null;lied.reggae=false;speelVanaf(d,lied.m,0);return true}catch(_){if(nr==lied.nr)lied.wat=null;return false}}
 
-// 'muziek-per-level/muziek level N.mid': is dat bestand vervangen (andere grootte dan `groot`), dan speelt de band het zoals het is.
+// 'muziek-per-level/muziek level N.mid': is dat bestand vervangen (andere grootte dan `groot`), dan speelt de band het als kroegpiano (of `mapstijl` bij het level: 'metal', 'reggae', 'gewoon' = zoals het is).
 // Is het nog het origineel, ontbreekt het of is het stuk, dan null: dan klinkt onze eigen uitvoering uit klank/liedjes/. `vast` = niet kijken.
 const mapLied={};
 async function uitMap(i){const m=LEVELS[i].muziek;if(m.vast)return null;if(i in mapLied)return mapLied[i];
@@ -351,8 +351,9 @@ async function uitMap(i){const m=LEVELS[i].muziek;if(m.vast)return null;if(i in 
 async function speelLied(){if(!metMuziek()||!ac)return;const zelf=eigen.find(e=>'eigen'+e.id==lied.wat&&(e.waar==String(G.lv)||e.waar=='alle'&&G.lv!=1&&!eigen.some(q=>q.waar==String(G.lv))))||eigenVoor(G.lv);if(zelf){if(lied.wat=='eigen'+zelf.id||await speelEigen(zelf))return;if(lied.wat)return}
  const m=LEVELS[G.lv].muziek,sl=m.f+m.stijl;if(lied.wat==sl)return;
  const nr=++lied.nr;if(lied.eind)Muziek.stop(ac,.6);lied.wat=sl;lied.eind=0;
- const map=await uitMap(G.lv);if(nr!=lied.nr)return;
- if(map&&await Muziek.laadInstrumenten(map.sporen.filter(s=>s.ins).map(s=>s.ins),ac)){if(nr!=lied.nr)return;lied.data=lied.ruw=map;lied.m={stijl:'klassiek',luid:1.5};lied.om={};lied.reg=null;lied.reggae=false;speelVanaf(map,lied.m,0);return}
+ const map=await uitMap(G.lv);if(nr!=lied.nr)return;let md=map;
+ if(map&&m.mapstijl!='gewoon')try{md=MidiStijl.omzetten(map,m.mapstijl||'jazz')}catch(e){} // standaard als kroegpiano
+ if(map&&await Muziek.laadInstrumenten(md.sporen.filter(s=>s.ins).map(s=>s.ins),ac)){if(nr!=lied.nr)return;lied.data=md;lied.ruw=map;lied.m={stijl:'klassiek',luid:md.luid||1.5};lied.om={};lied.reg=null;lied.reggae=false;speelVanaf(md,lied.m,0);return}
  if(nr!=lied.nr)return;
  const[ok,d]=await Promise.all([Muziek.laadStijl(m.stijl,ac),Muziek.laadLied('klank/liedjes/'+m.f+'.json')]);
  const ins=d?d.sporen.filter(s=>s.ins).map(s=>s.ins):[],ok2=!ins.length||await Muziek.laadInstrumenten(ins,ac);
