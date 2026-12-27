@@ -6,6 +6,7 @@ Brick breaker met honderden mini-blokjes (27 dec, idee en naam van Marcel). Eén
 - Slepen met de duim (relatief, x1,25), loslaten = schieten. Muis: plankje volgt, klik = schieten. Pijltjes/A D, spatie, P = pauze.
 - Drie keer alle ballen kwijt = af. Sterren = 3 min het aantal keren kwijt. Drie keer af op een level = het volgende gaat toch open.
 - Dingen die vallen (`PU`): x3, +3, breed, vuurbal, vangnet, biertje (slingeren, "Hips!" wipt het plankje op, de bal die je dan raakt breekt door 7 blokjes),
+  ÷2 (pest, idee Marcel: helft van de ballen weg; valt alleen bij 12+ ballen, in levels zonder `val` bij 60+, niet in level 1),
   kauwgom (plakken, loslaten = hagelschot, na 3,5 s vanzelf), bruine bonen (scheetwolk duwt ballen omhoog), jointje (halve snelheid, kleuren).
 - Lang niets geraakt (5-12 s): een bouwvakker gooit een hamer op een blokje (3x3 weg) en geeft bij weinig ballen iets extra's.
 - Bouwvakkers Ko en Bea op de muur, teksten in `ZEG`. Na elk level een bouwinspectierapport.
@@ -23,7 +24,7 @@ van de geraakte blokjes. Marcel vroeg om top 2000-hits: ook als MIDI of pianover
 Wel: ragtime van Joplin (Mutopia, publiek domein) en andere oude stukken.
 
 Pilsje (The Entertainer) vond Marcel grappig: zo laten. De acht stukken die ook in Pizzabaas zitten wil hij vervangen hebben: bos (Eugenia; de Donau begon te rustig en was geen piano), wc (Magnetic Rag) en kamerplant (A Breeze from Alabama)
-zijn gedaan; de ork houdt de Bergkoning (past goed, vindt Marcel); slinger, kasteel en doolhof hebben nog een Pizzabaas-stuk.
+zijn gedaan; de ork houdt de Bergkoning (past goed, vindt Marcel); slinger en doolhof hebben nog een Pizzabaas-stuk.
 
 **Eigen muziek** (menu, knop "Muziek kiezen"): de speler kiest zelf een .mid, die blijft in localStorage `breakthewall_eigen` op dat apparaat (`waar`: alle/level/uit).
 `js/midistijl.js` leest het bestand (`MidiStijl.lees`), `gm` koppelt General MIDI-instrumenten aan onze klanken, en `MidiStijl.omzetten(d, 'jazz'|'metal')`
@@ -34,7 +35,7 @@ downloadt ze ook niet: gratis MIDI's van hits zijn meestal zonder toestemming ge
 **Pizza** (27 dec, Marcel): Bella ciao als snelle kroegpiano (`om:'jazz'`), omdat het een Italiaans nummer moest zijn. De elpee kreeg toen Pineapple Rag.
 
 **Eigen nummer "Slopen!"**: `extra/maak_slopen.py` -> `klank/liedjes/slopen.json`. Rustig-hard-rustig, met een hamer (ting-tang) op de plek waar de familie
-"SLO-PEN!" gaat roepen. Staat in het spel bij "Muziek kiezen" (ingebouwd in de lijst `eigen`, `bron:'slopen'`, standaard in geen enkel level); wacht op de reactie van Marcel. Plan: het harde stuk pas bij veel ballen.
+"SLO-PEN!" gaat roepen. Staat in het spel bij "Muziek kiezen" (ingebouwd in de lijst `eigen`, `bron:'slopen'`, en standaard bij het kasteel). Marcel vindt het leuk. Plan: het harde stuk pas bij veel ballen.
 
 ## Moeilijkheid
 `val` bij een level = ongeveer zoveel dingen vallen er (level 1-5, na de test van Marcel: te makkelijk en te veel x3). Zonder `val` is het gul.
