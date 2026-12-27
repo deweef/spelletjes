@@ -22,12 +22,22 @@ drums onder die de noten volgen. Tijdens een liedje geven blokjes alleen zachte 
 van de geraakte blokjes. Marcel vroeg om top 2000-hits: ook als MIDI of pianoversie zijn die beschermd, dus niet op de openbare site.
 Wel: ragtime van Joplin (Mutopia, publiek domein) en andere oude stukken.
 
+Pilsje (The Entertainer) vond Marcel grappig: zo laten. De acht stukken die ook in Pizzabaas zitten wil hij vervangen hebben (nog doen).
+
+**Eigen muziek** (menu): de speler kiest zelf een .mid, die blijft in localStorage `breakthewall_eigen` op dat apparaat (`waar`: alle/level/uit).
+`leesMidi` leest het bestand, `gm` koppelt General MIDI-instrumenten aan onze klanken. Beschermde hits (zoals Song 2) dus nooit in de repo zetten.
+
+## Moeilijkheid
+`val` bij een level = ongeveer zoveel dingen vallen er (level 1-5, na de test van Marcel: te makkelijk en te veel x3). Zonder `val` is het gul.
+
 ## Techniek
 Vaste stapjes van 1/120 s (`stap`), sier apart (`sier`), blokjes op een eigen canvas (`mc`, per blokje bijgewerkt).
 `window.__test = { G, start, stap, sier, pak, los, teken, ... }`; met `window.__stop = 1` staat de spelklok stil voor een computerspeler.
 Computerspeler: meeste levels 30-90 s; slinger, wc en doolhof soms een paar minuten.
 
 ## Ideeën voor later
+- **Wasbak** (idee Marcel, uitwerken): kraan drupt, water stijgt, overstromen = af. Hoe meer prop weg, hoe meer het wegloopt; bij 50% gaat de rest vanzelf.
+  Zelfde soort: beverdam (bever bouwt terug), broodfabriek met storing, biertap, keeper met muurtje, festival (speaker weg = instrument weg), dixi op helling, vulkaan.
 - Eigen foto als level, eindeloze stand, scorebord, Afwasbeker (elke dag dezelfde muur, één poging).
 - Wildplasser (straal duwt ballen opzij), magneetvisser, rotonde, drol op de stoep.
 - Eindbazen: buurman met bladblazer (raak het snoer), de kater ("NIET ZO HARD"), frituurkoning, boswachter met zaklamp.

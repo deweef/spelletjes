@@ -154,6 +154,7 @@ const Muziek = (() => {
     data.sporen.forEach((sp, i) => { const r = stijl == 'piano' && rol[i] != 'solo' && rol[i] != 'drum' ? 'tweede' : rol[i]; // piano: linkerhand blijft zoals geschreven
       for (const [st0, du0, m, v0] of sp.noten) { const v = Math.min(1, v0 * vk), t = t0 + st0 / snel, du = du0 / snel, vol = sterk[r] * (0.4 + 0.8 * v); if (max && st0 / snel > max) continue;
         if (r == 'drum') { slag(ctx, m == 35 || m == 36 ? 'kick' : m == 38 || m == 40 ? 'snare' : 'hihat', t, vol * (m < 37 ? 1.2 : 0.5), uit); continue; }
+        if (sp.ins) { noot(ctx, uit, sp.ins, m, t, Math.max(0.05, du * 0.97), (sp.vol || 0.3) * (0.4 + 0.8 * v), 0.18); continue; } // eigen MIDI: het spoor weet zelf zijn instrument (Break the Wall)
         let ins = r == 'solo' ? solo : R[r] || S.akk;
         if (ins == solo && r != 'solo' && R.pad) ins = R.pad; // tweede stem niet op hetzelfde instrument als de solist
         if (ins == 'mandoline') { const tik = 0.075; for (let tt = 0; tt < du * 0.95 - 0.01; tt += tik) noot(ctx, uit, 'acoustic_guitar_nylon', m + 12, t + tt, Math.min(tik, du - tt), vol * 0.85 * (tt ? 0.75 : 1), 0.06); }
@@ -161,5 +162,6 @@ const Muziek = (() => {
     if (max && max < data.duur / snel) { const g = uit.gain.value; uit.gain.setValueAtTime(g, t0 + max - 4); uit.gain.linearRampToValueAtTime(0.0001, t0 + max); return t0 + max; } // rustig uitfaden
     return t0 + data.duur / snel;
   }
-  return { STIJL, laadStijl, klaar, speel, laadLied, speelMidi, rollen, solist: () => speel.laatste, stop, effect, midi, harmoniseer, noot: losseNoot, slag: losseSlag };
+  const laadInstrumenten = (lijst, ctx) => Promise.all([...new Set(lijst)].map((i) => laad(i, ctx))).then((r) => r.every(Boolean));
+  return { STIJL, laadStijl, laadInstrumenten, klaar, speel, laadLied, speelMidi, rollen, solist: () => speel.laatste, stop, effect, midi, harmoniseer, noot: losseNoot, slag: losseSlag };
 })();
