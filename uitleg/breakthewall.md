@@ -22,10 +22,18 @@ drums onder die de noten volgen. Tijdens een liedje geven blokjes alleen zachte 
 van de geraakte blokjes. Marcel vroeg om top 2000-hits: ook als MIDI of pianoversie zijn die beschermd, dus niet op de openbare site.
 Wel: ragtime van Joplin (Mutopia, publiek domein) en andere oude stukken.
 
-Pilsje (The Entertainer) vond Marcel grappig: zo laten. De acht stukken die ook in Pizzabaas zitten wil hij vervangen hebben (nog doen).
+Pilsje (The Entertainer) vond Marcel grappig: zo laten. De acht stukken die ook in Pizzabaas zitten wil hij vervangen hebben (nog doen; Bella ciao mag blijven, in de pianoversie).
 
 **Eigen muziek** (menu): de speler kiest zelf een .mid, die blijft in localStorage `breakthewall_eigen` op dat apparaat (`waar`: alle/level/uit).
-`leesMidi` leest het bestand, `gm` koppelt General MIDI-instrumenten aan onze klanken. Beschermde hits (zoals Song 2) dus nooit in de repo zetten.
+`js/midistijl.js` leest het bestand (`MidiStijl.lees`), `gm` koppelt General MIDI-instrumenten aan onze klanken, en `MidiStijl.omzetten(d, 'jazz'|'metal')`
+schrijft er een nieuwe begeleiding omheen: melodie zoeken, per twee tellen het akkoord raden, daarna kroegpiano (stride) of metal (hakkende gitaren, dubbele basdrum).
+De speler kiest de stijl per liedje. Er is dus geen script op een computer nodig. Beschermde hits (zoals Song 2) nooit in de repo zetten, en Claude zoekt of
+downloadt ze ook niet: gratis MIDI's van hits zijn meestal zonder toestemming gemaakt. Marcel laadt zelf een legaal gekocht bestand.
+
+**Pizza** (27 dec, Marcel): Bella ciao als snelle kroegpiano (`om:'jazz'`), omdat het een Italiaans nummer moest zijn. De elpee kreeg toen Pineapple Rag.
+
+**Eigen nummer "Slopen!"**: `extra/maak_slopen.py` -> `klank/liedjes/slopen.json`. Rustig-hard-rustig, met een hamer (ting-tang) op de plek waar de familie
+"SLO-PEN!" gaat roepen. Eerste proefopname gestuurd; nog niet in het spel, eerst de reactie van Marcel. Plan: het harde stuk pas bij veel ballen.
 
 ## Moeilijkheid
 `val` bij een level = ongeveer zoveel dingen vallen er (level 1-5, na de test van Marcel: te makkelijk en te veel x3). Zonder `val` is het gul.

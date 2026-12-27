@@ -71,7 +71,7 @@ Een lied is gewoon een notenlijst `{ noten: 'E4:1 A4:1 -:2 …', bas: 'A2:8 …'
 noem hem in het spel, zie `klank/LEESMIJ.md`); een nieuw instrument toevoegen met `extra/klank_knip.py` (download staat erin; raw.githubusercontent.com
 is vanuit de cloud bereikbaar). Per stijl ±1-1,4 MB, alleen geladen als hij nodig is; de service worker bewaart ze daarna offline.
 Zelf horen kan Claude het niet: maak een proefopname (Playwright + `OfflineAudioContext`, `Muziek.speel(off, …)`, `startRendering`, ffmpeg naar mp3)
-en stuur die naar Marcel. Gebruikt in: Pizzabaas (`pizzabaas.html`), Break the Wall (`breakthewall.html`, met ook de stijl `piano`: alles op de vleugel).
+en stuur die naar Marcel. Gebruikt in: Pizzabaas (`pizzabaas.html`), Break the Wall (`breakthewall.html`, met ook de stijl `piano`: alles op de vleugel; `js/midistijl.js` zet een MIDI om naar kroegpiano of metal).
 
 ## Online scorebord (voor alle spellen)
 Google Spreadsheet van Marcel met het Apps Script uit `extra/scorebord.gs` (web-app, voor alle spellen;
