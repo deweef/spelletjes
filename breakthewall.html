@@ -58,7 +58,7 @@ h1{margin:4px 0 0;font-size:clamp(38px,12vw,60px);line-height:.95;font-weight:90
   <h2>Zo werkt het</h2>
   <p>Sleep met je duim, het liefst onder het plankje. Laat los om te schieten. Raak je de bal met de zijkant van je plankje, dan gaat hij schuiner. Grijze blokjes gaan nooit stuk.</p>
   <div class="lijst" id="uLijst"></div>
-  <p style="font-size:13px;opacity:.8">Muziek: Joplin, Beethoven, Strauss, Grieg, Tsjaikovski, Mozart en Bizet. MIDI van Wikimedia Commons (Rabanus Flavus, CC0) en het Mutopia Project (publiek domein; An der schönen blauen Donau: N. Kouremenos / C. Mondrup, CC BY-SA 4.0; Carmen: CC BY-SA 2.5). Instrumenten: FluidR3 GM van Frank Wen, CC BY 3.0.</p>
+  <p style="font-size:13px;opacity:.8">Muziek: Joplin, Strauss, Grieg, Tsjaikovski en Bizet. MIDI van Wikimedia Commons (Rabanus Flavus, CC0) en het Mutopia Project (publiek domein; Carmen: CC BY-SA 2.5). Instrumenten: FluidR3 GM van Frank Wen, CC BY 3.0.</p>
   <button class="knop" id="uTerug">Terug</button>
 </div>
 
@@ -123,33 +123,33 @@ function doek(cel,rijen){
 
 // ---------- de levels ----------
 const LEVELS=[
-{naam:'Proefmuurtje',muziek:{f:'wallstreet',stijl:'piano',luid:1.9},val:12,snel:300,tekst:'Rustig aan. Dit muurtje is van de stagiair.',maak(){const T=doek(20,10);
+{naam:'Proefmuurtje',muziek:{f:'wallstreet',snel:1.2,stijl:'piano',luid:1.9},cap:40,val:12,snel:300,tekst:'Rustig aan. Dit muurtje is van de stagiair.',maak(){const T=doek(20,10);
   for(let j=2;j<10;j++)T.vak(0,j,20,1,'royglBcP'[j-2]);for(const x of[4,5,14,15])T.vak(x,5,1,2,'');return T}},
-{naam:'Pilsje',muziek:{f:'entertainer',stijl:'piano',luid:1.9},val:24,snel:305,meer:{bier:4},tekst:'Zonde. Dat was een vol glas.',maak(){const T=doek(10,35);
+{naam:'Pilsje',muziek:{f:'entertainer',stijl:'piano',luid:1.9},cap:80,val:24,snel:305,meer:{bier:4},tekst:'Zonde. Dat was een vol glas.',maak(){const T=doek(10,35);
   T.rond(29,19,7,8,'c');T.rond(29,19,4,5,'');
   T.vak(9,7,20,26,'c');T.vak(11,9,16,22,'y');T.vak(13,12,1,17,'o');T.vak(18,12,1,17,'o');T.vak(23,12,1,17,'o');
   for(const[x,y]of[[15,17],[20,22],[25,15],[16,27],[21,13],[25,26]])T.px(x,y,'w');
   T.rond(11,7,4,3.5,'w');T.rond(17,5,5,4,'w');T.rond(23,6,4.5,4,'w');T.rond(27,8,3,3,'w');T.vak(10,8,17,3,'w');T.vak(12,11,2,3,'w');T.vak(20,11,3,2,'w');return T}},
-{naam:'Pizza met te veel salami',muziek:{f:'bellaciao',stijl:'piano',om:'jazz',tel:.5,start:.875,luid:2.1},val:32,snel:308,tekst:'Ananas? Dan loopt de pianist weg.',maak(){const T=doek(10,36);
+{naam:'Pizza met te veel salami',muziek:{f:'bellaciao',stijl:'piano',om:'jazz',tel:.5,start:.875,luid:2.1},cap:90,val:32,snel:308,tekst:'Ananas? Dan loopt de pianist weg.',maak(){const T=doek(10,36);
   T.rond(20,18,17,17,'b');T.rond(20,18,15.5,15.5,'e');T.rond(20,18,14.3,14.3,'y');
   for(const[x,y]of[[13,11],[24,9],[29,17],[20,18],[11,20],[17,27],[26,26]]){T.rond(x,y,3,3,'r');T.px(x-1,y-1,'s');T.px(x+1,y,'s')}
   for(const[x,y]of[[18,12],[8,16],[24,14],[15,23],[23,22],[31,22],[21,30],[18,6]])T.vak(x,y,2,1,'g');
   for(const[x,y]of[[28,12],[16,15],[25,19],[12,25],[21,24]])T.px(x,y,'k');return T}},
-{naam:'Ork met een slecht humeur',muziek:{f:'bergkoning',stijl:'rock',drum:.5,snel:1.05,luid:1.1},val:32,snel:310,tekst:'Die kijkt alsof we te vroeg begonnen zijn.',maak(){const T=doek(10,36);
+{naam:'Ork met een slecht humeur',muziek:{f:'bergkoning',stijl:'rock',drum:.5,snel:1.05,luid:1.1},cap:70,val:27,snel:312,tekst:'Die kijkt alsof we te vroeg begonnen zijn.',maak(){const T=doek(10,36);
   T.veel([[8,12],[0,7],[3,17],[9,20]],'G');T.veel([[32,12],[40,7],[37,17],[31,20]],'G');
   T.rond(20,17,13,15,'g');T.rond(20,26,11,8,'g');T.vak(17,0,6,5,'k');T.vak(18,2,4,4,'P');
   T.lijn(10,10,18,14,2.4,'G');T.lijn(30,10,22,14,2.4,'G');
   T.vak(12,15,5,3,'w');T.vak(23,15,5,3,'w');T.vak(14,15,2,3,'r');T.vak(24,15,2,3,'r');
   T.rond(20,21,3.5,2.5,'G');T.px(18,21,'k');T.px(21,21,'k');
   T.vak(12,26,16,4,'k');T.vak(13,23,2,5,'w');T.vak(25,23,2,5,'w');T.vak(17,28,2,2,'w');T.vak(21,28,2,2,'w');T.vak(14,33,12,1,'G');return T}},
-{naam:'Even het bos in',muziek:{f:'donau',stijl:'klassiek'},val:30,snel:312,tekst:'Kijk even de andere kant op, joh.',maak(){const T=doek(10,37);
+{naam:'Even het bos in',muziek:{f:'eugenia',snel:1.15,stijl:'piano',luid:1.9},cap:90,val:30,snel:312,tekst:'Kijk even de andere kant op, joh.',maak(){const T=doek(10,37);
   T.vak(0,34,40,3,'G');for(let i=0;i<40;i+=3)T.px(i,33,'g');
   T.vak(28,12,6,22,'b');T.vak(30,12,1,20,'d');T.vak(32,16,1,16,'d');T.rond(31,8,9,8,'G');T.rond(26,10,5,5,'g');T.rond(35,6,4,4,'g');T.rond(29,4,4,3,'l');
   T.rond(10,11,3.2,3.4,'p');T.vak(7,7,6,3,'r');T.vak(12,9,3,1,'r');T.px(11,11,'k');T.vak(7,15,7,9,'B');T.lijn(12,17,15,22,2.2,'B');T.vak(14,22,2,1,'p');
   T.vak(7,24,3,8,'k');T.vak(11,24,3,8,'k');T.vak(7,32,4,2,'d');T.vak(11,32,4,2,'d');
   for(let i=0;i<=11;i++){const y=22.5+Math.pow(i/11,2)*10-Math.sin(i/11*3.1)*2.5;T.px(16+i,y,'y');T.px(16+i,y+1,'y')}
   T.vak(22,33,7,1,'y');return T}},
-{naam:'Elpee van opa',muziek:{f:'pineapple',stijl:'piano',luid:1.9},snel:308,draai:.55,tekst:'Niet met je vingers aan de groeven!',maak(){const T=doek(10,40);
+{naam:'Elpee van opa',muziek:{f:'pineapple',stijl:'piano',luid:1.9},cap:120,val:42,snel:308,draai:.55,tekst:'Niet met je vingers aan de groeven!',maak(){const T=doek(10,40);
   for(let j=0;j<40;j++)for(let i=0;i<40;i++){const dx=i+.5-20,dy=j+.5-20,d=Math.hypot(dx,dy),h=Math.atan2(dy,dx);if(d>18.4)continue;
    const glans=Math.abs(((h+Math.PI*2)%Math.PI)-.8)<.16,ring=(d|0)==13||(d|0)==9;T.px(i,j,d<1.5?'#':d<2.4?'w':d<6.2?(dy<-2.6?'y':d>5.2?'o':'r'):ring?'k':glans?'h':(d|0)%2?'z':'k')}
   T.vak(17,22,6,1,'w');T.vak(18,24,4,1,'w');T.vak(17,16,6,1,'r');return T}},
@@ -158,7 +158,7 @@ const LEVELS=[
   for(let b=0;b<4;b++){T.mix(0,b*9,40,7,[ks[b],ks[b],'o','a']);}
   T.vak(0,7,20,1,'#');T.vak(20,16,20,1,'#');T.vak(0,25,20,1,'#');
   T.vak(20,7,20,2,'');T.vak(0,16,20,2,'');T.vak(20,25,20,2,'');return T}},
-{naam:'De verstopte wc',muziek:{f:'nachtmusik',stijl:'klassiek'},snel:310,meer:{bonen:3},spoel:true,tekst:'Wie heeft hier zitten knoeien? Prop eruit, dan spoelt het vanzelf.',maak(){const T=doek(10,39);T.vak(1,37,22,2,'c');T.vak(33,37,6,2,'c');
+{naam:'De verstopte wc',muziek:{f:'magnetic',snel:1.7,stijl:'piano',luid:1.9},snel:310,meer:{bonen:3},spoel:true,tekst:'Wie heeft hier zitten knoeien? Prop eruit, dan spoelt het vanzelf.',maak(){const T=doek(10,39);T.vak(1,37,22,2,'c');T.vak(33,37,6,2,'c');
   for(let j=0;j<34;j+=3)for(let i=(j%2)*2;i<40;i+=4)T.vak(i,j,2,1,'c');
   // pot en zwanenhals van onbreekbaar porselein
   const bak=[[5,5],[27,5],[20,17],[20,20],[13,20],[13,17]];
@@ -169,7 +169,7 @@ const LEVELS=[
   T.vak(31,0,9,11,'w');T.vak(33,2,5,1,'c');T.vak(38,3,2,2,'y');T.vak(3,3,26,2,'w');
   T.stop(13,20,8,9,'d');for(const[x,y]of[[14,22],[17,24],[19,21],[15,25]]){T.px(x,y,'b');T.prop[y*40+x]=1}
   T.vak(24,33,8,3,'b');T.vak(26,21,6,2,'b');return T}},
-{naam:'Oma’s kamerplant',muziek:{f:'elise',stijl:'piano',luid:2.2},snel:315,meer:{joint:6},tekst:'Oma zegt dat het voor haar knieën is.',maak(){const T=doek(8,46);
+{naam:'Oma’s kamerplant',muziek:{f:'breeze',stijl:'piano',luid:1.9},cap:150,val:40,snel:315,meer:{joint:6},tekst:'Oma zegt dat het voor haar knieën is.',maak(){const T=doek(8,46);
   const blad=(h,l,b)=>{const x0=25,y0=29,dx=Math.sin(h),dy=-Math.cos(h);for(let t=0;t<=l;t+=.4){const f=t/l,br=b*Math.sin(Math.PI*Math.pow(f,.75))*(1+.28*((t|0)%3==0?1:-.3));for(let s=-br;s<=br;s+=.4)T.px(x0+dx*t-dy*s,y0+dy*t+dx*s,Math.abs(s)<.5?'l':((t|0)%3==0?'G':'g'))}};
   blad(-1.75,13,1.7);blad(1.75,13,1.7);blad(-1.2,21,2.6);blad(1.2,21,2.6);blad(-.6,25,3);blad(.6,25,3);blad(0,28,3.3);
   T.vak(24,28,2,8,'G');T.vak(15,35,20,3,'e');T.veel([[16,38],[34,38],[31,46],[19,46]],'r');T.vak(20,41,2,2,'w');T.vak(24,41,2,2,'w');T.vak(28,41,2,2,'w');
@@ -189,15 +189,34 @@ const LEVELS=[
    v(6,5,15,'#');v(0,10,14,'#');v(6,15,15,'#');
    T.mix(m?31:6,7,13,2,ks);T.mix(m?31:6,12,13,2,ks);
    T.mix(m?30:0,17,20,27,ks)}
-  T.mix(10,1,30,2,ks);return T}}
+  T.mix(10,1,30,2,ks);return T}},
+{naam:'De wasbak',muziek:{f:'bethena',snel:1.15,stijl:'piano',luid:1.9},snel:310,val:15,cap:45,regel:'wasbak',tekst:'De kraan is stuk en de afvoer zit dicht. Schiet op!',maak(){const T=doek(10,38);
+  T.veel([[1,11],[4,11],[7,23],[14,26],[14,37],[12,37],[12,28],[5,25]],'#');T.veel([[39,11],[36,11],[33,23],[26,26],[26,37],[28,37],[28,28],[35,25]],'#');
+  T.stop(14,26,12,8,'d');for(let j=26;j<34;j++)for(let i=14;i<26;i++){const k=j*40+i;T.v[k]=LET.indexOf(kies(['d','d','b','k','G']))+1;T.hp[k]=1}
+  T.vak(2,31,3,7,'g');T.vak(3,29,1,2,'w');T.vak(6,30,4,8,'B');T.vak(7,28,2,2,'r');T.vak(6,33,4,2,'w');T.vak(30,32,4,6,'y');T.vak(31,30,2,2,'o');T.vak(35,29,3,9,'s');T.vak(35,32,3,2,'w');return T}},
+{naam:'De beverdam',muziek:{f:'somethingdoing',snel:1.3,stijl:'piano',luid:1.9},snel:312,val:26,cap:60,regel:'bever',tekst:'Die bever werkt harder dan wij. Dat is niet moeilijk.',maak(){const T=doek(10,30);
+  for(let j=13;j<25;j++)for(let i=0;i<40;i++)T.px(i,j,(j-13)%3==2?'d':(i+(j/3|0)*5)%11==0?'a':(j%3?'b':'e'));
+  for(const[x,y]of[[5,18],[17,21],[29,17],[36,22]])T.vak(x,y,3,2,'#');for(let i=0;i<40;i++)T.prop[13*40+i]=0;
+  for(let k=13*40;k<25*40;k++)if(T.v[k]!=MUUR)T.prop[k]=1;
+  T.vak(1,27,5,1,'g');T.vak(33,28,6,1,'g');T.vak(12,28,4,1,'G');return T}},
+{naam:'Storing in de broodfabriek',muziek:{f:'elite',snel:1.2,stijl:'piano',luid:1.9},snel:315,val:40,cap:90,regel:'brood',tekst:'De klem zit vast en de bakker is met vakantie.',maak(){const T=doek(10,48);
+  T.vak(0,8,12,1,'#');T.vak(28,8,12,1,'#');T.vak(12,3,1,6,'#');T.vak(27,3,1,6,'#');
+  T.vak(1,2,10,5,'c');T.vak(3,3,2,2,'w');T.vak(7,3,2,2,'w');T.vak(29,2,10,5,'c');T.vak(31,3,2,2,'r');T.vak(35,3,2,2,'g');
+  T.stop(13,3,14,5,'r');for(let j=3;j<8;j++)for(let i=13;i<27;i++)if((i+j)%4<2)T.v[j*40+i]=LET.indexOf('y')+1;
+  for(let q=0;q<12;q++)broodRij(T,9+q,11-q);return T}},
+{naam:'Het doel',muziek:{f:'strenuous',snel:1.25,stijl:'piano',luid:1.9},snel:320,val:22,cap:40,regel:'doel',tekst:'Twaalf keer raak en we mogen naar de kantine.',maak(){const T=doek(10,34);
+  T.vak(8,0,1,7,'#');T.vak(31,0,1,7,'#');
+  for(let n=0;n<5;n++){const x=2+n*8-(n>2?-1:0),y=17+(n%2)*2,h=['p','b','p','d','p'][n];T.vak(x+1,y,3,1,['d','k','y','k','o'][n]);T.vak(x+1,y+1,3,2,h);T.vak(x,y+3,5,4,'B');T.vak(x+2,y+4,1,2,'w');T.vak(x+1,y+7,3,2,'w');T.vak(x+1,y+9,1,3,'c');T.vak(x+3,y+9,1,3,'c');T.vak(x+1,y+12,1,1,'k');T.vak(x+3,y+12,1,1,'k')}
+  for(let i=0;i<40;i++)if(i<7||i>32)for(let j=0;j<9;j+=2)T.px(i,j,kies(['r','y','w','B','o']));return T}}
 ];
+function broodRij(T,j,nr){const q=((nr%5)+5)%5,sch=(Math.floor(nr/5)%2)*4;for(let i=0;i<40;i++){const a=(i+sch)%8;T.px(i,j,q==4||a==7||(q==3&&(a==0||a==6))?'':q==3?'e':q==0?'b':a==0||a==6?'e':q==2&&a%2?'w':'a')}}
 
 // ---------- wat er naar beneden valt ----------
 const PU={
  x3:{ic:'×3',t:'×3',k:'#3fa7ff',w:26,naam:'Ballen ×3',uit:'Elke bal wordt er drie.'},
  p3:{t:'+3',k:'#44c46b',w:26,naam:'+3 ballen',uit:'Drie verse ballen vanaf je plankje.'},
  breed:{ic:'↔',t:'↔',k:'#ff8a4c',w:12,duur:16,naam:'Breed plankje',uit:'Je plankje wordt een stuk breder.'},
- vuur:{ic:'🔥',k:'#e2483d',w:8,duur:7,naam:'Vuurbal',uit:'Je ballen gaan dwars door de blokjes heen.'},
+ vuur:{ic:'🔥',k:'#e2483d',w:6,duur:6,naam:'Vuurbal',uit:'Je ballen branden door de blokjes heen, tot het vuur op is.'},
  net:{ic:'🛟',k:'#ffd23f',w:9,duur:11,naam:'Vangnet',uit:'Even kan er niets naar beneden vallen.'},
  bier:{ic:'🍺',k:'#d99a1c',w:8,duur:15,naam:'Biertje',uit:'Je plankje slingert. Bij een "hips!" wipt het omhoog, en een bal die je dan raakt knalt door.'},
  gom:{ic:'🫧',k:'#f58bb0',w:9,duur:13,naam:'Kauwgom',uit:'Ballen blijven plakken. Laat los en ze schieten allemaal tegelijk weg.'},
@@ -296,7 +315,8 @@ function bal(x,y,h,extra){return Object.assign({x,y,vx:Math.sin(h),vy:-Math.cos(
 function start(i){
  G.lv=i;const L=LEVELS[i];T=L.maak();G.totaal=0;G.prop=0;
  for(let k=0;k<T.v.length;k++)if(T.v[k]&&T.v[k]!=MUUR){G.totaal++;if(T.prop[k])G.prop++}
- Object.assign(G,{staat:'speel',hoek:0,ballen:[],vallend:[],deel:[],wolk:[],tekst:[],eff:{},px:200,doel:200,pb:76,wip:0,hips:3,over:G.totaal,tijd:0,stil:0,kwijt:0,stuiters:0,top:1,hamer:null,spoel:0,schud:0,klaarT:0,sindsDrop:0,gezien:{},plakT:0,los:[]});
+ Object.assign(G,{staat:'speel',hoek:0,ballen:[],vallend:[],deel:[],wolk:[],tekst:[],eff:{},px:200,doel:200,pb:76,wip:0,hips:3,over:G.totaal,tijd:0,stil:0,kwijt:0,stuiters:0,top:1,hamer:null,spoel:0,schud:0,klaarT:0,sindsDrop:0,mens:null,r:{},oordeel:'',prop0:G.prop,vuurOp:0,gezien:{},plakT:0,los:[]});
+ if(L.regel)REGEL[L.regel].begin(G.r);
  wacht=[];nieuweBal();praat.t=0;praat.rust=0;zeg([L.tekst],true);praat.t=5;
  toonScherm(null);tekenMuur();vorige=0;speelLied()}
 function nieuweBal(){G.ballen=[bal(G.px,PY-R,0,{plak:true,ox:8})];G.eerste=true;G.plakT=0}
@@ -304,12 +324,14 @@ function los(){let n=0;for(const b of G.ballen)if(b.plak){b.plak=false;n++;const
  if(n){speel(n>1?'pok':'plank');G.eerste=false;G.plakT=0;if(n>5){G.schud=.25;tekst(G.px,PY-30,'KNAL!','#f58bb0')}}}
 function tekst(x,y,s,k){G.tekst.push({x:klem(x,60,340),y,s,k,t:1.3});if(G.tekst.length>8)G.tekst.shift()}
 
+const maxBal=()=>LEVELS[G.lv].cap||MAXBAL; // makkelijke levels krijgen minder ballen tegelijk
 function pak(id){const p=PU[id];speel('pak');tekst(G.px,PY-34,p.naam+'!',p.k);
  if(p.duur)G.eff[id]=p.duur;
- if(id=='x3'){const n=G.ballen.length;for(let i=0;i<n&&G.ballen.length<MAXBAL;i++){const b=G.ballen[i];if(b.plak)continue;const h=Math.atan2(b.vx,-b.vy);for(const d of[-.38,.38])if(G.ballen.length<MAXBAL)G.ballen.push(bal(b.x,b.y,h+d))}
+ if(id=='x3'){const n=G.ballen.length;for(let i=0;i<n&&G.ballen.length<maxBal();i++){const b=G.ballen[i];if(b.plak)continue;const h=Math.atan2(b.vx,-b.vy);for(const d of[-.38,.38])if(G.ballen.length<maxBal())G.ballen.push(bal(b.x,b.y,h+d))}
   if(G.ballen.length>90)zeg('veel')}
- if(id=='p3')for(const d of[-.45,0,.45])if(G.ballen.length<MAXBAL)G.ballen.push(bal(G.px,PY-R-1,d+rnd(-.08,.08)));
+ if(id=='p3')for(const d of[-.45,0,.45])if(G.ballen.length<maxBal())G.ballen.push(bal(G.px,PY-R-1,d+rnd(-.08,.08)));
  if(id=='bier')G.hips=1.6;
+ if(id=='vuur')G.vuurOp=Math.max(14,Math.round(G.totaal*.05)); // zoveel blokjes kan het vuur aan
  if(ZEG[id])zeg(id,true);
  G.top=Math.max(G.top,G.ballen.length)}
 
@@ -339,7 +361,7 @@ const cel=(x,y)=>{const c=Math.floor(x/T.cel),r=Math.floor(y/T.cel);if(r<0||r>=T
 // raak(): botst de rand (x,y)-(x2,y2) ergens? sloopt dan één blokje. 0 = niets, 1 = kaatsen, 2 = muur
 function raak(b,xm,ym,x1,y1,x2,y2){let i=cel(xm,ym);if(i<0){i=cel(x1,y1);const j=cel(x2,y2);if(i<0)i=j}
  if(i<0)return 0;if(T.v[i]==MUUR)return 2;
- if(aan('vuur')||b.door>0){if(b.door>0)b.door--;for(const j of new Set([cel(xm,ym),cel(x1,y1),cel(x2,y2)]))if(j>=0){if(T.v[j]==MUUR)return 2;T.hp[j]=1;sloop(j,Math.random()<.5)}return 0}
+ if(aan('vuur')||b.door>0){if(b.door>0)b.door--;else if(--G.vuurOp<=0)G.eff.vuur=0;for(const j of new Set([cel(xm,ym),cel(x1,y1),cel(x2,y2)]))if(j>=0){if(T.v[j]==MUUR)return 2;T.hp[j]=1;sloop(j,Math.random()<.5)}return 0}
  sloop(i);return 1}
 function draai(b,d){const c=Math.cos(d),s=Math.sin(d),x=b.vx*c-b.vy*s;b.vy=b.vx*s+b.vy*c;b.vx=x}
 function recht(b){const l=Math.hypot(b.vx,b.vy)||1;b.vx/=l;b.vy/=l;if(Math.abs(b.vy)<.2){b.vy=b.vy<0?-.2:.2;b.vx=Math.sign(b.vx||1)*.98}if(Math.abs(b.vx)<.02)b.vx=rnd(-.06,.06)}
@@ -354,6 +376,7 @@ function draaiStap(b,v){const c=Math.cos(G.hoek),s=Math.sin(G.hoek);let x=MID+(b
 function balStap(b,dt,py){
  const v=LEVELS[G.lv].snel*b.snel*dt;if(b.snel>1)b.snel=Math.max(1,b.snel-dt*.25);
  if(LEVELS[G.lv].draai&&Math.hypot(b.x-MID,b.y-MID)<196)draaiStap(b,v);else{
+ const erin=cel(b.x,b.y);if(erin>=0&&T.v[erin]!=MUUR)sloop(erin); // een blokje dat op de bal geschoven of gebouwd is
  let nx=b.x+b.vx*v;
  if(nx<HB){nx=HB;b.vx=Math.abs(b.vx)}else if(nx>W-HB){nx=W-HB;b.vx=-Math.abs(b.vx)}
  else{const e=nx+Math.sign(b.vx)*HB,k=raak(b,e,b.y,e,b.y-HB,e,b.y+HB);if(k){nx=b.x;b.vx=-b.vx;if(k==2){draai(b,rnd(-.05,.05));recht(b)}}}
@@ -367,6 +390,7 @@ function balStap(b,dt,py){
   const h=klem(o*1.05+rnd(-.04,.04),-1.1,1.1);b.vx=Math.sin(h);b.vy=-Math.cos(h);speel('plank');
   if(G.wip>0){b.snel=1.7;b.door=7;b.kl=1;tekst(b.x,py-24,'ZWIEP!','#ffd23f')}
   if(aan('bonen'))scheet(b.x,py)}
+ if(G.mens)mensRaak(b);
  if(aan('net')&&b.y>H-8-R&&b.vy>0){b.y=H-8-R;b.vy=-Math.abs(b.vy);recht(b)}}
 function scheet(x,y){if(G.wolk.length>7)return;G.wolk.push({x,y:y+6,t:.8});speel('scheet');
  for(const b of G.ballen)if(!b.plak&&Math.hypot(b.x-x,b.y-y)<78&&b.vy>0){b.vy=-Math.abs(b.vy)-.4;b.vx+=(b.x-x)/120;recht(b);b.snel=Math.max(b.snel,1.2)}}
@@ -382,6 +406,7 @@ function stap(dt){ // één vast stapje van 1/120 s
  G.doel=klem(G.doel===undefined?200:G.doel,G.pb/2-20,W-G.pb/2+20);
  G.px=klem(G.doel+G.sl,G.pb/2,W-G.pb/2);
  const py=G.py=PY-(G.wip>0?Math.sin(G.wip/.42*Math.PI)*30:0);
+ if(regel()&&G.staat!='verloren')regel().stap(G.r,dt);
  let plakt=false;
  for(const b of G.ballen){if(b.plak){plakt=true;b.x=G.px+klem(b.ox,-G.pb/2,G.pb/2);b.y=py-R}else balStap(b,dt,py)}
  if(plakt&&!G.eerste){G.plakT+=dt;if(G.plakT>3.5)los()}
@@ -393,7 +418,7 @@ function stap(dt){ // één vast stapje van 1/120 s
   if(l.length){const i=kies(l),m=mannen[kies([0,1])];G.hamer={i,x0:m.x,y0:-20,t:0};zeg('hamer',true)}}
  if(G.hamer){const h=G.hamer;h.t+=dt/.8;if(h.t>=1){G.hamer=null;speel('hamer');G.schud=.3;G.stil=0;if(G.ballen.length<10&&G.vallend.length<3){const[a,b]=plek(h.i);G.vallend.push({id:kies(['x3','p3']),x:klem(a,16,W-16),y:b})}const c=h.i%T.K,r=h.i/T.K|0;for(let y=r-1;y<=r+1;y++)for(let x=c-1;x<=c+1;x++)if(x>=0&&y>=0&&x<T.K&&y<T.rijen){const j=y*T.K+x;if(T.v[j]&&T.v[j]!=MUUR){T.hp[j]=1;sloop(j,true)}}}}
  if(G.over<=0&&G.staat=='speel'){G.staat='gewonnen';G.klaarT=G.spoel>0?3:1.7;if(!G.spoel){zeg('win',true)}speel('win')}
- else if(!G.ballen.length&&G.staat=='speel'){speel('weg');G.kwijt++;G.eff={};G.vallend=[];if(G.kwijt>=3){G.staat='verloren';G.klaarT=1.3;zeg(['Tja.'],true)}else{zeg('weg',true);nieuweBal()}}}
+ else if(!G.ballen.length&&G.staat=='speel'&&!(G.r.weg||G.r.klaar)){speel('weg');G.kwijt++;G.eff={};G.vallend=[];if(G.kwijt>=3){G.staat='verloren';G.klaarT=1.3;zeg(['Tja.'],true)}else{zeg('weg',true);nieuweBal()}}}
 
 function sier(dt){ // alleen versiering
  liedLus();
@@ -405,7 +430,7 @@ function sier(dt){ // alleen versiering
  G.recent=(G.recent||0)*Math.pow(.03,dt);
  if(G.recent>32&&mannen[0].duik<=0){for(const m of mannen)m.duik=1.3;zeg('klap',true)}
  for(const m of mannen)if(m.duik>0)m.duik-=dt;
- if(G.staat=='speel'&&praat.rust<=0)zeg(G.over<15?'laatste':'los');
+ if(G.staat=='speel'&&praat.rust<=0)zeg(G.over<15&&!regel()?'laatste':'los');
  if(G.spoel>0){G.spoel-=dt;for(const l of G.los){const dx=160-l.x,dy=230-l.y,d=Math.hypot(dx,dy)+1,s=170+30000/(d+60);l.x+=(dx/d*.75-dy/d)*s*dt;l.y+=(dy/d*.75+dx/d)*s*dt;if(d<14)l.weg=1}G.los=G.los.filter(l=>!l.weg);if(G.spoel<=0)G.los=[]}}
 
 function update(dt){
@@ -468,7 +493,7 @@ function teken(t){
  for(const m of mannen)tekenMan(m,t);ballon();
  // veld
  x.fillStyle='#1d1c22';x.fillRect(0,0,W,H);x.fillStyle='#3a3940';x.fillRect(-4,-4,W+8,4);x.fillRect(-4,-4,4,H+4);x.fillRect(W,-4,4,H+4);
- x.fillStyle='#ff9a57';x.fillRect(0,-4,W*(1-G.over/(G.totaal||1)),4);
+ x.fillStyle='#ff9a57';x.fillRect(0,-4,W*(G.r.nodig?G.r.n/G.r.nodig:regel()?Math.min(1,kapot()*2):klem(1-G.over/(G.totaal||1),0,1)),4);
  x.save();x.beginPath();x.rect(0,0,W,H+20);x.clip();
  if(LEVELS[G.lv].draai){x.fillStyle='#17161b';x.beginPath();x.arc(MID,MID,189,0,7);x.fill();x.save();x.translate(MID,MID);x.rotate(G.hoek);x.translate(-MID,-MID);x.drawImage(mc,0,0,mc.width/(S*dpr),mc.height/(S*dpr));x.restore();toonarm(t)}
  else x.drawImage(mc,0,0,mc.width/(S*dpr),mc.height/(S*dpr));
@@ -478,6 +503,7 @@ function teken(t){
  for(const w of G.wolk){const f=1-w.t/.8;x.fillStyle=`rgba(176,160,70,${.5*(1-f)})`;for(let i=0;i<6;i++){x.beginPath();x.arc(w.x+Math.cos(i*1.05)*f*52,w.y+Math.sin(i*1.05)*f*34-f*20,9+f*17,0,7);x.fill()}}
  if(aan('net')){x.globalAlpha=G.eff.net<2?.4+.6*Math.abs(Math.sin(t*9)):1;x.fillStyle='#ff9a57';x.fillRect(0,H-8,W,6);x.globalAlpha=1}
  for(const p of G.vallend){const u=PU[p.id];x.fillStyle=u.k;blokrond(p.x-15,p.y-10,30,20,8);x.fill();x.strokeStyle='#fff';x.lineWidth=1.6;x.stroke();x.fillStyle='#fff';x.textAlign='center';x.font=(u.t?'900 14px ':'14px ')+letter;x.fillText(u.t||u.ic,p.x,p.y+1)}
+ if(regel())regel().teken(G.r,t);
  // plankje
  const py=G.py||PY;x.save();x.translate(G.px,py+PH/2);if(aan('bier'))x.rotate(Math.cos(t*2.6)*.05);
  x.fillStyle=aan('gom')?'#f58bb0':aan('bier')?'#e0a526':aan('bonen')?'#a5673a':'#ff8a4c';blokrond(-G.pb/2,-PH/2,G.pb,PH,aan('gom')?4.4:2.5);x.fill();
@@ -511,6 +537,69 @@ function verder(){G.staat='speel';toonScherm(null)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pauze()});
 addEventListener('resize',maatNemen);
 $('terug').addEventListener('click',e=>{if(G.staat!='menu'){e.preventDefault();naarMenu()}else if($('menu').hidden){e.preventDefault();naarMenu()}});
+
+// ---------- levels met een eigen spelregel: begin, stap (per tik), teken (over de blokjes), klaar als G.over op 0 wordt gezet ----------
+const kapot=()=>G.prop0?1-G.prop/G.prop0:0;
+function gewonnen(tekstje,k){tekst(200,250,tekstje,k);for(let i=0;i<T.v.length;i++)if(T.prop[i]&&T.v[i]&&T.v[i]!=MUUR){const[a,b]=plek(i);if(G.deel.length<420)G.deel.push({x:a,y:b,vx:rnd(-60,60),vy:rnd(20,160),t:rnd(.7,1.5),k:KL[LET[T.v[i]-1]],g:T.cel*.7});T.v[i]=0}G.prop=0;tekenMuur();G.schud=.5}
+function verloren(tekstje,k,oordeel){if(G.staat!='speel')return;G.staat='verloren';G.klaarT=2.2;G.oordeel=oordeel;speel('weg');tekst(200,280,tekstje,k)}
+function golf(y0,t,kl,x0=0,x1=W,diep=H){x.fillStyle=kl;x.beginPath();x.moveTo(x0,diep);for(let a=x0;a<=x1;a+=8)x.lineTo(a,y0+Math.sin(a*.05+t*2.4)*2.2+Math.sin(a*.021-t*1.7)*1.6);x.lineTo(x1,diep);x.closePath();x.fill()}
+const REGEL={
+ wasbak:{begin(r){r.w=.12;r.weg=false},
+  stap(r,dt){const f=kapot();if(r.weg){r.w-=dt*.4;if(r.w<=0){r.w=0;G.over=0}return}
+   if(G.eerste)return;const v=r.w;r.w+=dt/78*(1-1.5*Math.min(1,f/.5)); // hoe meer prop weg, hoe meer er wegsijpelt
+   r.w=Math.max(.05,r.w);if(v<.75&&r.w>=.75)zeg(['Mijn schoenen worden nat.','Dweil! DWEIL!'],true);
+   if(Math.random()<dt*(1+f*26)&&G.deel.length<220)G.deel.push({x:rnd(146,254),y:345,vx:rnd(-8,8),vy:rnd(60,140),t:rnd(.5,.9),k:'#8fd0ee',g:rnd(2,4)});
+   if(f>=.5){r.weg=true;gewonnen('GLOE-GLOE-GLOE!','#8fd0ee');speel('spoel');zeg(['Hij loopt door! Letterlijk.'],true)}
+   else if(r.w>=1){r.over=1;verloren('OVERSTROOMD!','#8fd0ee','De benedenburen hebben gebeld.')}},
+  teken(r,t){x.save();x.beginPath();x.moveTo(40,110);x.lineTo(360,110);x.lineTo(330,232);x.lineTo(260,262);x.lineTo(260,r.weg?380:262);x.lineTo(140,r.weg?380:262);x.lineTo(140,262);x.lineTo(70,232);x.closePath();x.clip();golf(262-r.w*150,t,'rgba(80,165,225,.45)',30,370,400);x.restore();
+   if(r.over){golf(112,t,'rgba(80,165,225,.35)',0,W,H)}
+   // kraan
+   x.fillStyle='#b9bcc6';x.fillRect(190,30,20,14);x.fillRect(176,24,48,7);blokrond(196,40,46,14,6);x.fill();x.fillRect(228,46,14,20);x.fillStyle='#8a8d98';x.fillRect(226,64,18,5);
+   x.fillStyle='rgba(120,195,240,.85)';const kr=r.weg?0:3+Math.sin(t*9);if(kr)x.fillRect(235-kr/2,69,kr,Math.max(0,262-r.w*150-69));
+   if(!r.weg){x.fillStyle=r.w>.75&&Math.sin(t*12)>0?'#ff6a5a':'#8fd0ee';x.font='700 13px '+letter;x.textAlign='center';x.fillText(r.w>.75?'Hij loopt bijna over!':'Prop '+Math.round(kapot()*200)+'% los',110,90)}}},
+ bever:{begin(r){G.mens={x:80,y:114,w:46,h:30};r.v=46;r.duf=0;r.bouw=0;r.weg=0},
+  stap(r,dt){const m=G.mens;if(r.weg){r.weg+=dt;if(r.weg>2.4)G.over=0;return}
+   if(r.duf>0)r.duf-=dt;else{m.x+=r.v*dt;if(m.x<30||m.x>370)r.v=-Math.sign(m.x-200)*46;
+    r.bouw+=dt;if(r.bouw>.75&&!G.eerste){r.bouw=0;const c=m.x/10|0;let best=-1;for(let k=0;k<4&&best<0;k++)for(let j=24;j>=13;j--){const i=j*40+klem(c+(k%2?k:-k),0,39);if(!T.v[i]&&T.prop[i]&&!G.ballen.some(b=>Math.abs(b.x-(i%40+.5)*10)<9&&Math.abs(b.y-(j+.5)*10)<9)){best=i;break}}
+     if(best>=0){T.v[best]=LET.indexOf(kies(['b','e']))+1;T.hp[best]=1;G.prop++;G.over++;tekenCel(best);r.klop=.25}}}
+   if(r.klop>0)r.klop-=dt;
+   if(kapot()>=.5){r.weg=.01;gewonnen('DAMBREUK!','#8fd0ee');speel('spoel');zeg(['Daar gaat zijn levenswerk.'],true);G.mens={...m,w:0}}},
+  raak(r){if(r.duf<=0){r.duf=3.5;tekst(G.mens.x,80,kies(['HÉ!','AU!','Mijn tand!']),'#ffd23f');speel('hips')}},
+  teken(r,t){const m=G.mens,f=r.weg;
+   if(!f){golf(28,t,'rgba(60,130,200,.38)',0,W,130);for(let c=0;c<40;c++){let open=true;for(let j=13;j<25&&open;j++)if(T.v[j*40+c])open=false;if(open){x.fillStyle='rgba(120,195,240,.4)';x.fillRect(c*10+2+Math.sin(t*8+c),130,6,H-130)}}}
+   else golf(28+f*230,t,'rgba(60,130,200,.45)',0,W,H);
+   const by=f?Math.min(28+f*230,520):m.y,bx=m.x;x.save();x.translate(bx,by+Math.sin(t*(f?4:r.duf>0?1:10))*(f?4:1));if(r.v<0)x.scale(-1,1);
+   if(f){x.fillStyle='#a5673a';blokrond(-44,8,88,14,7);x.fill();x.fillStyle='#e0b58a';x.beginPath();x.ellipse(42,15,5,7,0,0,7);x.fill()}
+   x.fillStyle='#5a3a26';x.beginPath();x.ellipse(-24,8,14,5,-.5+(r.klop>0?.5:0),0,7);x.fill();x.fillStyle='#8a5a38';x.beginPath();x.ellipse(-4,2,18,13,0,0,7);x.fill();x.beginPath();x.arc(15,-7,10.5,0,7);x.fill();x.beginPath();x.arc(9,-16,3.6,0,7);x.fill();
+   x.fillStyle='#ffd23f';x.beginPath();x.arc(15,-11,10,Math.PI,0);x.fill();x.fillRect(4,-12,24,2.6);
+   x.fillStyle='#fff';x.fillRect(19,1,3,6);x.fillRect(22.6,1,3,6);x.fillStyle='#20151a';if(r.duf>0){x.font='900 10px '+letter;x.textAlign='center';x.fillText('x x',18,-5)}else x.fillRect(17,-7,3,3.4);x.beginPath();x.arc(26,-3,2.4,0,7);x.fill();x.restore();
+   if(!f){x.fillStyle='#fff';x.font='700 13px '+letter;x.textAlign='center';x.fillText('Dam '+Math.round(kapot()*200)+'% stuk',200,16)}}},
+ brood:{begin(r){r.t=0;r.nr=12;r.band=0},
+  stap(r,dt){if(r.klaar){r.klaar+=dt;r.band+=dt*160;if(r.klaar>1.8)G.over=0;return}if(G.eerste)return;
+   r.t+=dt;const tempo=3.6-1.2*Math.min(1,G.tijd/150);if(r.t>tempo){r.t=0;const K=40;
+    for(let j=46;j>=9;j--)for(let i=0;i<K;i++){const a=j*K+i,b=a+K;T.v[b]=T.v[a];T.hp[b]=T.hp[a];T.prop[b]=0}
+    const l0=LET.length;broodRij(T,9,r.nr++);let n=0;for(let i=0;i<T.v.length;i++)if(T.v[i]&&T.v[i]!=MUUR)n++;G.over=n;tekenMuur();G.schud=Math.max(G.schud,.08);
+    let laag=0;for(let j=47;j>8&&!laag;j--)for(let i=0;i<K;i++)if(T.v[j*K+i]){laag=j;break}
+    if(laag>=40&&!r.zei){r.zei=1;zeg(['Straks liggen we onder de croissants!'],true)}
+    if(laag>=47)verloren('BEDOLVEN ONDER BROOD!','#ffbf7a','Gevonden onder 300 halfjes wit.')}
+   if(kapot()>=.5&&!r.klaar){r.klaar=.01;gewonnen('HIJ DRAAIT WEER!','#ffd23f');speel('hamer');zeg(['Zo. En nu een broodje kroket.'],true);G.los=[]}},
+  teken(r,t){x.fillStyle='#fff';x.font='700 13px '+letter;x.textAlign='center';x.fillText('Klem '+Math.round(Math.min(1,kapot()*2)*100)+'% los',200,14);
+   if(!r.klaar&&Math.sin(t*8)>0){x.fillStyle='rgba(255,70,50,.9)';x.beginPath();x.arc(124,18,6,0,7);x.arc(276,18,6,0,7);x.fill()}
+   x.strokeStyle='rgba(255,106,90,.55)';x.lineWidth=2;x.setLineDash([8,7]);x.beginPath();x.moveTo(0,471);x.lineTo(W,471);x.stroke();x.setLineDash([])}},
+ doel:{begin(r){G.mens={x:200,y:84,w:54,h:24};r.n=0;r.duik=0;r.nodig=12},
+  stap(r,dt){const m=G.mens;let doel=200,b0=null;for(const b of G.ballen)if(!b.plak&&b.vy<0&&b.y>95&&b.y<330&&(!b0||b.y<b0.y))b0=b;if(b0){const tt=(b0.y-90)/Math.max(.2,-b0.vy);let px=b0.x+b0.vx*tt;px=((px%800)+800)%800;if(px>400)px=800-px;doel=px}
+   const v=(150-r.n*8)*(r.duik>0?.15:1);m.x+=klem(klem(doel,112,288)-m.x,-v*dt,v*dt);if(r.duik>0)r.duik-=dt;
+   for(const b of G.ballen){if(b.y<58&&b.x>90&&b.x<310){if(!b.in){b.in=1;b.vy=Math.abs(b.vy);recht(b);if(Math.random()<.13&&r.n>1){tekst(200,150,kies(['BUITENSPEL!','VAR: AFGEKEURD']),'#ff6a5a');zeg(['Scheids! Koop een bril!'],true);speel('weg')}else{r.n++;r.duik=1.1;tekst(200,150,'GOAL!','#ffd23f');speel('pak');G.stil=0;G.schud=.25;if(r.n==5)zeg(['Halverwege. Wie haalt er bier?'],true);
+      if(r.n>=r.nodig&&!r.klaar){r.klaar=1;G.over=0;tekst(200,200,'KAMPIOEN!','#ffb05c')}}}}else if(b.y>70)b.in=0}
+   if(G.over<=1&&!r.klaar)G.over=1},
+  teken(r,t){const m=G.mens;x.strokeStyle='rgba(255,255,255,.2)';x.lineWidth=1;x.beginPath();for(let a=100;a<=300;a+=12){x.moveTo(a,2);x.lineTo(a,64)}for(let a=4;a<=64;a+=12){x.moveTo(90,a);x.lineTo(310,a)}x.stroke();x.strokeStyle='#fff';x.lineWidth=4;x.beginPath();x.moveTo(86,70);x.lineTo(86,2);x.lineTo(314,2);x.lineTo(314,70);x.stroke();
+   x.strokeStyle='rgba(255,255,255,.16)';x.lineWidth=2;x.beginPath();x.moveTo(0,72);x.lineTo(W,72);x.moveTo(60,72);x.lineTo(60,140);x.lineTo(340,140);x.lineTo(340,72);x.stroke();
+   x.fillStyle='#ffd23f';x.font='900 15px '+letter;x.textAlign='center';x.fillText(r.n+' / '+r.nodig,200,36);
+   x.save();x.translate(m.x,m.y);x.rotate(r.duik>0?1.2:Math.sin(t*3)*.06);x.strokeStyle='#7bd65a';x.lineWidth=6;x.lineCap='round';x.beginPath();x.moveTo(-22,-6);x.lineTo(0,0);x.lineTo(22,-6);x.stroke();x.fillStyle='#fff';x.beginPath();x.arc(-25,-7,5,0,7);x.arc(25,-7,5,0,7);x.fill();x.fillStyle='#4fae4a';blokrond(-9,-6,18,18,4);x.fill();x.fillStyle='#22222a';x.fillRect(-8,11,6,8);x.fillRect(2,11,6,8);x.fillStyle='#f0b98d';x.beginPath();x.arc(0,-13,7,0,7);x.fill();x.fillStyle='#5a3a26';x.beginPath();x.arc(0,-15,7,Math.PI,0);x.fill();x.restore()}}
+};
+const regel=()=>REGEL[LEVELS[G.lv].regel];
+function mensRaak(b){const m=G.mens;if(!m||!m.w)return;const dx=b.x-m.x,dy=b.y-m.y,ox=m.w/2+R-Math.abs(dx),oy=m.h/2+R-Math.abs(dy);if(ox<=0||oy<=0)return;
+ if(ox<oy){b.x+=Math.sign(dx||1)*ox;b.vx=Math.sign(dx||1)*Math.abs(b.vx)}else{b.y+=Math.sign(dy||1)*oy;b.vy=Math.sign(dy||1)*Math.abs(b.vy)}draai(b,rnd(-.12,.12));recht(b);if(regel()&&regel().raak)regel().raak(G.r)}
 
 // ---------- schermen ----------
 function toonScherm(id){for(const s of['menu','uitleg','eigen','pauze','einde'])$(s).hidden=s!=id}
@@ -546,8 +635,8 @@ function eindig(gewonnen){G.staat='uit';const i=G.lv,laatste=i==LEVELS.length-1;
  if(gewonnen){st=3-G.kwijt;stand.sterren[i]=Math.max(stand.sterren[i]||0,st);const oud=stand.tijd[i];if(!oud||G.tijd<oud){stand.tijd[i]=Math.round(G.tijd*10)/10;if(oud)extra=' (record!)'}stand.open=Math.max(stand.open,Math.min(LEVELS.length,i+2))}
  else{stand.mis[i]=(stand.mis[i]||0)+1;if(stand.mis[i]>=3&&!laatste&&stand.open<i+2){stand.open=i+2;extra='Drie keer mis. De bouwvakkers knijpen een oogje dicht: het volgende level is open.'}}
  bewaar();
- const oordeel=gewonnen?(st==3?kies(['Muur: afgekeurd. Speler: vakmens.','Geen steen meer over. Netjes.','Gesloopt volgens de regels. Verdacht.']):st==2?kies(['Muur: afgekeurd. Speler: twijfelgeval.','Goed genoeg voor de gemeente.']):kies(['Het is plat. Vraag niet hoe.','Met de hakken over de sloot.'])):kies(['Muur: staat nog. Speler: ligt eruit.','De muur wint deze ronde.','Bouwstop. Even bijkomen.']);
- $('rapport').innerHTML=`<h2>Bouwinspectie</h2><dl><dt>Object</dt><dd>${LEVELS[i].naam}</dd><dt>Gesloopt</dt><dd>${gewonnen?100:Math.min(99,Math.floor((1-G.over/G.totaal)*100))}%</dd><dt>Tijd</dt><dd>${klok(G.tijd)}${gewonnen?extra:''}</dd><dt>Stuiters op je plankje</dt><dd>${G.stuiters}</dd><dt>Meeste ballen tegelijk</dt><dd>${G.top}</dd></dl>${gewonnen?`<p class="st">${'★'.repeat(st)}${'☆'.repeat(3-st)}</p>`:''}<p class="oordeel">${oordeel}</p>${!gewonnen&&extra?`<p>${extra}</p>`:''}${gewonnen&&laatste?'<p>Dat was de laatste muur. Voorlopig: de bouwvakkers metselen al aan nieuwe.</p>':''}`;
+ const oordeel=gewonnen?(st==3?kies(['Muur: afgekeurd. Speler: vakmens.','Geen steen meer over. Netjes.','Gesloopt volgens de regels. Verdacht.']):st==2?kies(['Muur: afgekeurd. Speler: twijfelgeval.','Goed genoeg voor de gemeente.']):kies(['Het is plat. Vraag niet hoe.','Met de hakken over de sloot.'])):G.oordeel||kies(['Muur: staat nog. Speler: ligt eruit.','De muur wint deze ronde.','Bouwstop. Even bijkomen.']);
+ $('rapport').innerHTML=`<h2>Bouwinspectie</h2><dl><dt>Object</dt><dd>${LEVELS[i].naam}</dd><dt>Gesloopt</dt><dd>${gewonnen?100:klem(Math.floor((G.r.nodig?G.r.n/G.r.nodig:regel()?kapot()*2:1-G.over/G.totaal)*100),0,99)}%</dd><dt>Tijd</dt><dd>${klok(G.tijd)}${gewonnen?extra:''}</dd><dt>Stuiters op je plankje</dt><dd>${G.stuiters}</dd><dt>Meeste ballen tegelijk</dt><dd>${G.top}</dd></dl>${gewonnen?`<p class="st">${'★'.repeat(st)}${'☆'.repeat(3-st)}</p>`:''}<p class="oordeel">${oordeel}</p>${!gewonnen&&extra?`<p>${extra}</p>`:''}${gewonnen&&laatste?'<p>Dat was de laatste muur. Voorlopig: de bouwvakkers metselen al aan nieuwe.</p>':''}`;
  const door=gewonnen&&!laatste;$('eVerder').textContent=door?'Volgende muur':'Nog een keer';$('eVerder').onclick=()=>{geluidStart();start(door?i+1:i)};toonScherm('einde')}
 
 maatNemen();naarMenu();requestAnimationFrame(lus);

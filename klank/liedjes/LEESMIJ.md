@@ -21,6 +21,13 @@ De originele MIDI's staan in `bronnen/`. Wikimedia blokkeert de cloudserver vaak
 | entertainer.json | Mutopia: Scott Joplin, The Entertainer (`bronnen/entertainer-mutopia.mid`, eerste 110 s) | Publiek domein |
 | pineapple.json | Mutopia: Scott Joplin, Pineapple Rag (`bronnen/pineapple-rag-mutopia.mid`, eerste 110 s) | Publiek domein |
 | wallstreet.json | Mutopia: Scott Joplin, Wall Street Rag (`bronnen/wall-street-rag-mutopia.mid`, eerste 110 s) | Publiek domein |
+| bethena.json | Mutopia: Scott Joplin, Bethena (`bronnen/bethena-mutopia.mid`, eerste 110 s) | Publiek domein |
+| somethingdoing.json | Mutopia: Scott Joplin, Something Doing (`bronnen/somethingdoing-mutopia.mid`, eerste 110 s) | Publiek domein |
+| elite.json | Mutopia: Scott Joplin, Elite Syncopations (`bronnen/elite-mutopia.mid`, eerste 110 s) | Publiek domein |
+| strenuous.json | Mutopia: Scott Joplin, The Strenuous Life (`bronnen/strenuous-mutopia.mid`, eerste 110 s) | Publiek domein |
+| magnetic.json | Mutopia: Scott Joplin, Magnetic Rag (`bronnen/magnetic-mutopia.mid`, eerste 110 s) | Publiek domein |
+| breeze.json | Mutopia: Scott Joplin, A Breeze from Alabama (`bronnen/breeze-mutopia.mid`, eerste 110 s) | Publiek domein |
+| eugenia.json | Mutopia: Scott Joplin, Eugenia (`bronnen/eugenia-mutopia.mid`, eerste 110 s) | Publiek domein |
 
 Mutopia Project (www.mutopiaproject.org): vrije bladmuziek met MIDI, zoeken via `/cgibin/make-table.cgi?searchingfor=…` (staat sinds 8 dec in de toegestane
 hosts van de cloudomgeving). Alleen Publiek domein of CC BY gebruiken. De Canon van Pachelbel daar was alleen de baslijn (niet gebruikt); Carmen (Toreador)

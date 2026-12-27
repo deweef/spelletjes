@@ -22,7 +22,8 @@ drums onder die de noten volgen. Tijdens een liedje geven blokjes alleen zachte 
 van de geraakte blokjes. Marcel vroeg om top 2000-hits: ook als MIDI of pianoversie zijn die beschermd, dus niet op de openbare site.
 Wel: ragtime van Joplin (Mutopia, publiek domein) en andere oude stukken.
 
-Pilsje (The Entertainer) vond Marcel grappig: zo laten. De acht stukken die ook in Pizzabaas zitten wil hij vervangen hebben (nog doen; Bella ciao mag blijven, in de pianoversie).
+Pilsje (The Entertainer) vond Marcel grappig: zo laten. De acht stukken die ook in Pizzabaas zitten wil hij vervangen hebben: bos (Eugenia; de Donau begon te rustig en was geen piano), wc (Magnetic Rag) en kamerplant (A Breeze from Alabama)
+zijn gedaan; ork, slinger, kasteel en doolhof hebben nog een Pizzabaas-stuk.
 
 **Eigen muziek** (menu): de speler kiest zelf een .mid, die blijft in localStorage `breakthewall_eigen` op dat apparaat (`waar`: alle/level/uit).
 `js/midistijl.js` leest het bestand (`MidiStijl.lees`), `gm` koppelt General MIDI-instrumenten aan onze klanken, en `MidiStijl.omzetten(d, 'jazz'|'metal')`
@@ -38,14 +39,22 @@ downloadt ze ook niet: gratis MIDI's van hits zijn meestal zonder toestemming ge
 ## Moeilijkheid
 `val` bij een level = ongeveer zoveel dingen vallen er (level 1-5, na de test van Marcel: te makkelijk en te veel x3). Zonder `val` is het gul.
 
+`cap` = hoogste aantal ballen in dat level. De vuurbal brandt maar ±5% van de blokjes weg (`G.vuurOp`), anders was de ork in een zucht klaar (Marcel).
+
+## Levels met een eigen regel (`regel:'...'`, object `REGEL`: begin, stap, teken; klaar = `G.over=0`, af = `verloren()`)
+- **wasbak**: water stijgt in ±78 s (`r.w`), loopt sneller weg naarmate er meer prop weg is, bij 50% breekt de rest los. Vol = meteen af.
+- **bever**: bouwt elke 0,75 s een blokje terug; raak hem en hij is 3,5 s versuft. Bij 50% dambreuk.
+- **brood**: elke ±3,6 s (later 2,4) schuift er een rij brood naar beneden; voorbij de stippellijn = af. Bij 50% van de klem draait de machine weer.
+- **doel**: 12 goals, keeper volgt de dichtstbijzijnde bal en wordt trager per goal, soms buitenspel/VAR.
+`G.mens` = bewegende rechthoek waar ballen op stuiteren (bever, keeper).
+
 ## Techniek
 Vaste stapjes van 1/120 s (`stap`), sier apart (`sier`), blokjes op een eigen canvas (`mc`, per blokje bijgewerkt).
 `window.__test = { G, start, stap, sier, pak, los, teken, ... }`; met `window.__stop = 1` staat de spelklok stil voor een computerspeler.
 Computerspeler: meeste levels 30-90 s; slinger, wc en doolhof soms een paar minuten.
 
 ## Ideeën voor later
-- **Wasbak** (idee Marcel, uitwerken): kraan drupt, water stijgt, overstromen = af. Hoe meer prop weg, hoe meer het wegloopt; bij 50% gaat de rest vanzelf.
-  Zelfde soort: beverdam (bever bouwt terug), broodfabriek met storing, biertap, keeper met muurtje, festival (speaker weg = instrument weg), dixi op helling, vulkaan.
+- Meer met een eigen regel: biertap, festival (speaker weg = instrument weg), dixi op helling, vulkaan.
 - Eigen foto als level, eindeloze stand, scorebord, Afwasbeker (elke dag dezelfde muur, één poging).
 - Wildplasser (straal duwt ballen opzij), magneetvisser, rotonde, drol op de stoep.
 - Eindbazen: buurman met bladblazer (raak het snoer), de kater ("NIET ZO HARD"), frituurkoning, boswachter met zaklamp.
