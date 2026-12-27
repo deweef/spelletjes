@@ -164,7 +164,7 @@ function doek(cel,rijen){
 
 // ---------- de levels ----------
 const LEVELS=[
-{naam:'Proefmuurtje',id:'muurtje',muziek:{groot:11684,vast:true,f:'wallstreet',tel:1,snel:1.2,stijl:'piano',luid:1.9},cap:40,val:12,snel:300,tekst:'Rustig aan. Dit muurtje is van de stagiair.',maak(){const T=doek(20,10);
+{naam:'Proefmuurtje',id:'muurtje',muziek:{groot:11684,f:'wallstreet',tel:1,snel:1.2,stijl:'piano',luid:1.9},cap:40,val:12,snel:300,tekst:'Rustig aan. Dit muurtje is van de stagiair.',maak(){const T=doek(20,10);
   for(let j=2;j<10;j++)T.vak(0,j,20,1,'royglBcP'[j-2]);for(const x of[4,5,14,15])T.vak(x,5,1,2,'');return T}},
 {naam:'Pilsje',id:'pils',muziek:{groot:22084,f:'entertainer',tel:0.8333333,stijl:'piano',luid:1.9},cap:80,val:24,snel:305,meer:{bier:4},tekst:'Zonde. Dat was een vol glas.',maak(){const T=doek(10,35);
   T.rond(29,19,7,8,'c');T.rond(29,19,4,5,'');

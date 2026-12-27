@@ -4,7 +4,7 @@ De standaardmuziek van [Break the Wall](https://deweef.github.io/spelletjes/brea
 
 | Bestand | Level | Nummer | Van | Zo speelt onze band het | Licentie |
 |---|---|---|---|---|---|
-| [muziek level 1](https://deweef.github.io/spelletjes/muziek-per-level/muziek%20level%201.mid) | Proefmuurtje | Wall Street Rag (staat vast, zie onder; [origineel](https://deweef.github.io/spelletjes/midi/joplin-wall-street-rag.mid)) | Scott Joplin | kroegpiano | publiek domein |
+| [muziek level 1](https://deweef.github.io/spelletjes/muziek-per-level/muziek%20level%201.mid) | Proefmuurtje | Wall Street Rag | Scott Joplin | kroegpiano | publiek domein |
 | [muziek level 2](https://deweef.github.io/spelletjes/muziek-per-level/muziek%20level%202.mid) | Pilsje | The Entertainer | Scott Joplin | kroegpiano | publiek domein |
 | [muziek level 3](https://deweef.github.io/spelletjes/muziek-per-level/muziek%20level%203.mid) | Pizza met te veel salami | Bella ciao | volksliedje | kroegpiano | CC0 |
 | [muziek level 4](https://deweef.github.io/spelletjes/muziek-per-level/muziek%20level%204.mid) | Ork met een slecht humeur | In de hal van de bergkoning | Edvard Grieg | rockband | publiek domein |
@@ -33,5 +33,3 @@ Origineel terug? Haal het uit de map [midi](../midi/README.md) en geef het weer 
 
 **Deze map is openbaar.** Zet er alleen muziek in die vrij is of die je zelf verzonnen hebt. Bekende nummers zijn ook als zelf nagespeelde MIDI beschermd:
 laad die alleen op je eigen apparaat, in het spel bij **Muziek kiezen**.
-
-Level 1 staat vast: het spel speelt daar altijd *Wall Street Rag*, wat er ook in het bestand zit.
