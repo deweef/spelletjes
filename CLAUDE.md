@@ -74,7 +74,7 @@ Zelf horen kan Claude het niet: maak een proefopname (Playwright + `OfflineAudio
 en stuur die naar Marcel. Gebruikt in: Pizzabaas (`pizzabaas.html`), Break the Wall (`breakthewall.html`, met ook de stijl `piano`: alles op de vleugel; `js/midistijl.js` zet een MIDI om naar kroegpiano of metal).
 
 De vrije MIDI's zelf staan in `midi/` met een overzicht in `midi/README.md` (alleen vrije licenties; nieuw stuk = regel in de tabel met bron en licentie).
-`muziek-per-level/` = kopieën daarvan als `muziek level 1.mid` enz. voor Break the Wall; ander nummer bij een level? Draai `python3 extra/muziek_per_level.py`.
+`muziek-per-level/muziek level N.mid` hoort bij Break the Wall: Marcel vervangt daar zelf bestanden en het spel speelt ze dan (`uitMap`, zie `uitleg/breakthewall.md`). Nooit ongevraagd overschrijven.
 
 ## Online scorebord (voor alle spellen)
 Google Spreadsheet van Marcel met het Apps Script uit `extra/scorebord.gs` (web-app, voor alle spellen;

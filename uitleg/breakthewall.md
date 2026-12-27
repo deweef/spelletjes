@@ -33,6 +33,11 @@ Wel: ragtime van Joplin (Mutopia, publiek domein) en andere oude stukken.
 Pilsje (The Entertainer) vond Marcel grappig: zo laten. De acht stukken die ook in Pizzabaas zitten wil hij vervangen hebben: bos (Eugenia; de Donau begon te rustig en was geen piano), wc (Magnetic Rag) en kamerplant (A Breeze from Alabama)
 zijn gedaan; de ork houdt de Bergkoning (past goed, vindt Marcel); slinger en doolhof hebben nog een Pizzabaas-stuk.
 
+**Muziek per level voor iedereen** (wens Marcel, 28 dec): het spel haalt `muziek-per-level/muziek level N.mid` op (N = plaats in `LEVELS`). Is de bestandsgrootte gelijk aan `groot`
+bij het level, dan is het het origineel en speelt de eigen uitvoering uit `klank/liedjes/`; anders speelt de band het bestand zoals het is (`uitMap`). `vast:true` = niet naar de map kijken:
+level 1, omdat daar een beschermd nummer in is gezet (I'm Picky, Shaka Ponk); weghalen zodra daar weer een vrij of eigen nummer staat. Nieuw standaardnummer bij een level: MIDI erin kopiëren, `groot`
+aanpassen en de tabel in `muziek-per-level/README.md` bijwerken. Wisselt de volgorde van de levels, hernoem dan ook de bestanden.
+
 **Eigen muziek** (menu, knop "Muziek kiezen"): de speler kiest zelf een .mid, die blijft in localStorage `breakthewall_eigen` op dat apparaat (`waar`: alle/level/uit).
 `js/midistijl.js` leest het bestand (`MidiStijl.lees`), `gm` koppelt General MIDI-instrumenten aan onze klanken, en `MidiStijl.omzetten(d, 'jazz'|'metal'|'reggae')`
 schrijft er een nieuwe begeleiding omheen: melodie zoeken, per twee tellen het akkoord raden, daarna kroegpiano (stride) of metal (hakkende gitaren, dubbele basdrum).
