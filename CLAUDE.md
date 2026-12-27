@@ -73,6 +73,8 @@ is vanuit de cloud bereikbaar). Per stijl ±1-1,4 MB, alleen geladen als hij nod
 Zelf horen kan Claude het niet: maak een proefopname (Playwright + `OfflineAudioContext`, `Muziek.speel(off, …)`, `startRendering`, ffmpeg naar mp3)
 en stuur die naar Marcel. Gebruikt in: Pizzabaas (`pizzabaas.html`), Break the Wall (`breakthewall.html`, met ook de stijl `piano`: alles op de vleugel; `js/midistijl.js` zet een MIDI om naar kroegpiano of metal).
 
+De vrije MIDI's zelf staan in `midi/` met een overzicht in `midi/README.md` (alleen vrije licenties; nieuw stuk = regel in de tabel met bron en licentie).
+
 ## Online scorebord (voor alle spellen)
 Google Spreadsheet van Marcel met het Apps Script uit `extra/scorebord.gs` (web-app, voor alle spellen;
 `BORD_URL`). GET zonder parameters = top 10 per onderdeel en modus (JSON), `?actie=opslaan&naam&onderdeel&modus&score`
