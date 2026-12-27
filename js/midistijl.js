@@ -1,6 +1,6 @@
 // MIDI lezen en in een andere stijl zetten (27 dec, Break the Wall). Gebruikt samen met js/muziek.js (Muziek.speelMidi). Uitleg: uitleg/breakthewall.md
 //   const d = MidiStijl.lees(uint8array)            .mid -> { duur, tel (sec), maat (3|4), sporen: [{ naam, drum, ins, vol, hoog, noten: [[start, duur, midi, sterkte, tel, tellen]] }] }
-//   MidiStijl.omzetten(d, 'jazz' | 'metal', { tel, start, rondes })   tel/start alleen nodig bij de klank/liedjes/*.json (die kennen geen tellen)
+//   MidiStijl.omzetten(d, 'jazz' | 'metal' | 'reggae', { tel, start, rondes, tellen })   tel/start alleen nodig bij de klank/liedjes/*.json (die kennen geen tellen)
 const MidiStijl=(()=>{
 // General MIDI-instrument -> [ons instrument, volume]
 function gm(p){const P='acoustic_grand_piano',S='string_ensemble_1',g='acoustic_guitar_nylon';
@@ -29,7 +29,9 @@ function lees(b){ // Uint8Array -> { duur, sporen } voor Muziek.speelMidi; per k
 // 1. alles in tellen, 2. de melodie zoeken, 3. per twee tellen het akkoord raden, 4. daaromheen een nieuwe begeleiding schrijven
 function omzetten(d,stijl,o={}){
  const maat=d.maat||4,trager=(o.tel||d.tel||.5)>.62&&maat==4?2:1,tel=(o.tel||d.tel||.5)/trager,start=o.start||0; // langzaam genoteerd (zoals ragtime in zestienden): reken in halve tellen
- const sp=d.sporen.filter(s=>!s.drum&&s.noten.length).map(s=>({s,n:s.noten.map(a=>a[4]===undefined?{b:(a[0]-start)/tel,d:a[1]/tel,m:a[2]}:{b:a[4]*trager,d:a[5]*trager,m:a[2]}).sort((p,q)=>p.b-q.b||q.m-p.m)}));
+ const tl=o.tellen; // tellen = lijst met het tijdstip van elke tel, voor stukken die versnellen
+ const naarTel=t=>{if(!tl)return(t-start)/tel;let i=0,j=tl.length-1;while(i<j-1){const k=(i+j)>>1;if(tl[k]<=t)i=k;else j=k}return i+(t-tl[i])/(tl[j]-tl[i]||tel)};
+ const sp=d.sporen.filter(s=>!s.drum&&s.noten.length).map(s=>({s,n:s.noten.map(a=>a[4]===undefined?{b:naarTel(a[0]),d:naarTel(a[0]+a[1])-naarTel(a[0]),m:a[2]}:{b:a[4]*trager,d:a[5]*trager,m:a[2]}).sort((p,q)=>p.b-q.b||q.m-p.m)}));
  if(!sp.length)return d;
  for(const x of sp){const g=x.n.length,samen=x.n.filter((a,i)=>i&&Math.abs(a.b-x.n[i-1].b)<.03).length/g,hoog=x.n.reduce((q,a)=>q+a.m,0)/g;x.hoog=hoog;
   x.punt=Math.min(g,200)/200*2-samen*2.5-Math.abs(hoog-70)/12+(/vocal|voice|vox|zang|sing|melod/i.test(x.s.naam||'')?5:/lead|solo/i.test(x.s.naam||'')?2:0)-(hoog<52?4:0)}
@@ -67,6 +69,18 @@ function omzetten(d,stijl,o={}){
     else if(lang>=1){zet('r',t,.45,m,.95);if(hele)zet('r',t,.45,boven(n.b,3),.66);zet('r',t+.5,Math.min(.45,lang-.5),lang>1?m:boven(n.b+.5,3),.66)}
     else{zet('r',t,lang*.92,m,hele?.95:.82);if(hele)zet('r',t,lang*.92,q?m-12:boven(n.b,3),.62)}})}
   const P='acoustic_grand_piano';sporen=[{naam:'rechts',ins:P,vol:.36,noten:uit.r},{naam:'links',ins:P,vol:.3,noten:uit.l}];
+ }else if(stijl=='reggae'){ // slome tel, akkoord op de nahakken, basdrum pas op de derde tel (one drop), zangerige bas, melodie op de melodica (accordeon)
+  spb=klem(tel*1.35,.42,.54);uit.m=[];uit.a=[];uit.o=[];uit.b=[];uit.d=[];const zw=.62; // zw = luie achtsten
+  for(let q=0;q<rondes;q++){const T=q*L-begin,schuif=12*Math.round((72-gem)/12);
+   for(let b=begin;b<eind;b++){const a=bij(b),n=b-begin,i=n%4,t=b+T,r=tussen(a.r,31),ak=a.ts.map(x=>tussen(a.r+x,57)),bar=Math.floor(n/4);
+    if(i%2){for(const m of ak){zet('a',t,.2,m,.9);zet('o',t,.16,m,.7)}if(bar%4==3&&i==3)for(const[e,v]of[[.5,.4],[1,.22],[1.5,.12]])for(const m of ak)zet('a',t+e,.12,m,v)} // echo
+    zet('o',t+zw,.14,ak[1],.4);
+    const vijf=r+7>45?r-5:r+7,drie=r+a.ts[1];
+    if(i==0)zet('b',t,.85,r,1);else if(i==1)zet('b',t+zw,.3,vijf,.8);else if(i==2){zet('b',t,.55,r,.95);zet('b',t+zw,.3,drie,.8)}else zet('b',t+zw,.3,bar%2?vijf:r,.75);
+    if(i==2){zet('d',t,.1,36,1);zet('d',t,.1,38,.55)}zet('d',t,.05,42,i%2?.8:.5);zet('d',t+zw,.05,42,.4);
+    if(n==0||bar%8==7&&i==3)for(const[e,v]of[[0,.7],[.25,.5],[.5,.75],[.75,.9]])zet('d',t+e,.1,38,v)}
+   for(const n of mel){const heel=Math.floor(n.b),f=n.b-heel,plek=heel+(f==.5?zw:f>.5?.82:f),vo=n.b+n.d;zet('m',plek+T,Math.max(.2,Math.min(n.d,4)*.86),n.m+schuif,.9);if(n.d>=1.5)zet('m',plek+T+.06,Math.min(n.d,4)*.8,naast(n.m,n.b,3)+schuif,.5)}}
+  sporen=[{naam:'melodica',ins:'accordion',vol:.24,noten:uit.m},{naam:'gitaar',ins:'acoustic_guitar_nylon',vol:.3,noten:uit.a},{naam:'orgeltje',ins:'acoustic_grand_piano',vol:.15,noten:uit.o},{naam:'bas',ins:'electric_bass_pick',vol:.55,noten:uit.b},{naam:'drums',drum:true,noten:uit.d}];
  }else{ // metal: hakkende gitaren op de grondtoon, bas mee, dubbele basdrum, melodie als gitaarsolo
   spb=klem(tel/1.08,.3,.5);uit.g=[];uit.b=[];uit.s=[];uit.d=[];
   for(let q=0;q<rondes;q++){const T=q*L-begin,schuif=12*Math.round((71-gem)/12);
@@ -81,6 +95,6 @@ function omzetten(d,stijl,o={}){
   sporen=[{naam:'solo',ins:'overdriven_guitar',vol:.2,noten:uit.s},{naam:'gitaar',ins:'distortion_guitar',vol:.15,noten:uit.g},{naam:'bas',ins:'electric_bass_pick',vol:.36,noten:uit.b},{naam:'drums',drum:true,noten:uit.d}]}
  let nul=1e9;for(const s of sporen)for(const a of s.noten)nul=Math.min(nul,a[0]);
  for(const s of sporen){s.noten=s.noten.map(([b,du,m,v])=>[(b-nul)*spb,du*spb,m,v]).sort((p,q)=>p[0]-q[0]);s.hoog=s.noten.reduce((q,a)=>q+a[2],0)/(s.noten.length||1)}
- return{luid:stijl=='metal'?.7:2.1,duur:(L*rondes-nul)*spb,sporen,maat,akkoorden:akk.map(a=>['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'][a.r]+(a.soort=='klein'?'m':a.soort=='zeven'?'7':''))}}
+ return{spb,luid:{metal:.7,reggae:.95}[stijl]||2.1,duur:(L*rondes-nul)*spb,sporen,maat,akkoorden:akk.map(a=>['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'][a.r]+(a.soort=='klein'?'m':a.soort=='zeven'?'7':''))}}
 return{lees,omzetten,gm}})();
 if(typeof module!='undefined')module.exports=MidiStijl;

@@ -6,8 +6,9 @@ Brick breaker met honderden mini-blokjes (27 dec, idee en naam van Marcel). Eén
 - Slepen met de duim (relatief, x1,25), loslaten = schieten. Muis: plankje volgt, klik = schieten. Pijltjes/A D, spatie, P = pauze.
 - Drie keer alle ballen kwijt = af. Sterren = 3 min het aantal keren kwijt. Drie keer af op een level = het volgende gaat toch open.
 - Dingen die vallen (`PU`): x3, +3, breed, vuurbal, vangnet, biertje (slingeren, "Hips!" wipt het plankje op, de bal die je dan raakt breekt door 7 blokjes),
+  Resterende tijd: balkjes linksonder, maar het biertje is een glas dat leegloopt en het jointje een joint die opbrandt (`tekenGlas`, `tekenJoint`, idee Marcel).
   ÷2 (pest, idee Marcel: helft van de ballen weg; valt alleen bij 12+ ballen, in levels zonder `val` bij 60+, niet in level 1),
-  kauwgom (plakken, loslaten = hagelschot, na 3,5 s vanzelf), bruine bonen (scheetwolk duwt ballen omhoog), jointje (halve snelheid, kleuren).
+  kauwgom (plakken, loslaten = hagelschot, na 3,5 s vanzelf), bruine bonen (scheetwolk duwt ballen omhoog), jointje (halve snelheid, kleuren, en de band speelt het lopende nummer tijdelijk als reggae: `wissel`, `reggaeKlaar`).
 - Lang niets geraakt (5-12 s): een bouwvakker gooit een hamer op een blokje (3x3 weg) en geeft bij weinig ballen iets extra's.
 - Bouwvakkers Ko en Bea op de muur, teksten in `ZEG`. Na elk level een bouwinspectierapport.
 - Opslag: `breakthewall_stand:<naam>` (sterren, tijd, open, mis), `breakthewall_geluid` (2 muziek, 1 blokjesorkest, 0 uit).
@@ -27,10 +28,12 @@ Pilsje (The Entertainer) vond Marcel grappig: zo laten. De acht stukken die ook 
 zijn gedaan; de ork houdt de Bergkoning (past goed, vindt Marcel); slinger en doolhof hebben nog een Pizzabaas-stuk.
 
 **Eigen muziek** (menu, knop "Muziek kiezen"): de speler kiest zelf een .mid, die blijft in localStorage `breakthewall_eigen` op dat apparaat (`waar`: alle/level/uit).
-`js/midistijl.js` leest het bestand (`MidiStijl.lees`), `gm` koppelt General MIDI-instrumenten aan onze klanken, en `MidiStijl.omzetten(d, 'jazz'|'metal')`
+`js/midistijl.js` leest het bestand (`MidiStijl.lees`), `gm` koppelt General MIDI-instrumenten aan onze klanken, en `MidiStijl.omzetten(d, 'jazz'|'metal'|'reggae')`
 schrijft er een nieuwe begeleiding omheen: melodie zoeken, per twee tellen het akkoord raden, daarna kroegpiano (stride) of metal (hakkende gitaren, dubbele basdrum).
 De speler kiest de stijl per liedje. Er is dus geen script op een computer nodig. Beschermde hits (zoals Song 2) nooit in de repo zetten, en Claude zoekt of
 downloadt ze ook niet: gratis MIDI's van hits zijn meestal zonder toestemming gemaakt. Marcel laadt zelf een legaal gekocht bestand.
+
+`tel` bij `muziek` = lengte van een tel in het MIDI-bestand (nodig voor de reggaeversie); een nieuw nummer moet dat dus ook krijgen.
 
 **Pizza** (27 dec, Marcel): Bella ciao als snelle kroegpiano (`om:'jazz'`), omdat het een Italiaans nummer moest zijn. De elpee kreeg toen Pineapple Rag.
 
