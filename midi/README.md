@@ -41,6 +41,8 @@ Muziek die iedereen mag gebruiken. Een deel speelt mee in onze [spelletjes](http
 | [Ode an die Freude](https://deweef.github.io/spelletjes/midi/beethoven-ode-an-die-freude.mid) | Ludwig van Beethoven | Mutopia Project | publiek domein | Pizzabaas |
 | [Eine kleine Nachtmusik, deel 1](https://deweef.github.io/spelletjes/midi/mozart-eine-kleine-nachtmusik.mid) | Wolfgang Amadeus Mozart | Mutopia Project | publiek domein | Pizzabaas |
 
+Per level gesorteerd: [muziek per level](../muziek-per-level/README.md) (Break the Wall).
+
 ## Eigen nummer
 
 - [Slopen!](https://deweef.github.io/spelletjes/midi/slopen-eigen-nummer.mid), van onszelf, te horen in Break the Wall bij Kasteel Knoeperd (gemaakt met `extra/maak_slopen.py`).
