@@ -13,7 +13,7 @@ bedenk dat de site openbaar is.
   uit `spellen.json`; alle andere bestanden (zoals de JS en modellen van Orkenstorm 3D) worden bewaard
   zodra ze een keer met internet geladen zijn. Niet aanpassen tenzij nodig.
 - Elk 2D-spel is één los HTML-bestand in de hoofdmap (kasteelsprong, koekjesschuiver, kikkersprong,
-  skirun, piratenbluf, orkenstorm, fladderfeest, pixelpikkers, hobbelrace, blokken). Laat die ongemoeid tenzij erom gevraagd wordt.
+  skirun, piratenbluf, orkenstorm, fladderfeest, pixelpikkers, hobbelrace, blokken, breakthewall). Laat die ongemoeid tenzij erom gevraagd wordt.
 - Elk spel heeft een eigen uitlegbestand met de details. **Lees dat eerst als je aan dat spel werkt** (en werk het bij):
   | Spel | Uitleg | Plan / open punten |
   |---|---|---|
@@ -21,6 +21,7 @@ bedenk dat de site openbaar is.
   | Fotopuzzel | `uitleg/fotopuzzel.md` | |
   | Pixelpikkers | `uitleg/pixelpikkers.md` | |
   | Hobbelrace | `uitleg/hobbelrace.md` | |
+  | Break the Wall | `uitleg/breakthewall.md` | (zelfde bestand) |
   | Noppenschuif (`blokken.html`) | | `blokken/PLAN.md` |
   | Zoekplaatje | `zoek/CLAUDE.md` | `zoek/IDEEEN.md` |
   | Pizzabaas | `pizza/CLAUDE.md` | `pizza/PLAN.md` |
@@ -70,7 +71,7 @@ Een lied is gewoon een notenlijst `{ noten: 'E4:1 A4:1 -:2 …', bas: 'A2:8 …'
 noem hem in het spel, zie `klank/LEESMIJ.md`); een nieuw instrument toevoegen met `extra/klank_knip.py` (download staat erin; raw.githubusercontent.com
 is vanuit de cloud bereikbaar). Per stijl ±1-1,4 MB, alleen geladen als hij nodig is; de service worker bewaart ze daarna offline.
 Zelf horen kan Claude het niet: maak een proefopname (Playwright + `OfflineAudioContext`, `Muziek.speel(off, …)`, `startRendering`, ffmpeg naar mp3)
-en stuur die naar Marcel. Gebruikt in: Pizzabaas (`pizzabaas.html`).
+en stuur die naar Marcel. Gebruikt in: Pizzabaas (`pizzabaas.html`), Break the Wall (`breakthewall.html`, met ook de stijl `piano`: alles op de vleugel).
 
 ## Online scorebord (voor alle spellen)
 Google Spreadsheet van Marcel met het Apps Script uit `extra/scorebord.gs` (web-app, voor alle spellen;

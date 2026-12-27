@@ -126,5 +126,13 @@
     "plaatje": "blokken.jpg",
     "stand": "staand",
     "concept": true
+  },
+  {
+    "naam": "Break the Wall",
+    "omschrijving": "Sloop de muur! Begin met één bal en eindig met honderden. Met biertjes (hips!), kauwgom en bruine bonen, een draaiende elpee, een verstopte wc, piano en rock, en twee bouwvakkers die vooral koffie drinken. Al 11 levels.",
+    "bestand": "breakthewall.html",
+    "plaatje": "breakthewall.jpg",
+    "stand": "staand",
+    "concept": true
   }
 ]

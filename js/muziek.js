@@ -14,6 +14,7 @@ const Muziek = (() => {
     rock: { mel: 'overdriven_guitar', bas: 'electric_bass_pick', akk: 'distortion_guitar', soort: 'rock' },
     volks: { mel: 'clarinet', bas: 'tuba', akk: 'accordion', soort: 'volks' },
     klassiek: { mel: 'violin', bas: 'cello', akk: 'acoustic_grand_piano', pad: 'string_ensemble_1', soort: 'klassiek' },
+    piano: { mel: 'acoustic_grand_piano', bas: 'acoustic_grand_piano', akk: 'acoustic_grand_piano', soort: 'klassiek' }, // alles op de vleugel (27 dec, Break the Wall)
     effecten: { fx: ['tubular_bells', 'glockenspiel', 'applause', 'telephone_ring'] },
   };
   const echt = (i) => i == 'mandoline' ? 'acoustic_guitar_nylon' : i; // mandoline = de nylongitaar, getokkeld (tremolo)
@@ -131,6 +132,7 @@ const Muziek = (() => {
     rock: { tweede: 'overdriven_guitar', akk: 'distortion_guitar', bas: 'electric_bass_pick' },
     volks: { tweede: 'accordion', akk: 'accordion', bas: 'tuba' },
     klassiek: { tweede: 'cello', akk: 'acoustic_grand_piano', bas: 'cello', pad: 'string_ensemble_1' },
+    piano: { tweede: 'acoustic_grand_piano' },
   };
   const liedjes = {};
   const laadLied = (url) => liedjes[url] || (liedjes[url] = fetch(BASIS + url).then((r) => r.json()).catch(() => { delete liedjes[url]; return null; }));
@@ -149,7 +151,7 @@ const Muziek = (() => {
     const solo = lead || (S.leads ? S.leads[Math.floor(Math.random() * S.leads.length)] : S.mel); speel.laatste = solo;
     const rol = rollen(data), sterk = { solo: 0.42, tweede: 0.34, akk: 0.13, bas: 0.42, drum: 0.3 };
     let vs = 0, vn = 0; for (const sp of data.sporen) for (const n of sp.noten) { vs += n[3]; vn++; } const vk = vn ? Math.min(2, 0.75 / Math.max(0.05, vs / vn)) : 1; // 22 nov: zachte bestanden (pianissimo) even hard maken als de rest
-    data.sporen.forEach((sp, i) => { const r = rol[i];
+    data.sporen.forEach((sp, i) => { const r = stijl == 'piano' && rol[i] != 'solo' && rol[i] != 'drum' ? 'tweede' : rol[i]; // piano: linkerhand blijft zoals geschreven
       for (const [st0, du0, m, v0] of sp.noten) { const v = Math.min(1, v0 * vk), t = t0 + st0 / snel, du = du0 / snel, vol = sterk[r] * (0.4 + 0.8 * v); if (max && st0 / snel > max) continue;
         if (r == 'drum') { slag(ctx, m == 35 || m == 36 ? 'kick' : m == 38 || m == 40 ? 'snare' : 'hihat', t, vol * (m < 37 ? 1.2 : 0.5), uit); continue; }
         let ins = r == 'solo' ? solo : R[r] || S.akk;
