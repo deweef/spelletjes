@@ -11,11 +11,17 @@ Brick breaker met honderden mini-blokjes (27 dec, idee en naam van Marcel). Eén
   kauwgom (plakken, loslaten = hagelschot, na 3,5 s vanzelf), bruine bonen (scheetwolk duwt ballen omhoog), jointje (halve snelheid, kleuren, en de band speelt het lopende nummer tijdelijk als reggae: `wissel`, `reggaeKlaar`).
 - Lang niets geraakt (5-12 s): een bouwvakker gooit een hamer op een blokje (3x3 weg) en geeft bij weinig ballen iets extra's.
 - Bouwvakkers Ko en Bea op de muur, teksten in `ZEG`. Na elk level een bouwinspectierapport.
+- **Gouden bal** (idee Marcel): valt één keer per level (`goudBij`: bij 30-60% of na 75 s), vangen = één bal extra in reserve, hoogstens drie (`G.kwijt` gaat tot -1).
+- **Wie speelt er?** Bij elk openen (`wieScherm`), zelfde namen als de startpagina (`spelers`, `speler`). Zonder naam spelen kan, dan niet op het scorebord.
+- **Scorebord:** snelste tijd per level via het gedeelde script, onderdeel `btw_tijd_<id>` (`id` in `LEVELS`: **nooit veranderen**, ook niet als de volgorde wijzigt), modus `gewoon`,
+  score in tienden van seconden. Na een gewonnen level een podium met de top 3 (`podium`); knop 🏆 in het menu toont alle levels. Geen internet: `breakthewall_snelst:<naam>` minus
+  `breakthewall_ingestuurd:<naam>` gaat de volgende keer mee (`stuurTijden`). Speeltijd: pauze en VAR tellen niet mee. **Vang in tests script.google.com altijd af met `route`**, anders komen er nepscores op het echte bord.
+  Nieuw level? Zet de naam ook in `BTW` in `scores/index.html`.
 - Opslag: `breakthewall_stand:<naam>` (sterren, tijd, open, mis), `breakthewall_geluid` (2 muziek, 1 blokjesorkest, 0 uit).
 
 ## Levels (`LEVELS`)
 `maak()` tekent op een raster (`doek(celmaat, rijen)`: `vak`, `rond`, `lijn`, `veel`, `mix`, `px`; kleurletters in `KL`, `#` = onbreekbaar).
-`meer` = vaker een bepaald ding, `spoel` = als alle `stop`-blokjes (de prop) weg zijn spoelt alles door, `draai` = de muur draait rond (200,200)
+`meer` = vaker een bepaald ding, `spoel` = als alle `stop`-blokjes (de prop) weg zijn spoelt alles door, `zeker` = dit ding valt er na 25 s zeker een keer (elpee: jointje), `draai` = de muur draait rond (200,200)
 (elpee; `draaiStap` botst in het gedraaide raster). Elpee was een wens van Marcel.
 
 ## Muziek

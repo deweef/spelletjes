@@ -6,11 +6,13 @@
 <title>Break the Wall</title>
 <meta name="theme-color" content="#121216">
 <style>
+input{-webkit-user-select:text;user-select:text}
 html,body{margin:0;height:100%;background:#121216;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 canvas{display:block;position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 .terug{position:fixed;z-index:30;top:calc(5px + env(safe-area-inset-top));left:calc(7px + env(safe-area-inset-left));width:34px;height:34px;box-sizing:border-box;border-radius:50%;background:rgba(0,0,0,.45);border:1.5px solid rgba(255,255,255,.75);color:#fff;font:bold 20px/28px Georgia,serif;text-align:center;text-decoration:none}
 .scherm{position:fixed;inset:0;z-index:20;overflow:auto;padding:calc(48px + env(safe-area-inset-top)) 16px calc(26px + env(safe-area-inset-bottom));box-sizing:border-box;text-align:center;color:#fff;background:rgba(14,14,18,.82)}
 .scherm[hidden]{display:none}
+#einde{background:rgba(14,14,18,.93)}
 #menu{background:linear-gradient(rgba(18,14,16,.35),rgba(18,14,16,.85)),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='48'%3E%3Crect width='72' height='48' fill='%232b1710'/%3E%3Cg fill='%23a4482a'%3E%3Crect x='2' y='2' width='68' height='20'/%3E%3Crect x='-34' y='26' width='68' height='20'/%3E%3Crect x='38' y='26' width='68' height='20'/%3E%3C/g%3E%3C/svg%3E")}
 h1{margin:4px 0 0;font-size:clamp(38px,12vw,60px);line-height:.95;font-weight:900;letter-spacing:-1px;color:#ffb05c;text-transform:uppercase;text-shadow:0 4px 0 #7a2f12,0 8px 14px rgba(0,0,0,.5)}
 .scherm p{max-width:400px;margin:12px auto;line-height:1.4;font-size:16px}
@@ -31,6 +33,26 @@ h1{margin:4px 0 0;font-size:clamp(38px,12vw,60px);line-height:.95;font-weight:90
 .lied b{display:block;overflow-wrap:anywhere}
 .lied small{display:block;margin:3px 0 8px;opacity:.8;font-size:13px}
 .lied select{font:inherit;font-size:16px;width:100%;box-sizing:border-box;padding:9px;border-radius:8px;background:#fff;color:#1d1a20;border:0;margin-bottom:4px}
+.namen{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:420px;margin:18px auto}
+.namen button{font:inherit;font-weight:800;font-size:19px;color:#fff;background:#211d22;border:2px solid #54434a;border-radius:10px;padding:12px 20px;min-height:50px;cursor:pointer}
+.namen button.nu{border-color:#ff8a4c;background:#4a2516}
+#nForm{display:flex;gap:8px;max-width:360px;margin:16px auto;align-items:center}
+#nVeld{flex:1;min-width:0;font:inherit;font-size:18px;padding:12px;border:0;border-radius:10px;background:#fff;color:#1d1a20}
+#podium{max-width:340px;margin:0 auto}
+#podium h2{margin:0 0 4px;font-size:18px;color:#ffc928}
+.trap{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;align-items:end;height:128px}
+.trap div{border-radius:8px 8px 0 0;background:#8d4a2c;color:#fff;padding:5px 4px 0;box-sizing:border-box;font-size:14px;line-height:1.2;position:relative;animation:op .5s cubic-bezier(.3,1.5,.6,1) backwards}
+.trap b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}
+.trap .p1{height:122px;background:#c98a12;animation-delay:.7s}.trap .p2{height:96px;background:#6f737c;animation-delay:.4s}.trap .p3{height:76px;animation-delay:.1s}
+.trap .leeg{opacity:.35}.trap .ik{outline:3px solid #fff;outline-offset:-3px}
+.trap i{font-style:normal;font-size:24px;line-height:1.1;display:block}
+@keyframes op{from{transform:translateY(130px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.trap div{animation:none}}
+#podium p{margin:7px auto 0;font-size:15px}
+.stand{max-width:400px;margin:10px auto;text-align:left;background:#211d22;border-radius:10px;padding:10px 14px}
+.stand h3{margin:0 0 4px;font-size:16px;color:#ffb05c}
+.stand div{display:flex;gap:8px;padding:3px 0;font-size:16px}.stand div span{flex:1;overflow:hidden;text-overflow:ellipsis}.stand div b{font-variant-numeric:tabular-nums}
+.stand .ik{color:#ffc928}
 .rapport{max-width:340px;margin:10px auto 14px;background:#f6f0dc;color:#2b2620;border-radius:4px;padding:16px 18px;text-align:left;box-shadow:0 8px 24px rgba(0,0,0,.5)}
 .rapport h2{margin:0 0 8px;font-size:21px;border-bottom:2px solid #2b2620;padding-bottom:8px}
 .rapport dl{display:grid;grid-template-columns:1fr auto;gap:5px 10px;margin:0;font-size:16px}
@@ -44,11 +66,29 @@ h1{margin:4px 0 0;font-size:clamp(38px,12vw,60px);line-height:.95;font-weight:90
 <div id="veilig" style="position:fixed;visibility:hidden;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)"></div>
 <a class="terug" id="terug" href="./" aria-label="Terug">‹</a>
 
+<div class="scherm" id="wie" hidden>
+  <h1>Break<br>the Wall</h1>
+  <h2 style="margin:26px 0 0">Wie speelt er?</h2>
+  <div class="namen" id="nLijst"></div>
+  <form id="nForm"><input id="nVeld" maxlength="16" placeholder="Nieuwe naam" aria-label="Nieuwe naam" autocomplete="off"><button class="knop klein">Spelen</button></form>
+  <p style="font-size:14px;opacity:.85">Je naam en je snelste tijden komen op het scorebord, en dat kan iedereen zien. Een bijnaam is dus prima.</p>
+  <button class="knop grijs klein" id="nZonder">Zonder naam spelen</button>
+</div>
+
+<div class="scherm" id="bord" hidden>
+  <h2>Snelste slopers</h2>
+  <p id="bMelding" role="status"></p>
+  <div id="bLijst"></div>
+  <button class="knop" id="bTerug">Terug</button>
+</div>
+
 <div class="scherm" id="menu">
   <h1>Break<br>the Wall</h1>
   <p id="mHoi">Sloop de muur. Begin met één bal en eindig met honderden.</p>
   <button class="knop" id="mStart">Slopen!</button>
   <div class="raster" id="levels"></div>
+  <button class="knop grijs klein" id="mBord">🏆 Scorebord</button>
+  <button class="knop grijs klein" id="mWie">Andere speler</button>
   <button class="knop grijs klein" id="mUitleg">Wat valt er naar beneden?</button>
   <button class="knop grijs klein" id="mGeluid"></button>
   <button class="knop grijs klein" id="mEigen">Muziek kiezen</button>
@@ -79,6 +119,7 @@ h1{margin:4px 0 0;font-size:clamp(38px,12vw,60px);line-height:.95;font-weight:90
 </div>
 
 <div class="scherm" id="einde" hidden>
+  <div id="podium"></div>
   <div class="rapport" id="rapport"></div>
   <button class="knop" id="eVerder"></button>
   <button class="knop grijs" id="eMenu">Menu</button>
@@ -91,11 +132,11 @@ h1{margin:4px 0 0;font-size:clamp(38px,12vw,60px);line-height:.95;font-weight:90
 const $=id=>document.getElementById(id);
 // ---------- opslag per speler ----------
 const opslag={lees(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},zet(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-const speler=opslag.lees('speler','');
-const SL='breakthewall_stand'+(speler?':'+speler:'');
-let stand={sterren:[],tijd:[],open:1,mis:[]};
-try{Object.assign(stand,JSON.parse(opslag.lees(SL,'{}'))||{})}catch(e){}
-const bewaar=()=>opslag.zet(SL,JSON.stringify(stand));
+let speler=opslag.lees('speler',''),stand;
+const leesJson=(k,d)=>{try{return JSON.parse(opslag.lees(k,''))||d}catch(e){return d}},SL=()=>'breakthewall_stand'+(speler?':'+speler:'');
+function laadStand(){stand=Object.assign({sterren:[],tijd:[],open:1,mis:[]},leesJson(SL(),null)||leesJson('breakthewall_stand',{}))}
+laadStand();
+const bewaar=()=>opslag.zet(SL(),JSON.stringify(stand));
 let geluid=+opslag.lees('breakthewall_geluid','2'); // 2 = liedje + effecten, 1 = blokjesorkest + effecten, 0 = stil
 const metMuziek=()=>geluid==2&&typeof Muziek!='undefined';
 
@@ -123,42 +164,42 @@ function doek(cel,rijen){
 
 // ---------- de levels ----------
 const LEVELS=[
-{naam:'Proefmuurtje',muziek:{f:'wallstreet',tel:1,snel:1.2,stijl:'piano',luid:1.9},cap:40,val:12,snel:300,tekst:'Rustig aan. Dit muurtje is van de stagiair.',maak(){const T=doek(20,10);
+{naam:'Proefmuurtje',id:'muurtje',muziek:{f:'wallstreet',tel:1,snel:1.2,stijl:'piano',luid:1.9},cap:40,val:12,snel:300,tekst:'Rustig aan. Dit muurtje is van de stagiair.',maak(){const T=doek(20,10);
   for(let j=2;j<10;j++)T.vak(0,j,20,1,'royglBcP'[j-2]);for(const x of[4,5,14,15])T.vak(x,5,1,2,'');return T}},
-{naam:'Pilsje',muziek:{f:'entertainer',tel:0.8333333,stijl:'piano',luid:1.9},cap:80,val:24,snel:305,meer:{bier:4},tekst:'Zonde. Dat was een vol glas.',maak(){const T=doek(10,35);
+{naam:'Pilsje',id:'pils',muziek:{f:'entertainer',tel:0.8333333,stijl:'piano',luid:1.9},cap:80,val:24,snel:305,meer:{bier:4},tekst:'Zonde. Dat was een vol glas.',maak(){const T=doek(10,35);
   T.rond(29,19,7,8,'c');T.rond(29,19,4,5,'');
   T.vak(9,7,20,26,'c');T.vak(11,9,16,22,'y');T.vak(13,12,1,17,'o');T.vak(18,12,1,17,'o');T.vak(23,12,1,17,'o');
   for(const[x,y]of[[15,17],[20,22],[25,15],[16,27],[21,13],[25,26]])T.px(x,y,'w');
   T.rond(11,7,4,3.5,'w');T.rond(17,5,5,4,'w');T.rond(23,6,4.5,4,'w');T.rond(27,8,3,3,'w');T.vak(10,8,17,3,'w');T.vak(12,11,2,3,'w');T.vak(20,11,3,2,'w');return T}},
-{naam:'Pizza met te veel salami',muziek:{f:'bellaciao',stijl:'piano',om:'jazz',tel:.5,start:.875,luid:2.1},cap:90,val:32,snel:308,tekst:'Ananas? Dan loopt de pianist weg.',maak(){const T=doek(10,36);
+{naam:'Pizza met te veel salami',id:'pizza',muziek:{f:'bellaciao',stijl:'piano',om:'jazz',tel:.5,start:.875,luid:2.1},cap:90,val:32,snel:308,tekst:'Ananas? Dan loopt de pianist weg.',maak(){const T=doek(10,36);
   T.rond(20,18,17,17,'b');T.rond(20,18,15.5,15.5,'e');T.rond(20,18,14.3,14.3,'y');
   for(const[x,y]of[[13,11],[24,9],[29,17],[20,18],[11,20],[17,27],[26,26]]){T.rond(x,y,3,3,'r');T.px(x-1,y-1,'s');T.px(x+1,y,'s')}
   for(const[x,y]of[[18,12],[8,16],[24,14],[15,23],[23,22],[31,22],[21,30],[18,6]])T.vak(x,y,2,1,'g');
   for(const[x,y]of[[28,12],[16,15],[25,19],[12,25],[21,24]])T.px(x,y,'k');return T}},
-{naam:'Ork met een slecht humeur',muziek:{f:'bergkoning',tel:0.5,stijl:'rock',drum:.5,snel:1.05,luid:1.1},cap:70,val:27,snel:312,tekst:'Die kijkt alsof we te vroeg begonnen zijn.',maak(){const T=doek(10,36);
+{naam:'Ork met een slecht humeur',id:'ork',muziek:{f:'bergkoning',tel:0.5,stijl:'rock',drum:.5,snel:1.05,luid:1.1},cap:70,val:27,snel:312,tekst:'Die kijkt alsof we te vroeg begonnen zijn.',maak(){const T=doek(10,36);
   T.veel([[8,12],[0,7],[3,17],[9,20]],'G');T.veel([[32,12],[40,7],[37,17],[31,20]],'G');
   T.rond(20,17,13,15,'g');T.rond(20,26,11,8,'g');T.vak(17,0,6,5,'k');T.vak(18,2,4,4,'P');
   T.lijn(10,10,18,14,2.4,'G');T.lijn(30,10,22,14,2.4,'G');
   T.vak(12,15,5,3,'w');T.vak(23,15,5,3,'w');T.vak(14,15,2,3,'r');T.vak(24,15,2,3,'r');
   T.rond(20,21,3.5,2.5,'G');T.px(18,21,'k');T.px(21,21,'k');
   T.vak(12,26,16,4,'k');T.vak(13,23,2,5,'w');T.vak(25,23,2,5,'w');T.vak(17,28,2,2,'w');T.vak(21,28,2,2,'w');T.vak(14,33,12,1,'G');return T}},
-{naam:'Even het bos in',muziek:{f:'eugenia',tel:0.8823529,snel:1.15,stijl:'piano',luid:1.9},cap:90,val:30,snel:312,tekst:'Kijk even de andere kant op, joh.',maak(){const T=doek(10,37);
+{naam:'Even het bos in',id:'bos',muziek:{f:'eugenia',tel:0.8823529,snel:1.15,stijl:'piano',luid:1.9},cap:90,val:30,snel:312,tekst:'Kijk even de andere kant op, joh.',maak(){const T=doek(10,37);
   T.vak(0,34,40,3,'G');for(let i=0;i<40;i+=3)T.px(i,33,'g');
   T.vak(28,12,6,22,'b');T.vak(30,12,1,20,'d');T.vak(32,16,1,16,'d');T.rond(31,8,9,8,'G');T.rond(26,10,5,5,'g');T.rond(35,6,4,4,'g');T.rond(29,4,4,3,'l');
   T.rond(10,11,3.2,3.4,'p');T.vak(7,7,6,3,'r');T.vak(12,9,3,1,'r');T.px(11,11,'k');T.vak(7,15,7,9,'B');T.lijn(12,17,15,22,2.2,'B');T.vak(14,22,2,1,'p');
   T.vak(7,24,3,8,'k');T.vak(11,24,3,8,'k');T.vak(7,32,4,2,'d');T.vak(11,32,4,2,'d');
   for(let i=0;i<=11;i++){const y=22.5+Math.pow(i/11,2)*10-Math.sin(i/11*3.1)*2.5;T.px(16+i,y,'y');T.px(16+i,y+1,'y')}
   T.vak(22,33,7,1,'y');return T}},
-{naam:'Elpee van opa',muziek:{f:'pineapple',tel:0.6,stijl:'piano',luid:1.9},cap:120,val:42,snel:308,draai:.55,tekst:'Niet met je vingers aan de groeven!',maak(){const T=doek(10,40);
+{naam:'Elpee van opa',id:'elpee',muziek:{f:'pineapple',tel:0.6,stijl:'piano',luid:1.9},cap:120,val:42,snel:308,draai:.55,meer:{joint:2},zeker:'joint',tekst:'Niet met je vingers aan de groeven!',maak(){const T=doek(10,40);
   for(let j=0;j<40;j++)for(let i=0;i<40;i++){const dx=i+.5-20,dy=j+.5-20,d=Math.hypot(dx,dy),h=Math.atan2(dy,dx);if(d>18.4)continue;
    const glans=Math.abs(((h+Math.PI*2)%Math.PI)-.8)<.16,ring=(d|0)==13||(d|0)==9;T.px(i,j,d<1.5?'#':d<2.4?'w':d<6.2?(dy<-2.6?'y':d>5.2?'o':'r'):ring?'k':glans?'h':(d|0)%2?'z':'k')}
   T.vak(17,22,6,1,'w');T.vak(18,24,4,1,'w');T.vak(17,16,6,1,'r');return T}},
-{naam:'De slinger',muziek:{f:'napolitaans',tel:0.8333333,stijl:'volks'},snel:310,tekst:'Grijs gaat niet stuk. Heb ik ook thuis geprobeerd.',maak(){const T=doek(10,35);
+{naam:'De slinger',id:'slinger',muziek:{f:'napolitaans',tel:0.8333333,stijl:'volks'},snel:310,tekst:'Grijs gaat niet stuk. Heb ik ook thuis geprobeerd.',maak(){const T=doek(10,35);
   const ks=['r','P','B','g'];
   for(let b=0;b<4;b++){T.mix(0,b*9,40,7,[ks[b],ks[b],'o','a']);}
   T.vak(0,7,20,1,'#');T.vak(20,16,20,1,'#');T.vak(0,25,20,1,'#');
   T.vak(20,7,20,2,'');T.vak(0,16,20,2,'');T.vak(20,25,20,2,'');return T}},
-{naam:'De verstopte wc',muziek:{f:'magnetic',tel:1,snel:1.7,stijl:'piano',luid:1.9},snel:310,meer:{bonen:3},spoel:true,tekst:'Wie heeft hier zitten knoeien? Prop eruit, dan spoelt het vanzelf.',maak(){const T=doek(10,39);T.vak(1,37,22,2,'c');T.vak(33,37,6,2,'c');
+{naam:'De verstopte wc',id:'wc',muziek:{f:'magnetic',tel:1,snel:1.7,stijl:'piano',luid:1.9},snel:310,meer:{bonen:3},spoel:true,tekst:'Wie heeft hier zitten knoeien? Prop eruit, dan spoelt het vanzelf.',maak(){const T=doek(10,39);T.vak(1,37,22,2,'c');T.vak(33,37,6,2,'c');
   for(let j=0;j<34;j+=3)for(let i=(j%2)*2;i<40;i+=4)T.vak(i,j,2,1,'c');
   // pot en zwanenhals van onbreekbaar porselein
   const bak=[[5,5],[27,5],[20,17],[20,20],[13,20],[13,17]];
@@ -169,19 +210,19 @@ const LEVELS=[
   T.vak(31,0,9,11,'w');T.vak(33,2,5,1,'c');T.vak(38,3,2,2,'y');T.vak(3,3,26,2,'w');
   T.stop(13,20,8,9,'d');for(const[x,y]of[[14,22],[17,24],[19,21],[15,25]]){T.px(x,y,'b');T.prop[y*40+x]=1}
   T.vak(24,33,8,3,'b');T.vak(26,21,6,2,'b');return T}},
-{naam:'Oma’s kamerplant',muziek:{f:'breeze',tel:0.7317073,stijl:'piano',luid:1.9},cap:150,val:40,snel:315,meer:{joint:6},tekst:'Oma zegt dat het voor haar knieën is.',maak(){const T=doek(8,46);
+{naam:'Oma’s kamerplant',id:'plant',muziek:{f:'breeze',tel:0.7317073,stijl:'piano',luid:1.9},cap:150,val:40,snel:315,meer:{joint:6},tekst:'Oma zegt dat het voor haar knieën is.',maak(){const T=doek(8,46);
   const blad=(h,l,b)=>{const x0=25,y0=29,dx=Math.sin(h),dy=-Math.cos(h);for(let t=0;t<=l;t+=.4){const f=t/l,br=b*Math.sin(Math.PI*Math.pow(f,.75))*(1+.28*((t|0)%3==0?1:-.3));for(let s=-br;s<=br;s+=.4)T.px(x0+dx*t-dy*s,y0+dy*t+dx*s,Math.abs(s)<.5?'l':((t|0)%3==0?'G':'g'))}};
   blad(-1.75,13,1.7);blad(1.75,13,1.7);blad(-1.2,21,2.6);blad(1.2,21,2.6);blad(-.6,25,3);blad(.6,25,3);blad(0,28,3.3);
   T.vak(24,28,2,8,'G');T.vak(15,35,20,3,'e');T.veel([[16,38],[34,38],[31,46],[19,46]],'r');T.vak(20,41,2,2,'w');T.vak(24,41,2,2,'w');T.vak(28,41,2,2,'w');
   T.vak(0,33,8,1,'#');T.vak(42,33,8,1,'#');T.vak(4,14,1,12,'#');T.vak(45,14,1,12,'#');return T}},
-{naam:'Kasteel Knoeperd',muziek:{f:'slopen',tel:0.4347826,stijl:'rock',luid:.75},snel:320,tekst:'Middeleeuws metselwerk. Geen vergunning gevonden.',maak(){const T=doek(8,46);
+{naam:'Kasteel Knoeperd',id:'kasteel',muziek:{f:'slopen',tel:0.4347826,stijl:'rock',luid:.75},snel:320,tekst:'Middeleeuws metselwerk. Geen vergunning gevonden.',maak(){const T=doek(8,46);
   for(const x of[0,40]){T.vak(x,6,10,38,'a');for(let i=0;i<10;i+=4)T.vak(x+i,3,2,3,'a',2);T.vak(x+3,13,4,6,'B');T.vak(x+3,27,4,6,'B')}
   T.vak(24,0,1,8,'d');T.vak(25,0,8,2,'r');T.vak(25,2,6,1,'r');
   T.vak(10,10,30,1,'#');T.vak(10,10,1,35,'#');T.vak(39,10,1,35,'#');T.vak(10,44,7,1,'#');T.vak(33,44,7,1,'#');T.vak(20,10,10,1,'');
   for(let i=11;i<39;i+=4)T.vak(i,7,2,2,'o');
   T.mix(11,11,28,13,['P','P','s','B']);T.vak(11,25,8,1,'#');T.vak(31,25,8,1,'#');T.mix(11,27,28,9,['o','y','a','e']);
   T.vak(20,38,10,2,'b');return T}},
-{naam:'Het doolhof',muziek:{f:'donder',tel:0.5,stijl:'rock',drum:.5},snel:320,tekst:'Hier is de vorige ploeg nooit meer uitgekomen.',maak(){const T=doek(8,49);T.mix(1,47,19,2,['o','e','a']);T.mix(30,47,19,2,['o','e','a']);
+{naam:'Het doolhof',id:'doolhof',muziek:{f:'donder',tel:0.5,stijl:'rock',drum:.5},snel:320,tekst:'Hier is de vorige ploeg nooit meer uitgekomen.',maak(){const T=doek(8,49);T.mix(1,47,19,2,['o','e','a']);T.mix(30,47,19,2,['o','e','a']);
   const ks=['o','o','e','a','d','d'];
   T.vak(0,45,50,1,'#');T.vak(20,5,1,41,'#');T.vak(29,5,1,41,'#');T.vak(21,45,8,1,'');
   T.mix(21,14,8,30,ks);
@@ -190,21 +231,21 @@ const LEVELS=[
    T.mix(m?31:6,7,13,2,ks);T.mix(m?31:6,12,13,2,ks);
    T.mix(m?30:0,17,20,27,ks)}
   T.mix(10,1,30,2,ks);return T}},
-{naam:'De wasbak',muziek:{f:'bethena',maat:3,tel:0.4,snel:1.15,stijl:'piano',luid:1.9},snel:310,val:15,cap:45,regel:'wasbak',tekst:'De kraan is stuk en de afvoer zit dicht. Schiet op!',maak(){const T=doek(10,38);
+{naam:'De wasbak',id:'wasbak',muziek:{f:'bethena',maat:3,tel:0.4,snel:1.15,stijl:'piano',luid:1.9},snel:310,val:15,cap:45,regel:'wasbak',tekst:'De kraan is stuk en de afvoer zit dicht. Schiet op!',maak(){const T=doek(10,38);
   T.veel([[1,11],[4,11],[7,23],[14,26],[14,37],[12,37],[12,28],[5,25]],'#');T.veel([[39,11],[36,11],[33,23],[26,26],[26,37],[28,37],[28,28],[35,25]],'#');
   T.stop(14,26,12,8,'d');for(let j=26;j<34;j++)for(let i=14;i<26;i++){const k=j*40+i;T.v[k]=LET.indexOf(kies(['d','d','b','k','G']))+1;T.hp[k]=1}
   T.vak(2,31,3,7,'g');T.vak(3,29,1,2,'w');T.vak(6,30,4,8,'B');T.vak(7,28,2,2,'r');T.vak(6,33,4,2,'w');T.vak(30,32,4,6,'y');T.vak(31,30,2,2,'o');T.vak(35,29,3,9,'s');T.vak(35,32,3,2,'w');return T}},
-{naam:'De beverdam',muziek:{f:'somethingdoing',tel:1,snel:1.3,stijl:'piano',luid:1.9},snel:312,val:26,cap:60,regel:'bever',tekst:'Zie je wel! Ik zei toch dat ik een bever zag.',maak(){const T=doek(10,30);
+{naam:'De beverdam',id:'bever',muziek:{f:'somethingdoing',tel:1,snel:1.3,stijl:'piano',luid:1.9},snel:312,val:26,cap:60,regel:'bever',tekst:'Zie je wel! Ik zei toch dat ik een bever zag.',maak(){const T=doek(10,30);
   for(let j=13;j<25;j++)for(let i=0;i<40;i++)T.px(i,j,(j-13)%3==2?'d':(i+(j/3|0)*5)%11==0?'a':(j%3?'b':'e'));
   for(const[x,y]of[[5,18],[17,21],[29,17],[36,22]])T.vak(x,y,3,2,'#');for(let i=0;i<40;i++)T.prop[13*40+i]=0;
   for(let k=13*40;k<25*40;k++)if(T.v[k]!=MUUR)T.prop[k]=1;
   T.vak(1,27,5,1,'g');T.vak(33,28,6,1,'g');T.vak(12,28,4,1,'G');return T}},
-{naam:'Storing in de broodfabriek',muziek:{f:'elite',tel:1,snel:1.2,stijl:'piano',luid:1.9},snel:315,val:40,cap:90,regel:'brood',tekst:'De klem zit vast en de bakker is met vakantie.',maak(){const T=doek(10,48);
+{naam:'Storing in de broodfabriek',id:'brood',muziek:{f:'elite',tel:1,snel:1.2,stijl:'piano',luid:1.9},snel:315,val:40,cap:90,regel:'brood',tekst:'De klem zit vast en de bakker is met vakantie.',maak(){const T=doek(10,48);
   T.vak(0,8,12,1,'#');T.vak(28,8,12,1,'#');T.vak(12,3,1,6,'#');T.vak(27,3,1,6,'#');
   T.vak(1,2,10,5,'c');T.vak(3,3,2,2,'w');T.vak(7,3,2,2,'w');T.vak(29,2,10,5,'c');T.vak(31,3,2,2,'r');T.vak(35,3,2,2,'g');
   T.stop(13,3,14,5,'r');for(let j=3;j<8;j++)for(let i=13;i<27;i++)if((i+j)%4<2)T.v[j*40+i]=LET.indexOf('y')+1;
   for(let q=0;q<12;q++)broodRij(T,9+q,11-q);return T}},
-{naam:'Het doel',muziek:{f:'strenuous',tel:1,snel:1.25,stijl:'piano',luid:1.9},snel:320,val:22,cap:40,regel:'doel',tekst:'Twaalf keer raak en we mogen naar de kantine.',maak(){const T=doek(10,34);
+{naam:'Het doel',id:'doel',muziek:{f:'strenuous',tel:1,snel:1.25,stijl:'piano',luid:1.9},snel:320,val:22,cap:40,regel:'doel',tekst:'Twaalf keer raak en we mogen naar de kantine.',maak(){const T=doek(10,34);
   T.vak(8,0,1,7,'#');T.vak(31,0,1,7,'#');
   for(let n=0;n<5;n++){const x=2+n*8-(n>2?-1:0),y=17+(n%2)*2,h=['p','b','p','d','p'][n];T.vak(x+1,y,3,1,['d','k','y','k','o'][n]);T.vak(x+1,y+1,3,2,h);T.vak(x,y+3,5,4,'B');T.vak(x+2,y+4,1,2,'w');T.vak(x+1,y+7,3,2,'w');T.vak(x+1,y+9,1,3,'c');T.vak(x+3,y+9,1,3,'c');T.vak(x+1,y+12,1,1,'k');T.vak(x+3,y+12,1,1,'k')}
   for(let i=0;i<40;i++)if(i<7||i>32)for(let j=0;j<9;j+=2)T.px(i,j,kies(['r','y','w','B','o']));return T}}
@@ -222,7 +263,8 @@ const PU={
  gom:{ic:'🫧',k:'#f58bb0',w:9,duur:13,naam:'Kauwgom',uit:'Ballen blijven plakken. Laat los en ze schieten allemaal tegelijk weg.'},
  bonen:{ic:'🫘',k:'#a5673a',w:9,duur:14,naam:'Bruine bonen',uit:'Elke stuiter geeft een scheet die ballen in de buurt omhoog blaast.'},
  half:{ic:'÷2',t:'÷2',k:'#2a1216',w:9,pest:true,naam:'Ballen ÷2',uit:'Ontwijken! De helft van je ballen is in één klap weg. Komt alleen als je er veel hebt.'},
- joint:{ic:'🌿',k:'#4fae4a',w:5,duur:10,naam:'Jointje',uit:'Alles gaat heel relaxed en kleurig, en de band speelt reggae.'}
+ joint:{ic:'🌿',k:'#4fae4a',w:5,duur:10,naam:'Jointje',uit:'Alles gaat heel relaxed en kleurig, en de band speelt reggae.'},
+ goud:{ic:'🟡',k:'#ffc928',w:0,naam:'Gouden bal',uit:'Komt één keer per level voorbij. Vang hem en je hebt een bal extra in reserve, tot hoogstens drie.'}
 };
 
 // ---------- wat de bouwvakkers zeggen ----------
@@ -235,6 +277,7 @@ const ZEG={
  bier:['Eén biertje kan toch wel?','Hij loopt nog. Bijna recht.'],
  joint:['Yeah man…','Ko, je helm zit achterstevoren.','Wat ruik ik?','Wooow, die muur… ademt.'],
  half:['Eerlijk delen, zei mijn moeder.','Wie heeft de helft meegenomen?!','Bezuinigingen. Het raakt ons allemaal.'],
+ goud:['Die gaat op de reservebank.','Goud! Niet doorvertellen aan de baas.','Eén extra. Van het huis.'],
  bonen:['Wie was dat?','Ramen open!','Ik deed niks. Nog niet.'],
  gom:['Dat krijg je nooit meer uit je broek.'],
  vuur:['Ho ho, brandblusser!'],
@@ -327,12 +370,13 @@ const mannen=[{x:92,naam:'Ko',duik:0,helm:'#ffd23f',trui:'#ff7a2f'},{x:316,naam:
 const praat={wie:0,tekst:'',t:0,rust:0};
 function zeg(soort,dwing){if(!dwing&&(praat.rust>0||praat.t>0))return;const l=Array.isArray(soort)?soort:ZEG[soort];let s=kies(l);if(s==praat.tekst&&l.length>1)s=kies(l);praat.tekst=s;praat.t=3.2;praat.rust=9;praat.wie=1-praat.wie}
 const aan=e=>(G.eff[e]||0)>0;
+const gedaan=()=>G.r.nodig?G.r.n/G.r.nodig:regel()?Math.min(1,kapot()*2):klem(1-G.over/(G.totaal||1),0,1); // hoe ver is dit level, 0-1
 
 function bal(x,y,h,extra){return Object.assign({x,y,vx:Math.sin(h),vy:-Math.cos(h),snel:1,door:0,plak:false,ox:0},extra)}
 function start(i){
  G.lv=i;const L=LEVELS[i];T=L.maak();G.totaal=0;G.prop=0;
  for(let k=0;k<T.v.length;k++)if(T.v[k]&&T.v[k]!=MUUR){G.totaal++;if(T.prop[k])G.prop++}
- Object.assign(G,{staat:'speel',hoek:0,ballen:[],vallend:[],deel:[],wolk:[],tekst:[],eff:{},px:200,doel:200,pb:76,wip:0,hips:3,over:G.totaal,tijd:0,stil:0,kwijt:0,stuiters:0,top:1,hamer:null,spoel:0,schud:0,klaarT:0,sindsDrop:0,mens:null,gast:null,gastT:9,gastN:0,r:{},oordeel:'',prop0:G.prop,vuurOp:0,gezien:{},plakT:0,los:[]});
+ Object.assign(G,{staat:'speel',hoek:0,ballen:[],vallend:[],deel:[],wolk:[],tekst:[],eff:{},px:200,doel:200,pb:76,wip:0,hips:3,over:G.totaal,tijd:0,stil:0,kwijt:0,stuiters:0,top:1,hamer:null,spoel:0,schud:0,klaarT:0,sindsDrop:0,mens:null,gast:null,gastT:9,gastN:0,r:{},oordeel:'',prop0:G.prop,vuurOp:0,zeker:false,goudBij:rnd(.3,.6),gezien:{},plakT:0,los:[]});
  if(L.regel)REGEL[L.regel].begin(G.r);
  wacht=[];nieuweBal();praat.t=0;praat.rust=0;zeg([L.tekst],true);praat.t=5;
  toonScherm(null);tekenMuur();vorige=0;speelLied()}
@@ -348,6 +392,7 @@ function pak(id){const p=PU[id];speel(p.pest?'weg':'pak');tekst(G.px,PY-34,p.naa
   if(G.ballen.length>90)zeg('veel')}
  if(id=='p3')for(const d of[-.45,0,.45])if(G.ballen.length<maxBal())G.ballen.push(bal(G.px,PY-R-1,d+rnd(-.08,.08)));
  if(id=='bier')G.hips=1.6;
+ if(id=='goud'){G.kwijt=Math.max(-1,G.kwijt-1);speel('win');G.goudT=1.2}
  if(id=='half'){let weg=Math.floor(G.ballen.length/2);G.schud=.35;G.ballen=G.ballen.filter((b,i)=>{if(b.plak||weg<=0||i%2==0)return true;weg--;if(G.deel.length<300)G.deel.push({x:b.x,y:b.y,vx:rnd(-40,40),vy:rnd(-60,20),t:rnd(.3,.6),k:'#ff6a5a',g:4});return false})}
  if(id=='vuur')G.vuurOp=Math.max(14,Math.round(G.totaal*.05)); // zoveel blokjes kan het vuur aan
  if(ZEG[id])zeg(id,true);
@@ -357,6 +402,7 @@ function laatVallen(x,y){const L=LEVELS[G.lv];G.sindsDrop++;
  const kans=(L.val?L.val*(G.tijd>120?2.5:1)/G.totaal:klem(60/G.totaal,.06,.2))*(G.ballen.length>150?.35:1); // val = ongeveer zoveel dingen vallen er in dit level; na 2 minuten guller
  const zeker=G.sindsDrop>(L.val?(G.ballen.length<3?12:2/kans):G.ballen.length<4?4:3/kans);
  if(G.vallend.length>=7||(!zeker&&Math.random()>kans))return;G.sindsDrop=0;
+ if(L.zeker&&!G.zeker&&G.tijd>25){G.zeker=true;if(L.zeker=='joint')reggaeKlaar();G.vallend.push({id:L.zeker,x:klem(x,16,W-16),y});return} // dit hoort bij het level: valt er zeker een keer
  let som=0;const ks=Object.keys(PU).map(id=>{let w=PU[id].w*((L.meer||{})[id]||1);if(id=='x3'||id=='p3'){if(G.ballen.length>150)w*=.25;else if(!L.val&&G.ballen.length<30)w*=2;else if(L.val&&id=='x3')w*=G.ballen.length<10?.6:.3}if(id=='half')w=G.lv==0||G.ballen.length<(L.val?12:60)||G.vallend.some(v=>v.id=='half')?0:G.ballen.length>60?w*2:w;if(aan(id))w*=.15;som+=w;return[id,w]});
  let r=Math.random()*som,id='x3';for(const[k,w]of ks){r-=w;if(r<=0){id=k;break}}
  if(id=='joint')reggaeKlaar(); // alvast laden terwijl hij valt
@@ -432,14 +478,15 @@ function stap(dt){ // één vast stapje van 1/120 s
  for(const b of G.ballen){if(b.plak){plakt=true;b.x=G.px+klem(b.ox,-G.pb/2,G.pb/2);b.y=py-R}else balStap(b,dt,py)}
  if(plakt&&!G.eerste){G.plakT+=dt;if(G.plakT>3.5)los()}
  if(G.ballen.some(b=>b.y>H+8)){G.ballen=G.ballen.filter(b=>b.y<=H+8)}
- for(const p of G.vallend){p.y+=92*dt;if(p.y>py-9&&p.y<py+18&&Math.abs(p.x-G.px)<G.pb/2+14){p.weg=true;pak(p.id)}else if(p.y>H+14)p.weg=true}
+ if(G.goudBij&&G.staat=='speel'&&!G.eerste&&(gedaan()>=G.goudBij||G.tijd>75)){G.goudBij=0;const a=rnd(60,340);G.vallend.push({id:'goud',x:a,x0:a,y:-10,t:0});zeg(['Daar! Een gouden bal!'],true)}
+ for(const p of G.vallend){if(p.id=='goud'){p.t+=dt;p.x=klem(p.x0+Math.sin(p.t*2)*46,16,W-16);p.y+=38*dt}p.y+=92*dt;if(p.y>py-9&&p.y<py+18&&Math.abs(p.x-G.px)<G.pb/2+14){p.weg=true;pak(p.id)}else if(p.y>H+14)p.weg=true}
  if(G.vallend.some(p=>p.weg))G.vallend=G.vallend.filter(p=>!p.weg);
  // lang niets geraakt? dan gooit een bouwvakker een hamer
  if(!G.hamer&&!plakt&&G.over>0&&G.stil>(G.over<=6?5:G.ballen.length<6?8:12)){const l=[];for(let i=0;i<T.v.length;i++)if(T.v[i]&&T.v[i]!=MUUR&&(!G.prop||T.prop[i]))l.push(i);
   if(l.length){const i=kies(l),m=mannen[kies([0,1])];G.hamer={i,x0:m.x,y0:-20,t:0};zeg('hamer',true)}}
  if(G.hamer){const h=G.hamer;h.t+=dt/.8;if(h.t>=1){G.hamer=null;speel('hamer');G.schud=.3;G.stil=0;if(G.ballen.length<10&&G.vallend.length<3){const[a,b]=plek(h.i);G.vallend.push({id:kies(['x3','p3']),x:klem(a,16,W-16),y:b})}const c=h.i%T.K,r=h.i/T.K|0;for(let y=r-1;y<=r+1;y++)for(let x=c-1;x<=c+1;x++)if(x>=0&&y>=0&&x<T.K&&y<T.rijen){const j=y*T.K+x;if(T.v[j]&&T.v[j]!=MUUR){T.hp[j]=1;sloop(j,true)}}}}
  if(G.over<=0&&G.staat=='speel'){G.staat='gewonnen';G.klaarT=G.spoel>0?3:1.7;if(!G.spoel){zeg('win',true)}speel('win')}
- else if(!G.ballen.length&&G.staat=='speel'&&!(G.r.weg||G.r.klaar)){speel('weg');G.kwijt++;G.eff={};G.vallend=[];if(G.kwijt>=3){G.staat='verloren';G.klaarT=1.3;zeg(['Tja.'],true)}else{zeg('weg',true);nieuweBal()}}}
+ else if(!G.ballen.length&&G.staat=='speel'&&!(G.r.weg||G.r.klaar)){speel('weg');G.kwijt++;G.eff={};G.vallend=G.vallend.filter(v=>v.id=='goud');if(G.kwijt>=3){G.staat='verloren';G.klaarT=1.3;zeg(['Tja.'],true)}else{zeg('weg',true);nieuweBal()}}}
 
 function sier(dt){ // alleen versiering
  liedLus();
@@ -517,12 +564,12 @@ function teken(t){
  // kop: levelnaam, aantal ballen, reserve
  x.textBaseline='middle';x.fillStyle='#fff';const ky=-STROOK-KOP/2+(OY>(KOP+STROOK)*S+10?-2:0);
  x.textAlign='left';x.font='700 14px '+letter;x.fillText((G.lv+1)+'. '+LEVELS[G.lv].naam,46,ky,204);
- x.textAlign='right';x.fillStyle='#ffb05c';x.fillText(G.ballen.length+(G.ballen.length==1?' bal':' ballen'),W-46,ky);
- for(let i=0;i<2;i++){x.fillStyle=i<2-G.kwijt?'#fff':'#45404a';x.beginPath();x.arc(W-28+i*14,ky,4.6,0,7);x.fill()}
+ x.textAlign='right';x.fillStyle='#ffb05c';x.fillText(G.ballen.length+(G.ballen.length==1?' bal':' ballen'),W-(G.kwijt<0?54:46),ky);
+ if(G.goudT>0)G.goudT-=1/60;for(let i=0;i<3;i++){if(i==2&&G.kwijt>=0)break;x.fillStyle=i==2?'#ffc928':i<2-G.kwijt?'#fff':'#45404a';x.beginPath();x.arc(W-28+i*14-(G.kwijt<0?10:0),ky,4.6+(G.goudT>0&&i==1-G.kwijt?G.goudT*5:0),0,7);x.fill()}
  for(const m of mannen)tekenMan(m,t);ballon();
  // veld
  x.fillStyle='#1d1c22';x.fillRect(0,0,W,H);x.fillStyle='#3a3940';x.fillRect(-4,-4,W+8,4);x.fillRect(-4,-4,4,H+4);x.fillRect(W,-4,4,H+4);
- x.fillStyle='#ff9a57';x.fillRect(0,-4,W*(G.r.nodig?G.r.n/G.r.nodig:regel()?Math.min(1,kapot()*2):klem(1-G.over/(G.totaal||1),0,1)),4);
+ x.fillStyle='#ff9a57';x.fillRect(0,-4,W*gedaan(),4);
  x.save();x.beginPath();x.rect(0,0,W,H+20);x.clip();
  if(LEVELS[G.lv].draai){x.fillStyle='#17161b';x.beginPath();x.arc(MID,MID,189,0,7);x.fill();x.save();x.translate(MID,MID);x.rotate(G.hoek);x.translate(-MID,-MID);x.drawImage(mc,0,0,mc.width/(S*dpr),mc.height/(S*dpr));x.restore();toonarm(t)}
  else x.drawImage(mc,0,0,mc.width/(S*dpr),mc.height/(S*dpr));
@@ -531,7 +578,7 @@ function teken(t){
  for(const d of G.deel){x.globalAlpha=Math.min(1,d.t*3);x.fillStyle=d.k;x.fillRect(d.x-d.g/2,d.y-d.g/2,d.g,d.g)}x.globalAlpha=1;
  for(const w of G.wolk){const f=1-w.t/.8;x.fillStyle=`rgba(176,160,70,${.5*(1-f)})`;for(let i=0;i<6;i++){x.beginPath();x.arc(w.x+Math.cos(i*1.05)*f*52,w.y+Math.sin(i*1.05)*f*34-f*20,9+f*17,0,7);x.fill()}}
  if(aan('net')){x.globalAlpha=G.eff.net<2?.4+.6*Math.abs(Math.sin(t*9)):1;x.fillStyle='#ff9a57';x.fillRect(0,H-8,W,6);x.globalAlpha=1}
- for(const p of G.vallend){const u=PU[p.id];x.fillStyle=u.k;blokrond(p.x-15,p.y-10,30,20,8);x.fill();x.strokeStyle=u.pest?'#ff5a4a':'#fff';x.lineWidth=u.pest?2.4:1.6;x.stroke();x.fillStyle=u.pest?'#ff8a7a':'#fff';x.textAlign='center';x.font=(u.t?'900 14px ':'14px ')+letter;x.fillText(u.t||u.ic,p.x,p.y+1)}
+ for(const p of G.vallend){if(p.id=='goud'){const g=.5+.5*Math.sin(t*9);x.fillStyle=`rgba(255,200,40,${.16+.16*g})`;x.beginPath();x.arc(p.x,p.y,19+4*g,0,7);x.fill();x.fillStyle='#ffc928';x.beginPath();x.arc(p.x,p.y,11,0,7);x.fill();x.strokeStyle='#fff';x.lineWidth=2;x.stroke();x.fillStyle='rgba(255,255,255,.85)';x.beginPath();x.arc(p.x-4,p.y-4,3,0,7);x.fill();continue}const u=PU[p.id];x.fillStyle=u.k;blokrond(p.x-15,p.y-10,30,20,8);x.fill();x.strokeStyle=u.pest?'#ff5a4a':'#fff';x.lineWidth=u.pest?2.4:1.6;x.stroke();x.fillStyle=u.pest?'#ff8a7a':'#fff';x.textAlign='center';x.font=(u.t?'900 14px ':'14px ')+letter;x.fillText(u.t||u.ic,p.x,p.y+1)}
  if(G.gast){tekenBever(G.gast.x,G.gast.y,t,G.gast.v<0,{duf:G.gast.au});wolkje(G.gast.x,G.gast.y-38,G.gast.zin)}
  if(regel())regel().teken(G.r,t);
  // plankje
@@ -568,7 +615,7 @@ function pauze(){if(G.staat!='speel')return;G.staat='pauze';vinger=null;toonSche
 function verder(){G.staat='speel';toonScherm(null)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pauze()});
 addEventListener('resize',maatNemen);
-$('terug').addEventListener('click',e=>{if(G.staat!='menu'){e.preventDefault();naarMenu()}else if($('menu').hidden){e.preventDefault();naarMenu()}});
+$('terug').addEventListener('click',e=>{if(G.staat!='menu'){e.preventDefault();naarMenu()}else if($('menu').hidden&&$('wie').hidden){e.preventDefault();naarMenu()}});
 
 // ---------- levels met een eigen spelregel: begin, stap (per tik), teken (over de blokjes), klaar als G.over op 0 wordt gezet ----------
 const kapot=()=>G.prop0?1-G.prop/G.prop0:0;
@@ -660,8 +707,41 @@ const regel=()=>REGEL[LEVELS[G.lv].regel];
 function mensRaak(b,m,au){if(!m||!m.w)return;const dx=b.x-m.x,dy=b.y-m.y,ox=m.w/2+R-Math.abs(dx),oy=m.h/2+R-Math.abs(dy);if(ox<=0||oy<=0)return;
  if(ox<oy){b.x+=Math.sign(dx||1)*ox;b.vx=Math.sign(dx||1)*Math.abs(b.vx)}else{b.y+=Math.sign(dy||1)*oy;b.vy=Math.sign(dy||1)*Math.abs(b.vy)}draai(b,rnd(-.12,.12));recht(b);if(au)au(G.r)}
 
+// ---------- wie speelt er? (zelfde namen als de startpagina: localStorage 'spelers' en 'speler') ----------
+const spelers=()=>{const l=leesJson('spelers',[]);return Array.isArray(l)?l.filter(n=>typeof n=='string'&&n):[]};
+function wieScherm(){const l=spelers();if(speler&&!l.includes(speler))l.unshift(speler);
+ $('nLijst').innerHTML=l.map((n,i)=>`<button data-n="${i}" class="${n==speler?'nu':''}">${esc(n)}</button>`).join('');
+ $('nLijst').querySelectorAll('button').forEach(b=>b.onclick=()=>kiesSpeler(l[+b.dataset.n]));$('nVeld').value='';toonScherm('wie')}
+function kiesSpeler(n){const l=spelers();if(n){const z=l.concat(Object.values(bord).flat().map(r=>r.naam)).find(q=>q.toLowerCase()==n.toLowerCase());if(z)n=z; // andere hoofdletters = dezelfde speler
+  if(!l.includes(n)){l.push(n);opslag.zet('spelers',JSON.stringify(l))}opslag.zet('speler',n)}
+ speler=n;laadStand();stuurTijden();naarMenu()}
+$('nForm').onsubmit=e=>{e.preventDefault();const n=$('nVeld').value.replace(/[<>]/g,'').trim().replace(/\s+/g,' ');if(n){$('nVeld').blur();kiesSpeler(n)}};
+$('nZonder').onclick=()=>kiesSpeler('');$('mWie').onclick=wieScherm;
+
+// ---------- scorebord: snelste tijd per level in tienden van seconden (onderdeel 'btw_tijd_<id>', script extra/scorebord.gs) ----------
+const BORD_URL='https://script.google.com/macros/s/AKfycbzo6b4TQRiL2j1ZhEtBa6xpbNcBxmL7IIIB6e1FdYWnswDIxJ1MphWAlAjm12aK_J9U/exec';
+let bord=leesJson('breakthewall_bord',{}),bordOk=null; // {id:[{naam,score}]}; bordOk: null = bezig, true, false = geen verbinding
+const tijdKort=s=>(s/600|0)+':'+String((s/10|0)%60).padStart(2,'0')+','+s%10;
+function bordHaal(q=''){return fetch(BORD_URL+q,{redirect:'follow'}).then(r=>r.json()).then(d=>{const b={};for(const L of LEVELS){const l=d['btw_tijd_'+L.id+'_gewoon'];if(Array.isArray(l))b[L.id]=l.map(r=>({naam:String(r.naam),score:Math.round(+r.score)})).filter(r=>r.score>0)}bord=b;bordOk=true;opslag.zet('breakthewall_bord',JSON.stringify(b));return true}).catch(()=>{bordOk=false;return false})}
+// snelste tijden bewaren we per speler; wat nog niet is ingestuurd (geen internet) gaat de volgende keer mee
+const TK=n=>'breakthewall_snelst:'+n,IK=n=>'breakthewall_ingestuurd:'+n;
+function lijstVan(id){const m=new Map((bord[id]||[]).map(r=>[r.naam,r.score]));const e=speler&&leesJson(TK(speler),{})[id];if(e&&!(m.get(speler)<=e))m.set(speler,e);return[...m].map(([naam,score])=>({naam,score})).sort((a,b)=>a.score-b.score)}
+let bezig=false;
+async function stuurTijden(){if(bezig)return;bezig=true;try{for(;;){const n=speler,al=leesJson(IK(n),{}),t=leesJson(TK(n),{}),L=n&&LEVELS.find(l=>t[l.id]&&!(al[l.id]<=t[l.id]));if(!L){if(bordOk!==true)await bordHaal();break}
+  if(!await bordHaal('?actie=opslaan&naam='+encodeURIComponent(n)+'&onderdeel=btw_tijd_'+L.id+'&modus=gewoon&score='+t[L.id]))break;al[L.id]=t[L.id];opslag.zet(IK(n),JSON.stringify(al))}}finally{bezig=false}}
+function toonPodium(i,score,nieuw){const id=LEVELS[i].id,l=lijstVan(id),pl=l.findIndex(r=>r.naam==speler);
+ const vak=k=>{const r=l[k];return`<div class="p${k+1} ${r?r.naam==speler?'ik':'':'leeg'}"><i>${['🥇','🥈','🥉'][k]}</i>${r?`<b>${esc(r.naam)}</b>${tijdKort(r.score)}`:'<b>Vrij</b>'}</div>`};
+ $('podium').innerHTML=`<h2>Snelste slopers</h2><div class="trap">${vak(1)+vak(0)+vak(2)}</div><p>${!speler?`Jouw tijd: ${tijdKort(score)}. Kies in het menu een naam, dan doe je mee.`:(pl>2?`Jij staat ${pl+1}e met ${tijdKort(l[pl].score)}.`:nieuw&&pl==0&&l.length>1?'De snelste van allemaal!':`Jouw tijd: ${tijdKort(score)}`)+(bordOk===false?' Geen internet: je tijd gaat later mee.':'')}</p>`}
+async function podium(i,sec){const score=Math.max(1,Math.round(sec*10)),id=LEVELS[i].id;let nieuw=false;
+ if(speler){const t=leesJson(TK(speler),{});if(!(t[id]<=score)){t[id]=score;nieuw=true;opslag.zet(TK(speler),JSON.stringify(t))}}
+ toonPodium(i,score,nieuw);const voor=JSON.stringify([lijstVan(id),bordOk]);if(!bezig){bordOk=null;await stuurTijden()}
+ if(!$('einde').hidden&&G.lv==i&&JSON.stringify([lijstVan(id),bordOk])!=voor)toonPodium(i,score,nieuw)}
+function tekenBord(){$('bLijst').innerHTML=LEVELS.map((L,i)=>`<div class="stand"><h3>${i+1}. ${L.naam}</h3>${lijstVan(L.id).slice(0,3).map((r,k)=>`<div class="${r.naam==speler?'ik':''}">${['🥇','🥈','🥉'][k]}<span>${esc(r.naam)}</span><b>${tijdKort(r.score)}</b></div>`).join('')||'<div><span>Nog niemand. Jouw kans.</span></div>'}</div>`).join('')}
+$('mBord').onclick=async()=>{tekenBord();$('bMelding').textContent='Even de laatste tijden ophalen…';toonScherm('bord');const ok=await bordHaal();if($('bord').hidden)return;tekenBord();$('bMelding').textContent=ok?'De top 3 van elk level.':'Geen verbinding. Dit zijn de tijden van de vorige keer.'};
+$('bTerug').onclick=naarMenu;
+
 // ---------- schermen ----------
-function toonScherm(id){for(const s of['menu','uitleg','eigen','pauze','einde'])$(s).hidden=s!=id}
+function toonScherm(id){for(const s of['wie','bord','menu','uitleg','eigen','pauze','einde']){$(s).hidden=s!=id;if(s==id)$(s).scrollTop=0}}
 function naarMenu(){liedStop();if(ac&&ac.state=='suspended')ac.resume();G.staat='menu';T=null;teken(0);vinger=null;const nu=Math.min(stand.open,LEVELS.length)-1;
  $('mHoi').textContent=(speler?'Hoi '+speler+'! ':'')+'Sloop de muur. Begin met één bal en eindig met honderden.';
  $('levels').innerHTML=LEVELS.map((l,i)=>`<button data-i="${i}" class="${i==nu?'nu':''}" ${i<stand.open?'':'disabled'}><b>${i+1}. ${l.naam}</b><span>${i<stand.open?(stand.sterren[i]?'★'.repeat(stand.sterren[i])+'☆'.repeat(3-stand.sterren[i]):'Nog te slopen'):'Op slot'}</span></button>`).join('');
@@ -691,15 +771,16 @@ $('uLijst').innerHTML=Object.values(PU).map(p=>`<div><i>${p.t||p.ic}</i><span><b
 $('pVerder').onclick=()=>{geluidStart();verder()};$('pMenu').onclick=$('eMenu').onclick=naarMenu;
 const klok=s=>{s=Math.round(s);return(s/60|0)+':'+String(s%60).padStart(2,'0')};
 function eindig(gewonnen){G.staat='uit';const i=G.lv,laatste=i==LEVELS.length-1;let extra='',st=0;
- if(gewonnen){st=3-G.kwijt;stand.sterren[i]=Math.max(stand.sterren[i]||0,st);const oud=stand.tijd[i];if(!oud||G.tijd<oud){stand.tijd[i]=Math.round(G.tijd*10)/10;if(oud)extra=' (record!)'}stand.open=Math.max(stand.open,Math.min(LEVELS.length,i+2))}
+ if(gewonnen){st=Math.min(3,3-G.kwijt);stand.sterren[i]=Math.max(stand.sterren[i]||0,st);const oud=stand.tijd[i];if(!oud||G.tijd<oud){stand.tijd[i]=Math.round(G.tijd*10)/10;if(oud)extra=' (record!)'}stand.open=Math.max(stand.open,Math.min(LEVELS.length,i+2))}
  else{stand.mis[i]=(stand.mis[i]||0)+1;if(stand.mis[i]>=3&&!laatste&&stand.open<i+2){stand.open=i+2;extra='Drie keer mis. De bouwvakkers knijpen een oogje dicht: het volgende level is open.'}}
  bewaar();
  const oordeel=gewonnen?(st==3?kies(['Muur: afgekeurd. Speler: vakmens.','Geen steen meer over. Netjes.','Gesloopt volgens de regels. Verdacht.']):st==2?kies(['Muur: afgekeurd. Speler: twijfelgeval.','Goed genoeg voor de gemeente.']):kies(['Het is plat. Vraag niet hoe.','Met de hakken over de sloot.'])):G.oordeel||kies(['Muur: staat nog. Speler: ligt eruit.','De muur wint deze ronde.','Bouwstop. Even bijkomen.']);
  $('rapport').innerHTML=`<h2>Bouwinspectie</h2><dl><dt>Object</dt><dd>${LEVELS[i].naam}</dd><dt>Gesloopt</dt><dd>${gewonnen?100:klem(Math.floor((G.r.nodig?G.r.n/G.r.nodig:regel()?kapot()*2:1-G.over/G.totaal)*100),0,99)}%</dd><dt>Tijd</dt><dd>${klok(G.tijd)}${gewonnen?extra:''}</dd><dt>Stuiters op je plankje</dt><dd>${G.stuiters}</dd><dt>Meeste ballen tegelijk</dt><dd>${G.top}</dd></dl>${gewonnen?`<p class="st">${'★'.repeat(st)}${'☆'.repeat(3-st)}</p>`:''}<p class="oordeel">${oordeel}</p>${!gewonnen&&extra?`<p>${extra}</p>`:''}${gewonnen&&laatste?'<p>Dat was de laatste muur. Voorlopig: de bouwvakkers metselen al aan nieuwe.</p>':''}`;
+ if(gewonnen)podium(i,G.tijd);else $('podium').innerHTML='';
  const door=gewonnen&&!laatste;$('eVerder').textContent=door?'Volgende muur':'Nog een keer';$('eVerder').onclick=()=>{geluidStart();start(door?i+1:i)};toonScherm('einde')}
 
-maatNemen();naarMenu();requestAnimationFrame(lus);
-window.__test={G,stand,LEVELS,start,stap,sier,update,pak,los,lied,metDrums,get ac(){return ac},teken,tekst,naarMenu,PU,get T(){return T}};
+maatNemen();naarMenu();wieScherm();stuurTijden();requestAnimationFrame(lus);
+window.__test={G,get stand(){return stand},LEVELS,start,stap,sier,update,pak,los,lied,metDrums,get ac(){return ac},teken,tekst,naarMenu,PU,get T(){return T}};
 </script>
 </body>
 </html>
