@@ -23,9 +23,9 @@ van de geraakte blokjes. Marcel vroeg om top 2000-hits: ook als MIDI of pianover
 Wel: ragtime van Joplin (Mutopia, publiek domein) en andere oude stukken.
 
 Pilsje (The Entertainer) vond Marcel grappig: zo laten. De acht stukken die ook in Pizzabaas zitten wil hij vervangen hebben: bos (Eugenia; de Donau begon te rustig en was geen piano), wc (Magnetic Rag) en kamerplant (A Breeze from Alabama)
-zijn gedaan; ork, slinger, kasteel en doolhof hebben nog een Pizzabaas-stuk.
+zijn gedaan; de ork houdt de Bergkoning (past goed, vindt Marcel); slinger, kasteel en doolhof hebben nog een Pizzabaas-stuk.
 
-**Eigen muziek** (menu): de speler kiest zelf een .mid, die blijft in localStorage `breakthewall_eigen` op dat apparaat (`waar`: alle/level/uit).
+**Eigen muziek** (menu, knop "Muziek kiezen"): de speler kiest zelf een .mid, die blijft in localStorage `breakthewall_eigen` op dat apparaat (`waar`: alle/level/uit).
 `js/midistijl.js` leest het bestand (`MidiStijl.lees`), `gm` koppelt General MIDI-instrumenten aan onze klanken, en `MidiStijl.omzetten(d, 'jazz'|'metal')`
 schrijft er een nieuwe begeleiding omheen: melodie zoeken, per twee tellen het akkoord raden, daarna kroegpiano (stride) of metal (hakkende gitaren, dubbele basdrum).
 De speler kiest de stijl per liedje. Er is dus geen script op een computer nodig. Beschermde hits (zoals Song 2) nooit in de repo zetten, en Claude zoekt of
@@ -34,7 +34,7 @@ downloadt ze ook niet: gratis MIDI's van hits zijn meestal zonder toestemming ge
 **Pizza** (27 dec, Marcel): Bella ciao als snelle kroegpiano (`om:'jazz'`), omdat het een Italiaans nummer moest zijn. De elpee kreeg toen Pineapple Rag.
 
 **Eigen nummer "Slopen!"**: `extra/maak_slopen.py` -> `klank/liedjes/slopen.json`. Rustig-hard-rustig, met een hamer (ting-tang) op de plek waar de familie
-"SLO-PEN!" gaat roepen. Eerste proefopname gestuurd; nog niet in het spel, eerst de reactie van Marcel. Plan: het harde stuk pas bij veel ballen.
+"SLO-PEN!" gaat roepen. Staat in het spel bij "Muziek kiezen" (ingebouwd in de lijst `eigen`, `bron:'slopen'`, standaard in geen enkel level); wacht op de reactie van Marcel. Plan: het harde stuk pas bij veel ballen.
 
 ## Moeilijkheid
 `val` bij een level = ongeveer zoveel dingen vallen er (level 1-5, na de test van Marcel: te makkelijk en te veel x3). Zonder `val` is het gul.
@@ -45,7 +45,9 @@ downloadt ze ook niet: gratis MIDI's van hits zijn meestal zonder toestemming ge
 - **wasbak**: water stijgt in ±78 s (`r.w`), loopt sneller weg naarmate er meer prop weg is, bij 50% breekt de rest los. Vol = meteen af.
 - **bever**: bouwt elke 0,75 s een blokje terug; raak hem en hij is 3,5 s versuft. Bij 50% dambreuk.
 - **brood**: elke ±3,6 s (later 2,4) schuift er een rij brood naar beneden; voorbij de stippellijn = af. Bij 50% van de klem draait de machine weer.
-- **doel**: 12 goals, keeper volgt de dichtstbijzijnde bal en wordt trager per goal, soms buitenspel/VAR.
+- **doel**: 12 goals, keeper volgt de dichtstbijzijnde bal en wordt trager per goal, soms grijpt de VAR in (`varStart`/`varStap`/`tekenVar`: spel ligt 4,5 s stil,
+  herhaling, fluitje, beslissing; ook in je voordeel: +2, of een redding die toch over de lijn was).
+- **De bever is een running gag** (Marcel): `GAST` laat hem in level 2, 5, 10 en 15 langslopen; bij de dambreuk roept hij "I'll be back!". Later vaker laten terugkeren.
 `G.mens` = bewegende rechthoek waar ballen op stuiteren (bever, keeper).
 
 ## Techniek
