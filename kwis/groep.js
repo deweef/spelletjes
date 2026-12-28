@@ -1,17 +1,18 @@
 // Samen op afstand: rondes op de klok, tussenstand via het gedeelde scorebord (extra/scorebord.gs, ongewijzigd).
-// Een spel zit helemaal in de link: ?spel=<deel>.<startminuut base36>.<seconden per vraag>. Per vraag 30 s antwoorden en 8 s het antwoord, iedereen tegelijk. Na 15 vragen 15 s rekenen, 45 s tussenstand.
+// Een spel zit helemaal in de link: ?spel=<deel>.<startminuut base36>.<seconden per vraag>. Per vraag 20 s antwoorden (deel 1 en 2: 30 s) en 8 s het antwoord, iedereen tegelijk. Na 15 vragen 15 s rekenen, 45 s tussenstand.
 // Laatste ronde = slotspel: de nieuwscentrifuge (MIX in rondes.js), 90 s, 10 punten per kop en bij alle vier 1 punt per 5 s die over is.
 // Ingestuurd wordt het totaal + 1 (het script weigert 0) als onderdeel kwis_<deel>_<startminuut>_r<ronde>; r0 = aangemeld.
 const BORD_URL='https://script.google.com/macros/s/AKfycbzo6b4TQRiL2j1ZhEtBa6xpbNcBxmL7IIIB6e1FdYWnswDIxJ1MphWAlAjm12aK_J9U/exec';
-const MIN=60000, REKEN=15000, STANDT=45000, VR_IN=30000, VR_UIT=8000, VR=VR_IN+VR_UIT, SNEL=10000, BONUS=3, SLOT=90000;
+const MIN=60000, REKEN=15000, STANDT=45000, VR_UIT=8000, SNEL=10000, BONUS=3, SLOT=90000;
 const getalNL=x=>x.toLocaleString('nl-NL',{maximumFractionDigits:2});
 const gNaam=g=>g.d===6?'Proefronde voetbal':'Deel '+g.d;
+const gVr=g=>g.min*1000+VR_UIT; // g.min = seconden per vraag
 const gCode=g=>`${g.d}.${(g.t0/MIN).toString(36)}.${g.min}`;
-const gLees=c=>{const m=/^([1-46])\.([0-9a-z]{4,7})\.(30)$/.exec(c||'');return m&&{d:+m[1],t0:parseInt(m[2],36)*MIN,min:+m[3]}};
-const gCyc=g=>gRondes(g)[0].length*VR+REKEN+STANDT;
+const gLees=c=>{const m=/^([1-46])\.([0-9a-z]{4,7})\.(20|30)$/.exec(c||'');return m&&{d:+m[1],t0:parseInt(m[2],36)*MIN,min:+m[3]}};
+const gCyc=g=>Math.max(...gRondes(g).map(x=>x.length))*gVr(g)+REKEN+STANDT;
 const gRondes=g=>{const L=vanDeel(g.d),R=Math.round(L.length/(g.d===6?3:15)),k=MIXD.indexOf(g.d);return [...Array.from({length:R},(x,r)=>L.slice(Math.round(r*L.length/R),Math.round((r+1)*L.length/R))),...(k<0?[]:[[{id:'slot'+g.d,slot:MIX[k]}]])]};
-const gDuur=(g,RS,r)=>RS[r][0].slot?SLOT:RS[r].length*VR;
-const gTekst=g=>{const R=gRondes(g),V=R.filter(x=>!x[0].slot);return `${V.length} rondes van ${new Set(V.map(x=>x.length)).size===1?V[0].length:'ongeveer '+V[0].length} vragen, ${VR_IN/1000} seconden per vraag${R.length>V.length?', en een slotspel':''}`};
+const gDuur=(g,RS,r)=>RS[r][0].slot?SLOT:RS[r].length*gVr(g);
+const gTekst=g=>{const R=gRondes(g),V=R.filter(x=>!x[0].slot);return `${V.length} rondes van ${new Set(V.map(x=>x.length)).size===1?V[0].length:'ongeveer '+V[0].length} vragen, ${g.min} seconden per vraag${R.length>V.length?', en een slotspel':''}`};
 const gEind=g=>{const R=gRondes(g),n=R.length-1;return g.t0+n*gCyc(g)+gDuur(g,R,n)+REKEN+STANDT};
 const gLink=g=>`${location.origin}${location.pathname}?spel=${gCode(g)}`;
 const mmss=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
@@ -28,7 +29,7 @@ async function gDelen(g,knop){const tekst=`Kwistraining, ${gNaam(g).toLowerCase(
 
 function groepNieuw(proef){
   if(S.groep&&Date.now()<gEind(S.groep))return groepSpeel();
-  let ik=S.ikNaam||'',d=proef?6:DELEN.find(x=>isOpen(x)&&vanDeel(x).some(v=>!S.antw[v.id]))||1,min=30,t0=Math.ceil((Date.now()+3*MIN)/MIN)*MIN;
+  let ik=S.ikNaam||'',d=proef?6:DELEN.find(x=>isOpen(x)&&vanDeel(x).some(v=>!S.antw[v.id]))||1,min=20,t0=Math.ceil((Date.now()+3*MIN)/MIN)*MIN;
   const teken=()=>{const y=scrollY,g={d,t0,min};
     zet(`<div class="kop"><button class="terug" id="stop" aria-label="Terug naar het beginscherm">‹</button></div><h1 style="font-size:46px">${proef?'Proefronde voetbal':'Samen, waar je ook bent'}</h1>
     <p style="margin-top:12px">Eén iemand maakt het spel en stuurt de link naar de rest. Daarna gaat alles vanzelf op de klok, met na elke ronde de tussenstand.</p>
@@ -59,7 +60,7 @@ function groepLink(g){
 }
 
 function groepSpeel(kijk){
-  const g=kijk||S.groep,RS=gRondes(g),cyc=gCyc(g),slaOp=()=>{if(!kijk)bewaar()};let fase='',bezig=false,laatst=0;
+  const g=kijk||S.groep,RS=gRondes(g),cyc=gCyc(g),VR=gVr(g),VR_IN=VR-VR_UIT,slaOp=()=>{if(!kijk)bewaar()};let fase='',bezig=false,laatst=0;
   try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(w=>wakker=w).catch(()=>{})}catch(e){}
   const totaal=r=>RS.slice(0,r+1).flat().reduce((s,v)=>s+(g.a[v.id]?g.a[v.id].pt:0),0);
   const muziekUit=()=>{if(ctl){try{ctl.pause();ctl.destroy()}catch(e){}ctl=null}};

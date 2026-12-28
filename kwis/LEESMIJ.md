@@ -3,7 +3,7 @@
 Oefenpagina voor Marcel en Anja voor De Grote Oudejaars Kwis van Joep en Rob (dinsdag 29 december 2026, De Vest in Alkmaar).
 Niet op de startpagina en `noindex`; alleen via https://deweef.github.io/spelletjes/kwis/.
 
-- `index.html`: de pagina. Twee spelers op één telefoon, kiezen om de beurt. Vier delen (vr, za en ma 45 vragen, di 32), het jaar per maand, alleen
+- `index.html`: de pagina. Twee spelers op één telefoon, kiezen om de beurt. Drie delen (vr en za 45 vragen, ma de finale met 75 in vijf rondes), het jaar per maand, alleen
   de foute vragen, generale repetitie (20 vragen, 25 s, samen één antwoord), en per onderwerp wie het sterkst is.
 - `vragen.js`: `VRAGEN` en `JAAR` (de maandkaarten). Velden: `id`, `d` deel, `c` onderwerp, `m` maand (weglaten als die niet zeker is),
   `v` vraag, `u` uitleg, `foto` (bestand in `foto/`), `sp` Spotify-track. Soort vraag: `o` (vier antwoorden, het eerste is goed),
@@ -13,18 +13,18 @@ Niet op de startpagina en `noindex`; alleen via https://deweef.github.io/spellet
   niet bekend. Andere ideeën: "Wat weet je van…?" (vijf trefwoorden), citaten koppelen, puzzel van twaalf, eerder/later, foto langzaam scherp.
 - `groep.js`: samen op afstand, ieder op de eigen telefoon. Iemand maakt een spel (deel, starttijd, rondes van 15 vragen, daarna een slotspel: de nieuwscentrifuge) en stuurt de link
   `?spel=<deel>.<startminuut base36>.<seconden per vraag>`; het hele spel zit in die link. Alles loopt op de klok van de telefoon: iedereen krijgt tegelijk
-  dezelfde vraag, 30 s om te antwoorden (wisselen mag) en 8 s het antwoord; na de ronde 15 s rekenen,
+  dezelfde vraag, 20 s om te antwoorden (deel 1 en 2 waren 30 s) (wisselen mag) en 8 s het antwoord; na de ronde 15 s rekenen,
   45 s tussenstand, volgende ronde. Punten: 10 per goed antwoord (+3 als de laatste keuze binnen 10 s viel), schatten 10/7/4 (binnen 10/25/50%), volgorde 2 per goede plek of 10.
   Scores gaan via het gedeelde scorebord (`extra/scorebord.gs`, niet aangepast) als onderdeel `kwis_<deel>_<startminuut>_r<ronde>`, modus `kwis`;
   r0 = aangemeld. Ingestuurd wordt het totaal + 1, want het script weigert 0. Het bord geeft hooguit 10 namen terug.
 - 'Wie weet wat?' toont iedereen die meedeed: na afloop stuurt elke telefoon het aantal goede antwoorden per onderwerp in (`..._g0` t/m `_g3`, zie onderaan groep.js).
-  De volgorde van `CAT` en de vragen van een gespeeld deel dus niet meer wijzigen. Eigen score van een niet-ingestuurd spel gaat mee zodra die telefoon de pagina opent.
+  De volgorde van `CAT` en de vragen van een gespeeld deel dus niet meer wijzigen, en hooguit 15 vragen per onderwerp per deel. Eigen score van een niet-ingestuurd spel gaat mee zodra die telefoon de pagina opent.
 - Per avond een eigen overzicht en puntentelling, er wordt niets doorgeteld (spelers wisselen van naam). `HERHAAL` in index.html zet alle herhaalspelletjes open of dicht.
 - `?proef`: korte proefronde (deel 6 = `PROEF` in `vragen.js`, 5 voetbalvragen, 2 korte rondes) om het samen spelen te testen.
 - `duo.js`: alleen spelen (20 s per vraag, bonus voor snelheid) en `begin()`. `?vrienden` = beginscherm zonder vaste namen.
   In `antw` staat `null` voor de speler die niet op deze telefoon speelde.
 - Sloten (`isOpen`, `gespeeld` in index.html): een deel gaat alleen open als Marcel het zegt (nummer in `OPEN` zetten en publiceren). De speelrondes, foute vragen en generale repetitie gebruiken alleen
-  gespeelde delen; het jaaroverzicht gaat open als deel 4 gespeeld is. Alleen een drempel, de repo is openbaar.
+  gespeelde delen; het jaaroverzicht gaat open als deel 3 gespeeld is. Alleen een drempel, de repo is openbaar.
 - Geen dubbele vragen: een antwoord dat al in een eerder deel stond (ook in een uitleg of volgordevraag) niet nog eens vragen.
 - Voortgang in localStorage `kwis2026`.
 - Onderwerpen (`CAT` in index.html): haags, muziek, sport, nl, dieren, tech, tv, wereld, applaus (overledenen), mode; `nep`, `wanneer` en `schat`

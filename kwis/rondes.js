@@ -24,7 +24,7 @@ const MIX=[
 [['Smokkelaar','verstopt in sokken','vogelspinnen'],['Cybercriminelen','ontdooien','vriezers van supermarkten'],['Laboratorium','gaat een eindje rijden met','antimaterie'],['AI-baas','bestelt voor café 3000','rubberen handschoenen']],
 [['Paarden','nemen in Detroit','de stadsbus'],['Dansende robot','maait van tafel','al het servies'],['Kamerlid','draagt op haar hoed','bladzijden uit kinderboek'],['Vogelbescherming','vraagt leeftijd voor','webcam met parende vogels']],
 ];
-const MIXD=[1,1,2,3,4];
+const MIXD=[1,1,2,3,3];
 const mixPool=()=>MIX.filter((m,i)=>gespeeld(MIXD[i]));
 const kopje=(t,p)=>`<div class="kop"><button class="terug" id="stop" aria-label="Terug naar het beginscherm">‹</button><span style="white-space:nowrap">${t}</span><span><span class="punt">${naam(0)} ${p[0]}</span><span class="punt b">${naam(1)} ${p[1]}</span></span></div>`;
 const beurtVan=k=>{const i=(S[k]||0);S[k]=i+1;bewaar();return i};

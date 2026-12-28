@@ -80,13 +80,13 @@ const $=s=>document.querySelector(s), app=$('#app');
 const KEY='kwis2026';
 const CAT={nep:'Echt of verzonnen?',haags:'Haags gedoe',muziek:'Draai \'m, Mereltje!',sport:'Zweet, goud en strafschoppen',nl:'Nederland op z\'n kop',dieren:'De beestenbende',tech:'Computer zegt nee',tv:'Buis en bekend',wereld:'De wereld',applaus:'Nog één keer applaus',mode:'Pak aan!',wanneer:'Wanneer was dat?',schat:'Hoeveel denk je?'};
 // Een deel gaat alleen open als Marcel het zegt: zet het nummer dan in OPEN. Alleen een drempel: de vragen staan openbaar in vragen.js.
-const DELEN=[1,2,3,4], OPEN=[1,2];
+const DELEN=[1,2,3], OPEN=[1,2];
 let HERHAAL=true; // de herhaalspelletjes: open van Marcel (gebruiken alleen gespeelde delen)
 const isOpen=n=>n===6||OPEN.includes(n);
 const gespeeld=n=>isOpen(n)&&vanDeel(n).filter(v=>S.antw[v.id]).length>=vanDeel(n).length*.6;
-const jaarOpen=()=>gespeeld(4);
+const jaarOpen=()=>gespeeld(3);
 const genVragen=()=>VRAGEN.filter(v=>S.antw[v.id]&&!v.rij&&!v.sp&&v.g===undefined);
-const DAG=['Vrijdag: de opwarmer','Zaterdag','Maandag','Dinsdag: het staartje'];
+const DAG=['Vrijdag: de opwarmer','Zaterdag','Maandag: de grote finale'];
 const MND=['jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','dec'];
 const MAAND=JAAR.map(x=>x[0].toLowerCase());
 let S={namen:['Marcel','Anja'],antw:{},deel:{}};
@@ -115,7 +115,7 @@ function start(){
   R=null;const f=foute().length;
   zet(`<a class="terug" href="../" aria-label="Terug naar de startpagina">‹</a>
   <h1>Kwis<br>training <b>2026</b></h1>
-  <p style="margin-top:12px">Drie avonden van 45 vragen, en dinsdag nog een staartje. Stoppen mag altijd, je gaat later verder waar je was. Geef de telefoon door: jullie kiezen om de beurt, daarna komt het antwoord.</p>
+  <p style="margin-top:12px">Twee avonden van 45 vragen, en maandag de grote finale met 75. Stoppen mag altijd, je gaat later verder waar je was. Geef de telefoon door: jullie kiezen om de beurt, daarna komt het antwoord.</p>
   <div class="namen"><label>Speler 1<input id="n0" maxlength="14" autocomplete="off"></label><label>Speler 2<input id="n1" maxlength="14" autocomplete="off"></label></div>
   <h2>De delen</h2><button class="knop2 op" id="groep"><b>${S.groep&&Date.now()<gEind(S.groep)?'Ga verder met jullie spel':'Samen, ieder op de eigen telefoon'}</b><small>Rondes op de klok met een tussenstand. Ook met vrienden op afstand.</small></button><button class="knop2" id="duo"><b>${S.live?'Ga verder waar je was':'Alleen, op je eigen telefoon'}</b><small>Snel antwoorden levert extra punten op</small></button><p style="font-size:15px;margin:14px 0 8px">Of samen op één telefoon:</p>${DELEN.map(n=>{const d=S.deel[n],L=vanDeel(n);
     const ged=L.filter(v=>S.antw[v.id]).length,kl=d&&ged>=L.length;const st=!d||!ged?'':kl?(d.p[0]||d.p[1]?d.p[0]+' – '+d.p[1]:'klaar'):'vraag '+(ged+1);
@@ -127,7 +127,7 @@ function start(){
   <button class="knop2" id="rinzet" ${inzetVragen().length<6?'disabled':''}><b>De spannende toon</b><small>${inzetVragen().length<6?'🔒 Gaat open als je deel 1 hebt gespeeld':'Met zijn tweeën: punten inzetten, en steeds minder tijd'}</small></button>
   <button class="knop2" id="fout" ${f?'':'disabled'}><b>Alleen de foute vragen</b><small>${f?f+' om nog eens te proberen':'Nog geen fouten. Speel eerst een deel.'}</small></button>
   <button class="knop2" id="gen" ${genVragen().length<20?'disabled':''}><b>Generale repetitie</b><small>${genVragen().length<20?'🔒 Gaat open als je deel 1 hebt gespeeld':'20 gespeelde vragen door elkaar, samen antwoorden, 25 seconden per vraag'}</small></button>
-  <button class="knop2" id="jaar" ${jaarOpen()?'':'disabled'}><b>Het jaar in 12 minuten</b><small>${jaarOpen()?'Per maand wat je moet weten. Laatste spiekmoment voor de show!':'🔒 Gaat open als je deel 4 hebt gespeeld. Nu zou het alles verklappen.'}</small></button>
+  <button class="knop2" id="jaar" ${jaarOpen()?'':'disabled'}><b>Het jaar in 12 minuten</b><small>${jaarOpen()?'Per maand wat je moet weten. Laatste spiekmoment voor de show!':'🔒 Gaat open als je deel 3 hebt gespeeld. Nu zou het alles verklappen.'}</small></button>
   <div id="wieweet"></div>
   <p class="klein" style="margin-top:30px">Foto's via Wikimedia Commons: <a href="https://github.com/deweef/spelletjes/blob/main/kwis/LEESMIJ.md">makers en licenties</a>. Muziek via Spotify.</p>
   <button class="stil" id="wis">Alles wissen en opnieuw beginnen</button>`);
