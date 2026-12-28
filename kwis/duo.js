@@ -7,7 +7,7 @@ const zelfde=(a,b)=>a.trim().toLowerCase()===b.trim().toLowerCase();
 // Bekende naam = die speler. Nieuwe naam op een lege telefoon = speler 1. Anders telt de ronde niet mee in 'Wie weet wat?'.
 function wieBenIk(ik){
   let me=S.namen.findIndex(x=>zelfde(x,ik)),gast=false;
-  if(me<0){me=0;if(Object.keys(S.antw).length)gast=true;else S.namen=[ik,'']}
+  if(me<0){me=0;if(Object.keys(S.antw).length&&(S.namen[1]||'').trim())gast=true;else S.namen=[ik,'']}
   return {me,gast};
 }
 function duo(){
@@ -66,6 +66,9 @@ function duoSpeel(){
 
 // Begin van de pagina, na alle scripts. ?spel=.. = uitnodiging (groep.js), ?vrienden = zonder vaste namen.
 function begin(){
+  // Telefoon van één persoon die onder een andere naam meedeed (Oldies, daarna Fleur): antwoorden alsnog bewaren
+  const h=S.groep;if(h&&h.gast&&h.d!==6&&!(S.namen[1]||'').trim()){h.gast=false;h.me=0;S.namen=[h.naam,''];
+    if(Date.now()>=gEind(h)-STANDT)vanDeel(h.d).forEach(v=>{if(!S.antw[v.id])S.antw[v.id]=[!!h.a[v.id]&&h.a[v.id].pt>=10,null]});S.deel[h.d]=S.deel[h.d]||{p:[0,0]}}
   gBewaar(S.groep);
   const q=new URLSearchParams(location.search),g=gLees(q.get('spel'));
   if((g||q.has('vrienden'))&&!S.ikNaam&&!Object.keys(S.antw).length&&!S.live)S.namen=['',''];

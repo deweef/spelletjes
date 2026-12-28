@@ -84,7 +84,7 @@ const DELEN=[1,2,3], OPEN=[1,2];
 let HERHAAL=true; // de herhaalspelletjes: open van Marcel (gebruiken alleen gespeelde delen)
 const isOpen=n=>n===6||OPEN.includes(n);
 const gespeeld=n=>isOpen(n)&&vanDeel(n).filter(v=>S.antw[v.id]).length>=vanDeel(n).length*.6;
-const jaarOpen=()=>gespeeld(3);
+const jaarOpen=()=>gespeeld(3)||(isOpen(3)&&(S.spellen||[]).some(c=>{const g=gLees(c);return g&&g.d===3&&Date.now()>=gEind(g)-STANDT}));
 const genVragen=()=>VRAGEN.filter(v=>S.antw[v.id]&&!v.rij&&!v.sp&&v.g===undefined);
 const DAG=['Vrijdag: de opwarmer','Zaterdag','Maandag: de grote finale'];
 const MND=['jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','dec'];
@@ -125,7 +125,7 @@ function start(){
   <button class="knop2" id="rband" ${bandPool().length<5?'disabled':''}><b>De lopende band</b><small>${bandPool().length<5?'🔒 Gaat open als je deel 1 hebt gespeeld':'Vier voorwerpen, één nieuwsfeit. Met zijn tweeën: wie het snelst tikt, mag raden.'}</small></button>
   <button class="knop2" id="rmix" ${mixPool().length?'':'disabled'}><b>De nieuwscentrifuge</b><small>${mixPool().length?'Samen vier verknipte krantenkoppen redden, in 90 seconden':'🔒 Gaat open als je deel 1 hebt gespeeld'}</small></button>
   <button class="knop2" id="rinzet" ${inzetVragen().length<6?'disabled':''}><b>De spannende toon</b><small>${inzetVragen().length<6?'🔒 Gaat open als je deel 1 hebt gespeeld':'Met zijn tweeën: punten inzetten, en steeds minder tijd'}</small></button>
-  <button class="knop2" id="fout" ${f?'':'disabled'}><b>Alleen de foute vragen</b><small>${f?f+' om nog eens te proberen':'Nog geen fouten. Speel eerst een deel.'}</small></button>
+  <button class="knop2" id="fout" ${f?'':'disabled'}><b>Alleen de foute vragen</b><small>${f?f+' om nog eens te proberen, in je eentje':'Nog geen fouten. Speel eerst een deel.'}</small></button>
   <button class="knop2" id="gen" ${genVragen().length<20?'disabled':''}><b>Generale repetitie</b><small>${genVragen().length<20?'🔒 Gaat open als je deel 1 hebt gespeeld':'20 gespeelde vragen door elkaar, samen antwoorden, 25 seconden per vraag'}</small></button>
   <button class="knop2" id="jaar" ${jaarOpen()?'':'disabled'}><b>Het jaar in 12 minuten</b><small>${jaarOpen()?'Per maand wat je moet weten. Laatste spiekmoment voor de show!':'🔒 Gaat open als je deel 3 hebt gespeeld. Nu zou het alles verklappen.'}</small></button>
   <div id="wieweet"></div>
@@ -136,10 +136,13 @@ function start(){
   if(!HERHAAL)for(const i of ['rband','rmix','rinzet','fout','gen'])if($('#'+i)){$('#'+i).disabled=true;$('#'+i+' small').textContent='🔒 Nog even geduld'}
   wieWeetWat();$('#duo').onclick=()=>duo();$('#groep').onclick=()=>groepNieuw();$('#rband').onclick=band;$('#rmix').onclick=mix;$('#rinzet').onclick=inzet;
   $('#jaar').onclick=()=>jaar(0);
-  $('#fout').onclick=()=>speel({soort:'fout',lijst:hussel(foute()).slice(0,20),i:0,p:[0,0]});
+  $('#fout').onclick=oefenFout;
   $('#gen').onclick=()=>speel({soort:'gen',lijst:hussel(genVragen()).slice(0,20),i:0,p:[0,0]});
   $('#wis').onclick=()=>{if(confirm('Alle antwoorden en scores wissen?')){S={namen:S.namen,antw:{},deel:{}};bewaar();start()}};
 }
+// Foute vragen: alleen, zonder klok. Goed = van de lijst af.
+const oefenFout=()=>speel({soort:'fout',lijst:hussel(foute()).slice(0,20),i:0,p:[0,0]});
+const verbeterd=v=>{S.antw[v.id]=S.antw[v.id].map(x=>x===false?true:x);bewaar()};
 function speelDeel(n){
   const L=vanDeel(n);let ged=L.filter(v=>S.antw[v.id]);
   if(ged.length>=L.length&&!confirm('Dit deel is al gespeeld. Opnieuw spelen?'))return;
@@ -150,11 +153,11 @@ function speel(r){R=r;vraag()}
 function volgende(){R.i++;R.i>=R.lijst.length?einde():vraag()}
 
 function vraag(){
-  const v=R.lijst[R.i], gen=R.soort==='gen';
+  const v=R.lijst[R.i], fout=R.soort==='fout', gen=R.soort==='gen'||fout; // gen = één antwoord per vraag
   const opties=v.g!==undefined?[]:v.rij?hussel(v.rij.map((x,i)=>i)):v.nep!==undefined?['Echt gebeurd','Verzonnen']:hussel(v.o);
   const goed=v.nep!==undefined?(v.nep?'Verzonnen':'Echt gebeurd'):v.o&&v.o[0];
   zet(`<div class="kop"><button class="terug" id="stop" aria-label="Terug naar het beginscherm">‹</button><span style="white-space:nowrap">${R.i+1} van ${R.lijst.length}</span><span>${gen?`<span class="punt">${R.p[0]} goed</span>`:`<span class="punt">${naam(0)} ${R.p[0]}</span><span class="punt b">${naam(1)} ${R.p[1]}</span>`}</span></div>
-  ${gen?'<div class="klok"><i style="width:100%"></i></div>':''}
+  ${gen&&!fout?'<div class="klok"><i style="width:100%"></i></div>':''}
   <div class="kaart"><div class="soort">${CAT[v.c]}</div><div class="vraag ${v.nep!==undefined?'kop-nep':''}">${esc(v.v)}</div>
   ${v.foto?`<img src="foto/${v.foto}.jpg" alt="Foto bij de vraag">`:''}
   ${v.sp?`<div id="muziek"><div id="speler"></div><div id="afdek">Tik rechts op ▶ voor de muziek</div></div>`:''}
@@ -166,13 +169,13 @@ function vraag(){
   const kn=[...app.querySelectorAll('.opt')], beurt=$('#beurt');
   const zeg=(c,t)=>{beurt.className='beurt '+c;beurt.innerHTML=t};
   if(v.rij){
-    const vol=[];zeg('s','Samen: tik op wat het eerst kwam');
+    const vol=[];zeg('s',(fout?'T':'Samen: t')+'ik op wat het eerst kwam');
     const toon=()=>{kn.forEach((k,i)=>{const p=vol.indexOf(i);k.classList.toggle('gekozen',p>=0);k.querySelector('.nr').textContent=p>=0?p+1:''});
       $('#na').innerHTML=vol.length===kn.length?'<button class="hoofd" id="klopt">Klopt dit?</button>':'';
       if($('#klopt'))$('#klopt').onclick=()=>{const ok=vol.every((x,p)=>opties[x]===p);
-        if(ok){R.p[0]++;R.p[1]++}S.antw[v.id]=[ok,ok];bewaar();
+        if(ok){R.p[0]++;R.p[1]++}if(fout){if(ok)verbeterd(v)}else{S.antw[v.id]=[ok,ok];bewaar()}
         $('#opties').innerHTML=v.rij.map((x,p)=>`<div class="opt ${opties[vol[p]]===p?'goed':''}"><span class="nr">${p+1}</span><span>${esc(x[1])} <b>(${MND[x[0]-1]})</b></span></div>`).join('');
-        klaar(v,ok?'Helemaal goed, allebei een punt!':'Niet helemaal. Zo zat het:')}};
+        klaar(v,ok?(fout?'Helemaal goed!':'Helemaal goed, allebei een punt!'):'Niet helemaal. Zo zat het:')}};
     kn.forEach((k,i)=>k.onclick=()=>{const p=vol.indexOf(i);p>=0?vol.splice(p,1):vol.push(i);toon()});return;
   }
   if(v.g!==undefined){
@@ -191,16 +194,16 @@ function vraag(){
   const keus=[];
   const af=()=>{clearInterval(klok);klok=null;
     const g=keus.map(k=>opties[k]===goed);
-    if(gen){if(g[0])R.p[0]++}
+    if(gen){if(g[0]){R.p[0]++;if(fout)verbeterd(v)}}
     else{g.forEach((x,i)=>{if(x)R.p[i]++});S.antw[v.id]=[!!g[0],!!g[1]];bewaar()}
     kn.forEach((k,i)=>{k.disabled=true;k.classList.add(opties[i]===goed?'goed':'fout');
       if(!gen)k.querySelector('.wie').innerHTML=keus.map((x,s)=>x===i?`<i class="${s?'b':''}">${naam(s)}</i>`:'').join('')});
     klaar(v,gen?(g[0]?'Goed!':keus.length?'Helaas.':'Tijd om!'):g[0]&&g[1]?'Allebei goed!':g[0]?naam(0)+' heeft het goed':g[1]?naam(1)+' heeft het goed':'Allebei mis')};
-  zeg(gen?'s':'a',gen?'Samen: kies één antwoord':naam(0)+' kiest. '+naam(1)+' kijkt even weg!');
+  zeg(gen?'s':'a',fout?'Kies je antwoord':gen?'Samen: kies één antwoord':naam(0)+' kiest. '+naam(1)+' kijkt even weg!');
   let laatst=0; // een dubbeltik telt niet als keuze van de ander
   kn.forEach((k,i)=>k.onclick=()=>{if(Date.now()-laatst<600)return;laatst=Date.now();keus.push(i);if(gen||keus.length===2)return af();
     zeg('b','Genoteerd! Geef door: '+naam(1)+' kiest');k.blur()});
-  if(gen){const t0=Date.now();klok=setInterval(()=>{const r=1-(Date.now()-t0)/25000;$('.klok i').style.width=Math.max(0,r*100)+'%';if(r<=0)af()},100)}
+  if(gen&&!fout){const t0=Date.now();klok=setInterval(()=>{const r=1-(Date.now()-t0)/25000;$('.klok i').style.width=Math.max(0,r*100)+'%';if(r<=0)af()},100)}
 }
 function klaar(v,kop){
   if(R.soort==='deel'){S.deel[R.n]={p:R.p};bewaar()}
@@ -210,9 +213,9 @@ function klaar(v,kop){
   $('#ver').onclick=volgende;$('#ver').scrollIntoView({block:'end',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
 }
 function einde(){
-  const [a,b]=R.p,n=R.lijst.length,gen=R.soort==='gen';
+  const [a,b]=R.p,n=R.lijst.length,fout=R.soort==='fout',gen=R.soort==='gen'||fout,nog=foute().length;
   const kop=gen?`${a} van de ${n}`:a===b?`Gelijk: ${a} – ${b}`:`${naam(a>b?0:1)} wint`;
-  const zin=gen?(a>=16?'Jullie zijn er klaar voor. Laad de telefoon op!':a>=10?'Laatste worden jullie hier niet mee.':'Nog even de foute vragen doen.'):`${naam(0)} ${a}, ${naam(1)} ${b}, van de ${n}. ${R.soort==='deel'&&R.n<4?'Tot de volgende keer voor deel '+(R.n+1)+'.':''}`;
+  const zin=fout?(nog?`Wat je goed had, is van de lijst. Nog ${nog} te gaan.`:'Alles goed, de lijst is leeg. Tijd voor een biertje.'):gen?(a>=16?'Jullie zijn er klaar voor. Laad de telefoon op!':a>=10?'Laatste worden jullie hier niet mee.':'Nog even de foute vragen doen.'):`${naam(0)} ${a}, ${naam(1)} ${b}, van de ${n}. ${R.soort==='deel'&&R.n<3?'Tot de volgende keer voor deel '+(R.n+1)+'.':''}`;
   zet(`<h1 style="font-size:clamp(46px,14vw,76px);margin-top:20px">${kop}</h1><p style="margin-top:12px;font-size:19px">${zin}</p><button class="hoofd" id="thuis">Naar het begin</button>${gen?'':sterk()}`);
   $('#thuis').onclick=start;
 }

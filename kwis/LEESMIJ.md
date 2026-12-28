@@ -20,6 +20,9 @@ Niet op de startpagina en `noindex`; alleen via https://deweef.github.io/spellet
 - 'Wie weet wat?' toont iedereen die meedeed: na afloop stuurt elke telefoon het aantal goede antwoorden per onderwerp in (`..._g0` t/m `_g3`, zie onderaan groep.js).
   De volgorde van `CAT` en de vragen van een gespeeld deel dus niet meer wijzigen, en hooguit 15 vragen per onderwerp per deel. Eigen score van een niet-ingestuurd spel gaat mee zodra die telefoon de pagina opent.
 - Per avond een eigen overzicht en puntentelling, er wordt niets doorgeteld (spelers wisselen van naam). `HERHAAL` in index.html zet alle herhaalspelletjes open of dicht.
+- Tijden staan in `gPlan`: volgordevragen 10 s extra, in de finale korte tussenstanden (25 s) en 2,5 minuut pauze na ronde 3.
+- Slotspel: wie achterstaat krijgt meer punten per kop (`perKop`). Bewust niet 'de langzaamste krijgt het meest', want dan gaat iedereen wachten.
+- Foute vragen oefen je alleen, zonder klok; goed = van de lijst. Ze staan in localStorage en blijven dus bij een nieuwe versie bewaard.
 - `?proef`: korte proefronde (deel 6 = `PROEF` in `vragen.js`, 5 voetbalvragen, 2 korte rondes) om het samen spelen te testen.
 - `duo.js`: alleen spelen (20 s per vraag, bonus voor snelheid) en `begin()`. `?vrienden` = beginscherm zonder vaste namen.
   In `antw` staat `null` voor de speler die niet op deze telefoon speelde.
