@@ -93,9 +93,13 @@ function volg(){if(!speelt){return}const s=speelt,nu=s.nu();
 // ---------- het echte nummer (eigen mp3 of m4a): de browser speelt het langzamer op dezelfde toonhoogte, de maattijden zeggen waar maat 1 begint ----------
 const echt=new Audio();echt.preload='auto';echt.preservesPitch=echt.webkitPreservesPitch=true;let echtTijd=null,echtNaam='',echtUrl='',echtKlok=[0,0];
 async function laadEcht(naam){echt.pause();echtNaam='';echtTijd=Nummers.maattijd(naam);let g=null;try{g=await Nummers.geluid(naam)}catch(e){}if(nummers[$('kNummer').value].naam!=naam)return;
- if(echtUrl)URL.revokeObjectURL(echtUrl);echtUrl='';if(g){echtUrl=URL.createObjectURL(new Blob([g.data],{type:g.type}));echt.src=echtUrl;echtNaam=g.naam}else echt.removeAttribute('src');echtKnoppen()}
+ if(echtUrl)URL.revokeObjectURL(echtUrl);echtUrl='';if(g){echtUrl=URL.createObjectURL(new Blob([g.data],{type:g.type}));echt.src=echtUrl;echtNaam=g.naam}else echt.removeAttribute('src');echtKnoppen();if($('sWat').value=='echt')haalEcht()}
+let haalt='',haalStand='';
+async function haalEcht(){const naam=nummers[$('kNummer').value].naam;if(echtNaam||haalt||!Nummers.bron(naam)||!Nummers.sleutel())return;haalt=naam;const zeg=s=>{haalStand=s;echtKnoppen()};zeg('Het nummer wordt opgehaald…');let ok=false,fout='';
+ try{ok=await Nummers.haalGeluid(naam,s=>zeg('Het nummer wordt opgehaald: '+s))}catch(e){fout='Ophalen lukt nu niet. Heb je internet? Je kunt ook zelf een bestand kiezen.'}
+ haalt=haalStand='';if(fout||ok)melding(fout);const nu=nummers[$('kNummer').value].naam;if(ok&&nu==naam&&!echtNaam)await laadEcht(naam);else{echtKnoppen();if(nu!=naam&&$('sWat').value=='echt')haalEcht()}}
 function echtKnoppen(){const aan=$('sWat').value=='echt';$('echt').hidden=!aan;if(!aan)return;
- $('eStand').textContent=!echtNaam?'Kies het geluidsbestand van dit nummer.':echtTijd?'Klaar om mee te spelen.':'Zet hem aan en tik op de eerste tel van de maat.';
+ $('eStand').textContent=!echtNaam&&haalt==nummers[$('kNummer').value].naam?haalStand:!echtNaam?'Kies het geluidsbestand van dit nummer.':echtTijd?'Klaar om mee te spelen.':'Zet hem aan en tik op de eerste tel van de maat.';
  $('eKies').textContent=echtNaam?'Ander bestand':'Bestand kiezen (mp3 of m4a)';$('eWeg').hidden=!echtNaam;$('eTijd').hidden=!echtNaam||!echtTijd;$('eTik').hidden=!echtNaam||!!echtTijd;$('eTik').textContent=`Tik: dit is tel 1 van maat ${$('sVan').value}`}
 async function kiesEcht(f){if(!f)return;const naam=nummers[$('kNummer').value].naam;stop();
  if(f.size>6e7){melding('Dat bestand is te groot.');return}
@@ -108,7 +112,7 @@ async function kiesEcht(f){if(!f)return;const naam=nummers[$('kNummer').value].n
 const echtPlek=s=>echtTijd?echtTijd.begin+s*tpm()/echtTijd.tempo:0;
 function echtNu(){const c=echt.currentTime,t=performance.now()/1000;if(c!=echtKlok[0])echtKlok=[c,t];const plek=c+(echt.paused||echt.seeking?0:Math.min(.3,t-echtKlok[1])*echt.playbackRate);return echtTijd?(plek-echtTijd.begin)*echtTijd.tempo/tpm():0}
 function echtNaar(m){const s=seconde(m*D.maat);echt.currentTime=Math.max(0,m?echtPlek(s):0);echtKlok=[-1,0]}
-function echtSpeel(){stop();if(!echtNaam){$('eBestand').click();return}wakker();
+function echtSpeel(){stop();if(!echtNaam){if(haalt)return;$('eBestand').click();return}wakker();
  const van=Math.max(1,Math.min(aantal,Math.round(+$('sVan').value)||1)),tot=Math.max(van,Math.min(aantal,Math.round(+$('sTot').value)||aantal));
  echt.playbackRate=echt.defaultPlaybackRate=+$('sTempo').value;echtNaar(van-1);if(van>1&&echtTijd)echt.currentTime=Math.max(0,echtPlek(seconde((van-2)*D.maat))); // één maat aanloop
  const ik=beurt;echt.play().catch(()=>{if(ik==beurt){stop();melding('Het nummer wil niet starten. Tik nog een keer op Speel.')}});$('sSpeel').textContent='Stop';
@@ -118,7 +122,7 @@ const zetEcht=v=>{echtTijd=v;Nummers.zetMaattijd(nummers[$('kNummer').value].naa
 $('eTik').onclick=()=>{if(echt.paused){melding('Zet het nummer eerst aan met Speel.');return}const v=(Math.max(1,+$('sVan').value||1)-1)*D.maat*60/cdTempo();zetEcht({begin:echt.currentTime-v,tempo:cdTempo()});const p=echt.currentTime;echtSpeel();echt.currentTime=p};
 const eSchuif=d=>{zetEcht({...echtTijd,begin:Math.round((echtTijd.begin+d)*1000)/1000})};$('eEerder').onclick=()=>eSchuif(-.04);$('eLater').onclick=()=>eSchuif(.04);
 $('eKies').onclick=()=>$('eBestand').click();$('eBestand').onchange=()=>{const f=$('eBestand').files[0];$('eBestand').value='';kiesEcht(f)};
-$('eWeg').onclick=async()=>{if(!confirm('Het geluidsbestand van dit apparaat halen?'))return;const n=nummers[$('kNummer').value].naam;stop();await Nummers.zetGeluid(n);await laadEcht(n)};
+$('eWeg').onclick=async()=>{if(!confirm('Het geluidsbestand van dit apparaat halen?'))return;const n=nummers[$('kNummer').value].naam;stop();$('sWat').value='alles';await Nummers.zetGeluid(n);await laadEcht(n);stop()};
 
 // meelopen met de cd, Sonos of Spotify: het scherm loopt op een ingesteld tempo en wordt met tikken gelijkgezet
 const tpm=()=>60/((seconde(aantal*D.maat)-seconde(0))/(aantal*D.maat)),klokNu=()=>performance.now()/1000,cdTempo=()=>Math.max(30,Math.min(300,+$('cdTpm').value||tpm()));
@@ -142,7 +146,7 @@ function slaap(){if(slot){slot.release();slot=null}}
 
 // ---------- knoppen ----------
 $('sSpeel').onclick=()=>speelt||$('sSpeel').textContent=='Stop'?stop():speel();
-for(const k of['sTempo','sWat','sVan','sTot'])$(k).onchange=()=>{lusKleur();if(speelt&&speelt.cd){if(k=='sWat')stop();return}if(speelt&&$('sWat').value!='cd')speel();else stop()};$('sLus').onchange=lusKleur;
+for(const k of['sTempo','sWat','sVan','sTot'])$(k).onchange=()=>{lusKleur();if(speelt&&speelt.cd){if(k=='sWat')stop();if($('sWat').value=='echt')haalEcht();return}if(k=='sWat'&&$('sWat').value=='echt'&&!echtNaam){stop();haalEcht();return}if(speelt&&$('sWat').value!='cd')speel();else stop()};$('sLus').onchange=lusKleur;
 $('kNummer').onchange=()=>open(+$('kNummer').value);$('kPartij').onchange=()=>{stop();kiesPartij($('kPartij').value)};
 $('kStem').onchange=()=>{stem=(GIT[$('kStem').value]&&$('kStem').value in GIT&&stem.length==6?GIT:BAS)[$('kStem').value];teken()};
 $('kSpotify').onclick=()=>{$('sWat').value='cd';stop()};$('kPrint').onclick=()=>print();$('kAanslag').onchange=()=>teken();

@@ -14,26 +14,32 @@ const db=(soort,doe)=>new Promise((ok,mis)=>{const o=indexedDB.open('muziek_gelu
  o.onsuccess=()=>{const d=o.result,t=d.transaction('g',soort),r=doe(t.objectStore('g'));t.oncomplete=()=>{d.close();ok(r.result)};t.onerror=t.onabort=()=>{d.close();mis(t.error)}}});
 const geluid=n=>db('readonly',s=>s.get(n)),zetGeluid=(n,v)=>db('readwrite',s=>v?s.put(v,n):s.delete(n));
 const maattijd=n=>lees('gitaartab_maattijd',{})[n]||null,zetMaattijd=(n,v)=>{const a=lees('gitaartab_maattijd',{});a[n]=v;zet('gitaartab_maattijd',a)};
+// waar de opname in de privémap staat (uit het pakket)
+const zetBron=(n,p)=>{const a=lees('gitaartab_bron',{});if(/^geluid\/[\w .-]+\.(mp3|m4a)$/i.test(p||''))a[n]=p;else delete a[n];zet('gitaartab_bron',a)},bron=n=>lees('gitaartab_bron',{})[n]||'';
 // Spotify: het nummer openen (geen koppeling). Het id komt uit het pakket; anders zoeken op naam. Op iPhone en iPad meteen de app.
 const zetSpotify=(n,id)=>{if(/^[A-Za-z0-9]{22}$/.test(id||'')){const a=lees('gitaartab_spotify',{});a[n]=id;zet('gitaartab_spotify',a)}};
 const spotify=n=>{const id=lees('gitaartab_spotify',{})[n],ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1,p=id?['track',id]:['search',encodeURIComponent(n)];return ios?'spotify:'+p.join(':'):'https://open.spotify.com/'+p.join('/')};
 // .mid of muziekpakket inlezen -> {namen, bladen} ; gooit een tekst voor de speler als het niet lukt
 async function laad(f){if(f.size>5e6)throw'Dat bestand is te groot.';let l=[],bl=[];
- try{if(/\.json$/i.test(f.name)){const p=JSON.parse(await f.text());if(p.soort!='breakthewall-muziek')throw 0;l=(p.liedjes||[]).slice(0,40).map(q=>({naam:String(q.naam).slice(0,80),data:q.data,cd:+q.cd||0,geluid:q.geluid&&+q.geluid.tempo?{begin:+q.geluid.begin||0,tempo:+q.geluid.tempo}:null,spotify:q.spotify,mijn:Array.isArray(q.mijn)?q.mijn.map(m=>({van:+m.van||1,p:String(m.p)})):null}));bl=(p.bladen||[]).slice(0,20).map(q=>({naam:String(q.naam).slice(0,80),html:String(q.html),spotify:q.spotify}))}
+ try{if(/\.json$/i.test(f.name)){const p=JSON.parse(await f.text());if(p.soort!='breakthewall-muziek')throw 0;l=(p.liedjes||[]).slice(0,40).map(q=>({naam:String(q.naam).slice(0,80),data:q.data,cd:+q.cd||0,geluid:q.geluid&&+q.geluid.tempo?{begin:+q.geluid.begin||0,tempo:+q.geluid.tempo,bestand:q.geluid.bestand}:null,spotify:q.spotify,mijn:Array.isArray(q.mijn)?q.mijn.map(m=>({van:+m.van||1,p:String(m.p)})):null}));bl=(p.bladen||[]).slice(0,20).map(q=>({naam:String(q.naam).slice(0,80),html:String(q.html),spotify:q.spotify}))}
   else l=[{naam:f.name.replace(/\.(midi?|kar)$/i,'').replace(/_/g,' '),data:b64uit(new Uint8Array(await f.arrayBuffer())),cd:0}];
   if(!l.length&&!bl.length)throw 0;l.forEach(q=>MidiStijl.lees(b64in(q.data)))}catch(e){throw'Dit is geen MIDI of muziekpakket dat ik kan lezen.'}
  const nieuw=(k,erbij)=>zet(k,[...erbij,...lees(k,[]).filter(o=>!erbij.some(q=>q.naam==o.naam))]);
  if(l.length&&!nieuw('gitaartab_nummers',l.map(({naam,data})=>({naam,data})))||bl.length&&!nieuw('muziek_bladen',bl))throw'Er is geen plek meer op dit apparaat.';
- [...l,...bl].forEach(q=>zetSpotify(q.naam,q.spotify));l.forEach(q=>q.geluid&&!maattijd(q.naam)&&zetMaattijd(q.naam,q.geluid));l.forEach(q=>q.mijn&&!mijn(q.naam)&&zetMijn(q.naam,q.mijn));l.forEach(q=>q.cd&&!cd(q.naam)&&zetCd(q.naam,q.cd));return{namen:l.map(q=>q.naam),bladen:bl.map(q=>q.naam)}}
+ [...l,...bl].forEach(q=>zetSpotify(q.naam,q.spotify));l.forEach(q=>q.geluid&&!maattijd(q.naam)&&zetMaattijd(q.naam,{begin:q.geluid.begin,tempo:q.geluid.tempo}));l.forEach(q=>zetBron(q.naam,q.geluid&&q.geluid.bestand));l.forEach(q=>q.mijn&&!mijn(q.naam)&&zetMijn(q.naam,q.mijn));l.forEach(q=>q.cd&&!cd(q.naam)&&zetCd(q.naam,q.cd));return{namen:l.map(q=>q.naam),bladen:bl.map(q=>q.naam)}}
 // het pakket uit Marcels privémap op GitHub, met een sleutel (fijnmazig token, alleen lezen). De sleutel gaat alleen naar api.github.com.
-const BRON='https://api.github.com/repos/deweef/Muziek/contents/break-the-wall/muziek%20van%20Marcel.json',S='muziek_sleutel';
+const MAP='https://api.github.com/repos/deweef/Muziek/contents/',BRON=MAP+'break-the-wall/muziek%20van%20Marcel.json',S='muziek_sleutel';
 const sleutel=()=>{try{return localStorage.getItem(S)||''}catch(e){return''}},zetSleutel=k=>{try{k?localStorage.setItem(S,k):localStorage.removeItem(S)}catch(e){}};
 async function haalTekst(k=sleutel()){let r;try{r=await fetch(BRON,{headers:{Authorization:'Bearer '+k,Accept:'application/vnd.github.raw+json'},cache:'no-store',signal:AbortSignal.timeout?AbortSignal.timeout(15000):undefined})}catch(e){throw{offline:true,uit:'Geen verbinding met GitHub. Je hoort en ziet wat er al op dit apparaat staat.'}}
  if(r.status==401)throw{sleutel:true,uit:'GitHub kent deze sleutel niet. Is hij helemaal gekopieerd, of verlopen?'};
  if(r.status==404)throw{sleutel:true,uit:'Deze sleutel mag niet in de map Muziek. Kies bij het maken de repository Muziek en geef Contents leesrecht.'};
  if(!r.ok)throw{uit:'GitHub geeft nu geen antwoord. Probeer het straks nog eens.'};return r.text()}
+// de opname één keer ophalen en op het apparaat bewaren
+async function haalGeluid(n,stap){const p=bron(n),k=sleutel();if(!p||!k)return false;const r=await fetch(MAP+p.split('/').map(encodeURIComponent).join('/'),{headers:{Authorization:'Bearer '+k,Accept:'application/vnd.github.raw'}});if(!r.ok)throw r.status;
+ const tot=+r.headers.get('content-length'),rd=r.body.getReader(),st=[];let heb=0;for(;;){const{done,value}=await rd.read();if(done)break;st.push(value);heb+=value.length;stap(tot&&heb<=tot?Math.round(heb/tot*100)+'%':(heb/1e6).toFixed(1)+' MB')}
+ await zetGeluid(n,{naam:p.split('/').pop(),bron:p,type:/m4a$/i.test(p)?'audio/mp4':'audio/mpeg',data:await new Blob(st).arrayBuffer()});return true}
 async function haal(k){const t=await haalTekst(k);let r;try{r=await laad({name:'pakket.json',size:t.length,text:async()=>t})}catch(e){throw{uit:String(e)}}
  const nu=[...r.namen,...r.bladen];for(const n of lees('muziek_gehaald',[]))if(!nu.includes(n)){weg(n);weg(n,1)} // uit de privémap gehaald: hier ook weg
  zet('muziek_gehaald',nu);return r}
 function weg(naam,blad){if(!blad)zetGeluid(naam).catch(()=>{});const k=blad?'muziek_bladen':'gitaartab_nummers';zet(k,lees(k,[]).filter(q=>q.naam!=naam))}
-return{midi,bladen,laad,weg,haal,haalTekst,sleutel,zetSleutel,spotify,geluid,zetGeluid,maattijd,zetMaattijd,mijn,zetMijn,gehaald:n=>!!sleutel()&&lees('muziek_gehaald',[]).includes(n),b64in,cd,zetCd,vanHier:n=>lees('gitaartab_nummers',[]).some(q=>q.naam==n)}})();
+return{midi,bladen,laad,weg,haal,haalTekst,sleutel,zetSleutel,spotify,bron,haalGeluid,geluid,zetGeluid,maattijd,zetMaattijd,mijn,zetMijn,gehaald:n=>!!sleutel()&&lees('muziek_gehaald',[]).includes(n),b64in,cd,zetCd,vanHier:n=>lees('gitaartab_nummers',[]).some(q=>q.naam==n)}})();
