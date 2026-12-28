@@ -10,6 +10,9 @@
   Partij die vooraf gekozen is: slaggitaar, anders gitaar, anders bas. Stemming: de eerste waarin de laagste noot past.
 - **Muziekmenu** (`muziek/`, eigen manifest en icoon "Muziek" voor op het beginscherm): alle nummers op dit apparaat, laden van pakket of MIDI. Op iOS heeft een app op het beginscherm een eigen opslag, los van Safari.
   Een pakket mag ook `bladen` (kant-en-klare tabpagina, zoals Black Summer; getoond door `muziek/blad.html`) en per liedje `cd` (tempo van de opname) bevatten. Gedeelde code: `gitaartab/nummers.js`.
+- **Sleutel** (29 dec): een fijnmazig GitHub-token (alleen leesrecht op de inhoud van de privé-repository `Muziek`), één keer ingevuld in het muziekmenu, in localStorage `muziek_sleutel`, gaat alleen naar api.github.com.
+  Bij elk openen haalt het menu `break-the-wall/muziek van Marcel.json` op (`Nummers.haal`; wat uit het pakket verdwijnt, verdwijnt ook op het apparaat, lijst `muziek_gehaald`). Break the Wall doet het zelf ook (`haalPrive`): nieuwe nummers erbij,
+  eigen keuze van level en stijl blijft staan. Zonder internet blijft alles werken. Nieuw nummer: in de privé-repository `maak_pakket.py`. Zet nooit een sleutel in de code of in de repo.
 - **Aanslagen** (↓ ↑) staan niet in een MIDI: om en om berekend op achtsten, of zestienden als de maat die heeft; te wisselen naar alles neer.
 - **Meelopen met de cd, Sonos of Spotify** ("Je hoort": mijn cd): geen geluid, het scherm loopt op `cdTpm`. Tikken op tel 1 start en zet gelijk op de dichtstbijzijnde maat; na 12 seconden stelt een tik ook het tempo bij
   (max. 6%, bewaard in `gitaartab_cd`). Tik op een maat = daarheen springen. Bewust geen koppeling met Spotify: de ontwikkelaarsregels verbieden beeld gelijk laten lopen met de muziek (nagekeken 28 dec).

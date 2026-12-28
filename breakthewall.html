@@ -132,6 +132,7 @@ h1{margin:4px 0 0;font-size:clamp(38px,12vw,60px);line-height:.95;font-weight:90
 
 <script src="js/muziek.js"></script>
 <script src="js/midistijl.js"></script>
+<script src="gitaartab/nummers.js"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -787,14 +788,23 @@ $('eBewaar').onclick=async()=>{const l=eigen.filter(e=>e.data);if(!l.length){mel
  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[f]}))try{await navigator.share({files:[f]});melding('Je pakket is klaar.');return}catch(e){if(e.name=='AbortError')return}
  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=naam;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);melding('Bewaard bij je downloads: '+naam)};
 async function laadPakket(f){if(f.size>5e6){melding('Dat pakket is te groot.');return}
- const nieuw=[];try{const p=JSON.parse(await f.text());if(p.soort!='breakthewall-muziek'||!Array.isArray(p.liedjes))throw 0;
+ let nieuw;try{nieuw=leesPakket(await f.text())}catch(e){melding('Dit is geen muziekpakket van Break the Wall.');return}
+ zetPakket(nieuw)}
+function leesPakket(t){const nieuw=[],p=JSON.parse(t);if(p.soort!='breakthewall-muziek'||!Array.isArray(p.liedjes))throw 0;
   for(const l of p.liedjes.slice(0,40)){const d=MidiStijl.lees(b64in(l.data)),i=LEVELS.findIndex(L=>L.id==l.level);nieuw.push({naam:String(l.naam).slice(0,80),duur:d.duur,noten:d.sporen.reduce((a,s)=>a+s.noten.length,0),waar:i>=0?String(i):l.level=='alle'?'alle':'uit',stijl:Object.hasOwn(STIJLEN,l.stijl)?l.stijl:'gewoon',data:l.data})}
-  if(!nieuw.length)throw 0}catch(e){melding('Dit is geen muziekpakket van Break the Wall.');return}
- const oud=JSON.stringify(eigen);liedStop();
+  if(!nieuw.length)throw 0;return nieuw}
+function zetPakket(nieuw){const oud=JSON.stringify(eigen);liedStop();
  nieuw.forEach((n,k)=>{if(LEVELS[n.waar])for(const e of eigen)if(e.waar==n.waar)e.waar='uit'; // het pakket bepaalt wat er in dat level speelt
   const z=eigen.find(e=>e.data&&(e.data==n.data||e.naam==n.naam));if(z)Object.assign(z,n);else eigen.push({id:Date.now()+k,...n})});
  if(!bewaarEigen()){eigen=JSON.parse(oud);melding('Er is geen plek meer. Verwijder eerst een ander liedje.');return}
  zetKeuze(true);toonEigen();melding(nieuw.length==1?'Gelukt! Eén nummer staat klaar.':`Gelukt! ${nieuw.length} nummers staan klaar.`)}
+// met een sleutel (ingevuld in het muziekmenu) komen de nummers vanzelf uit de privémap: nieuwe erbij, eigen keuze van level en stijl blijft staan
+async function haalPrive(){if(!Nummers.sleutel())return;let nieuw;try{nieuw=leesPakket(await Nummers.haalTekst())}catch(e){return}
+ const oud=JSON.stringify(eigen);let erbij=0;for(const n of nieuw){const z=eigen.find(e=>e.data&&e.naam==n.naam);if(z){if(z.data!=n.data)Object.assign(z,{data:n.data,duur:n.duur,noten:n.noten});z.prive=1;continue}
+  if(LEVELS[n.waar]&&eigen.some(e=>e.waar==n.waar))n.waar='uit';eigen.push({id:Date.now()+erbij++,prive:1,...n})}
+ eigen=eigen.filter(e=>!e.prive||nieuw.some(n=>n.naam==e.naam));if(JSON.stringify(eigen)==oud)return;
+ if(!bewaarEigen()){eigen=JSON.parse(oud);return}wisselKnop();if(!$('eigen').hidden)toonEigen()}
+haalPrive();
 $('ePakket').onchange=()=>{const f=$('ePakket').files[0];$('ePakket').value='';if(f)laadPakket(f)};
 $('eBestand').onchange=async()=>{const f=$('eBestand').files[0];$('eBestand').value='';if(!f)return;
  if(/\.json$/i.test(f.name)){laadPakket(f);return}

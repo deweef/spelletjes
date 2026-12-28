@@ -39,7 +39,7 @@ Nieuw standaardnummer bij een level: MIDI erin kopiëren, `groot`
 aanpassen en de tabel in `muziek-per-level/README.md` bijwerken. Wisselt de volgorde van de levels, hernoem dan ook de bestanden.
 
 **Muziekpakket** (28 dec): bij "Muziek kiezen" zet *Pakket bewaren* alle eigen nummers met level (`id`) en stijl in één .json, *Pakket laden* zet ze op een ander apparaat klaar en gaat voor
-op wat er al aan die levels hing. Privé-nummers staan in de repository `deweef/Muziek` (`midi/`, `break-the-wall/`): nooit hierheen kopiëren.
+op wat er al aan die levels hing. Privé-nummers staan in de repository `deweef/Muziek` (`midi/`, `break-the-wall/`): nooit hierheen kopiëren. Met de sleutel uit het muziekmenu haalt het spel ze zelf op (`haalPrive`, zie `uitleg/gitaartab.md`).
 
 Knop *Muziek: standaard / mijn nummers* (menu en pauze, `eigenAan`, localStorage `breakthewall_muziekkeuze`): in één tik terug naar wat iedereen hoort. Alleen zichtbaar als er eigen nummers aan een level hangen.
 

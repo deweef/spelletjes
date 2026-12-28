@@ -15,5 +15,15 @@ async function laad(f){if(f.size>5e6)throw'Dat bestand is te groot.';let l=[],bl
  const nieuw=(k,erbij)=>zet(k,[...erbij,...lees(k,[]).filter(o=>!erbij.some(q=>q.naam==o.naam))]);
  if(l.length&&!nieuw('gitaartab_nummers',l.map(({naam,data})=>({naam,data})))||bl.length&&!nieuw('muziek_bladen',bl))throw'Er is geen plek meer op dit apparaat.';
  l.forEach(q=>q.cd&&!cd(q.naam)&&zetCd(q.naam,q.cd));return{namen:l.map(q=>q.naam),bladen:bl.map(q=>q.naam)}}
+// het pakket uit Marcels privémap op GitHub, met een sleutel (fijnmazig token, alleen lezen). De sleutel gaat alleen naar api.github.com.
+const BRON='https://api.github.com/repos/deweef/Muziek/contents/break-the-wall/muziek%20van%20Marcel.json',S='muziek_sleutel';
+const sleutel=()=>{try{return localStorage.getItem(S)||''}catch(e){return''}},zetSleutel=k=>{try{k?localStorage.setItem(S,k):localStorage.removeItem(S)}catch(e){}};
+async function haalTekst(k=sleutel()){let r;try{r=await fetch(BRON,{headers:{Authorization:'Bearer '+k,Accept:'application/vnd.github.raw+json'},cache:'no-store',signal:AbortSignal.timeout?AbortSignal.timeout(15000):undefined})}catch(e){throw{offline:true,uit:'Geen verbinding met GitHub. Je hoort en ziet wat er al op dit apparaat staat.'}}
+ if(r.status==401)throw{sleutel:true,uit:'GitHub kent deze sleutel niet. Is hij helemaal gekopieerd, of verlopen?'};
+ if(r.status==404)throw{sleutel:true,uit:'Deze sleutel mag niet in de map Muziek. Kies bij het maken de repository Muziek en geef Contents leesrecht.'};
+ if(!r.ok)throw{uit:'GitHub geeft nu geen antwoord. Probeer het straks nog eens.'};return r.text()}
+async function haal(k){const t=await haalTekst(k);let r;try{r=await laad({name:'pakket.json',size:t.length,text:async()=>t})}catch(e){throw{uit:String(e)}}
+ const nu=[...r.namen,...r.bladen];for(const n of lees('muziek_gehaald',[]))if(!nu.includes(n)){weg(n);weg(n,1)} // uit de privémap gehaald: hier ook weg
+ zet('muziek_gehaald',nu);return r}
 function weg(naam,blad){const k=blad?'muziek_bladen':'gitaartab_nummers';zet(k,lees(k,[]).filter(q=>q.naam!=naam))}
-return{midi,bladen,laad,weg,b64in,cd,zetCd,vanHier:n=>lees('gitaartab_nummers',[]).some(q=>q.naam==n)}})();
+return{midi,bladen,laad,weg,haal,haalTekst,sleutel,zetSleutel,gehaald:n=>!!sleutel()&&lees('muziek_gehaald',[]).includes(n),b64in,cd,zetCd,vanHier:n=>lees('gitaartab_nummers',[]).some(q=>q.naam==n)}})();
