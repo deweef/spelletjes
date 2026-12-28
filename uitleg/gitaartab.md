@@ -16,6 +16,9 @@
 - **Aanslagen** (↓ ↑) staan niet in een MIDI: om en om berekend op achtsten, of zestienden als de maat die heeft; te wisselen naar alles neer.
 - **Meelopen met de cd, Sonos of Spotify** ("Je hoort": mijn cd): geen geluid, het scherm loopt op `cdTpm`. Tikken op tel 1 start en zet gelijk op de dichtstbijzijnde maat; na 12 seconden stelt een tik ook het tempo bij
   (max. 6%, bewaard in `gitaartab_cd`). Tik op een maat = daarheen springen. Bewust geen koppeling met Spotify: de ontwikkelaarsregels verbieden beeld gelijk laten lopen met de muziek (nagekeken 28 dec).
+- **Het echte nummer** (28 dec, "Je hoort": het echte nummer): eigen mp3 of m4a, alleen op het apparaat (IndexedDB `muziek_geluid`), nooit in de repo of op internet. Speelt via een `<audio>` met `playbackRate` (toonhoogte blijft gelijk),
+  één maat aanloop, herhalen en tempo 50-120%. Maattijden `{begin: seconde van maat 1, tempo}` in `gitaartab_maattijd`, voorstel uit het pakket (`geluid`, in `GELUID` van `maak_pakket.py`); onbekend = één keer tikken op tel 1.
+  Balkje eerder/later schuift 0,04 s. Meten van een nieuw nummer: tempo uit de aanslagen, begin door de akkoorden van de MIDI per halve maat langs de opname te schuiven (librosa) en na te rekenen op kick en snare. Gaat uit van een opname met vast tempo.
 - **Mijn partij** (28 dec): per stuk (vanaf maat ..) een ander spoor, samen één doorlopende tab (`mijn`, bewaard in `gitaartab_mijn`; voorstel uit het pakket, veld `mijn`, wijziging op het apparaat gaat voor). "Zonder jou" en "alleen jouw partij" volgen de verdeling.
 - **Tikken op iPhone**: de balk onderaan verspringt bij de eerste tik; de klik die daarna nog komt wordt daarom ingeslikt (`tikTot`), anders sprong het balkje naar de maat eronder. `cdStand` laat maat en tel zien, ook tijdens rust.
 - **Speel in Spotify**: gewone link naar de opname (`spotify` in het pakket, bewaard in `gitaartab_spotify`; zonder id zoeken op naam), op iPhone/iPad met `spotify:` meteen de app. De tab zet dan "mijn cd" klaar.
@@ -24,4 +27,4 @@
 - **Niet in een MIDI**: slides, hammer-ons, songtekst, namen van couplet en refrein.
 
 Open: greep zelf verbeteren (tik op een noot, andere snaar), namen bij stukken, akkoordschema's, songtekst.
-Plan: eigen geluidsbestand (gekocht of van eigen cd) laden, met balkje dat vanzelf meeloopt, langzamer afspelen en herhalen. Black Summer vergelijken met een gedownloade versie (onze versie intact laten).
+Plan: Black Summer vergelijken met een gedownloade versie (onze versie intact laten).
