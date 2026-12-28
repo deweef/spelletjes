@@ -58,6 +58,9 @@ bedenk dat de site openbaar is.
 ## Uitjes (geen spel)
 - `uitjes/boijmans.html`: fotopresentatie van een bezoek aan het Depot Boijmans (Marisol, Van Gogh, collectie), één los bestand met de foto's erin (base64), Verder/Terug-knop. Niet op de startpagina en `noindex`; alleen via de link te vinden.
 
+## Gitaartab (geen spel)
+- `gitaartab/`: maakt van een MIDI een gitaar- of bastab met vingerzetting en meespelen, niet op de startpagina en `noindex`; link staat in Break the Wall bij "Muziek kiezen". Uitleg: `uitleg/gitaartab.md`.
+
 ## Kwistraining (geen spel)
 - `kwis/`: oefenpagina voor de Oudejaars Kwis van Joep en Rob (29 dec 2026), niet op de startpagina en `noindex`. Uitleg: `kwis/LEESMIJ.md`.
 
