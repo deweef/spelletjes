@@ -14,10 +14,9 @@
 :root{--grond:#efe7d6;--papier:#f8f2e2;--lijn:#cdbb92;--lijn2:#a89666;--inkt:#241c14;--dof:#79694f;--vuur:#c8592a}
 *{box-sizing:border-box}
 body{margin:0;background:var(--grond);color:var(--inkt);font:17px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-.terug{position:fixed;z-index:9;top:calc(8px + env(safe-area-inset-top));left:calc(8px + env(safe-area-inset-left));width:38px;height:38px;border-radius:50%;background:var(--inkt);color:#fff;font:bold 22px/34px Georgia,serif;text-align:center;text-decoration:none}
 main{max-width:860px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom))}
-h1{margin:0 0 4px 46px;font-size:clamp(38px,8vw,60px);line-height:1;font-weight:900;letter-spacing:-1px}
-main>p{margin:0 0 20px 46px;color:var(--dof)}
+h1{margin:0 0 4px;font-size:clamp(38px,8vw,60px);line-height:1;font-weight:900;letter-spacing:-1px}
+main>p{margin:0 0 20px;color:var(--dof)}
 .rij{display:flex;background:var(--papier);border:1px solid var(--lijn2);border-radius:10px;margin-bottom:12px;overflow:hidden}
 .rij a{flex:1;min-width:0;padding:16px 18px 18px;color:inherit;text-decoration:none;background:repeating-linear-gradient(transparent 0 10px,rgba(205,187,146,.45) 10px 11px)}
 .rij a:active{background-color:#fbe9d2}
@@ -36,7 +35,6 @@ small{display:block;margin-top:18px;color:var(--dof);font-size:14px}
 </style>
 </head>
 <body>
-<a class="terug" href="../" aria-label="Terug naar de spelletjes">‹</a>
 <main>
   <h1>Muziek</h1>
   <p>Kies een nummer en speel mee.</p>

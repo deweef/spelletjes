@@ -18,6 +18,7 @@ h1{margin:0 0 2px 44px;font-size:clamp(30px,6vw,48px);line-height:1;font-weight:
 select,input[type=number]{display:block;width:100%;font:inherit;font-size:16px;color:var(--inkt);background:#fff;border:1.5px solid var(--lijn2);border-radius:8px;padding:9px;min-height:44px}
 .knop{font:inherit;font-weight:700;border:0;border-radius:8px;background:var(--inkt);color:#fff;padding:10px 16px;min-height:44px;cursor:pointer;display:inline-block}
 .knop.licht{background:#dccfae;color:var(--inkt)}
+.knop.spot{background:#1a7f43;text-decoration:none;line-height:24px}.knop[hidden]{display:none}
 .knop input{position:absolute;opacity:0;width:1px;height:1px}
 .melding{margin:12px 0;padding:10px 14px;border-radius:8px;background:#fbe9d2;border:1px solid #dfa356}
 .melding:empty{display:none}
@@ -69,6 +70,7 @@ select,input[type=number]{display:block;width:100%;font:inherit;font-size:16px;c
     <label>Stemming<select id="kStem"></select></label>
     <label>Aanslag<select id="kAanslag"><option value="omenom">Om en om (↓ ↑)</option><option value="neer">Alles naar beneden (↓)</option><option value="geen">Niet laten zien</option></select></label>
     <span class="knop licht"><label style="all:unset;cursor:pointer">MIDI of pakket laden<input type="file" id="kBestand"></label></span>
+    <a class="knop spot" id="kSpotify" hidden>▶ Speel in Spotify</a>
     <button class="knop licht" id="kPrint">Afdrukken</button>
   </div>
   <div class="melding" id="melding" role="status"></div>

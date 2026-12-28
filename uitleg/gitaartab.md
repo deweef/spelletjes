@@ -16,6 +16,8 @@
 - **Aanslagen** (↓ ↑) staan niet in een MIDI: om en om berekend op achtsten, of zestienden als de maat die heeft; te wisselen naar alles neer.
 - **Meelopen met de cd, Sonos of Spotify** ("Je hoort": mijn cd): geen geluid, het scherm loopt op `cdTpm`. Tikken op tel 1 start en zet gelijk op de dichtstbijzijnde maat; na 12 seconden stelt een tik ook het tempo bij
   (max. 6%, bewaard in `gitaartab_cd`). Tik op een maat = daarheen springen. Bewust geen koppeling met Spotify: de ontwikkelaarsregels verbieden beeld gelijk laten lopen met de muziek (nagekeken 28 dec).
+- **Speel in Spotify**: gewone link naar de opname (`spotify` in het pakket, bewaard in `gitaartab_spotify`; zonder id zoeken op naam), op iPhone/iPad met `spotify:` meteen de app. De tab zet dan "mijn cd" klaar.
+- Het muziekmenu heeft op verzoek geen terugknop naar de spelletjes.
 - **PDF**: Afdrukken, `beforeprint` tekent altijd vier maten naast elkaar op A4.
 - **Niet in een MIDI**: slides, hammer-ons, songtekst, namen van couplet en refrein.
 

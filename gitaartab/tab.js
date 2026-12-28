@@ -10,7 +10,7 @@ let nummers=[],D=null,partij=0,stem=null,tijden=[],aantal=0,groepen=[],greep=[],
 function maakLijst(){nummers=Nummers.midi();$('kNummer').innerHTML=nummers.map((n,i)=>`<option value="${i}">${esc(n.naam)}</option>`).join('')}
 async function open(i){stop();const n=nummers[i];$('kNummer').value=i;let u;try{u=n.url?new Uint8Array(await(await fetch(n.url)).arrayBuffer()):Nummers.b64in(n.data);D=MidiStijl.lees(u)}catch(e){melding('Dit nummer kan ik niet openen.');return}
  try{localStorage.setItem('gitaartab_laatst',n.naam)}catch(e){}
- $('titel').textContent=n.naam;document.title=n.naam+' · gitaartab';
+ $('titel').textContent=n.naam;$('kSpotify').hidden=!!n.url;$('kSpotify').href=Nummers.spotify(n.naam);$('kSpotify').target=$('kSpotify').href.startsWith('https')?'spotify':'';document.title=n.naam+' · gitaartab';
  // tel -> seconde, uit alle noten samen (werkt ook als het tempo wisselt)
  const m=new Map();for(const s of D.sporen)for(const a of s.noten)m.set(a[4],a[0]);tijden=[...m].sort((a,b)=>a[0]-b[0]);
  aantal=Math.ceil((Math.max(...D.sporen.flatMap(s=>s.noten.map(a=>a[4])))+.001)/D.maat);
@@ -90,7 +90,7 @@ $('sSpeel').onclick=()=>speelt||$('sSpeel').textContent=='Stop'?stop():speel();
 for(const k of['sTempo','sWat','sVan','sTot'])$(k).onchange=()=>{lusKleur();if(speelt&&speelt.cd){if(k=='sWat')stop();return}if(speelt&&$('sWat').value!='cd')speel();else stop()};$('sLus').onchange=lusKleur;
 $('kNummer').onchange=()=>open(+$('kNummer').value);$('kPartij').onchange=()=>{stop();kiesPartij($('kPartij').value)};
 $('kStem').onchange=()=>{stem=(GIT[$('kStem').value]&&$('kStem').value in GIT&&stem.length==6?GIT:BAS)[$('kStem').value];teken()};
-$('kPrint').onclick=()=>print();$('kAanslag').onchange=()=>teken();
+$('kSpotify').onclick=()=>{$('sWat').value='cd';stop()};$('kPrint').onclick=()=>print();$('kAanslag').onchange=()=>teken();
 window.addEventListener('beforeprint',()=>{druk=true;teken()});window.addEventListener('afterprint',()=>{druk=false;teken()});
 let breed=matchMedia('(max-width:760px)');breed.onchange=()=>D&&teken();
 $('kBestand').onchange=async()=>{const f=$('kBestand').files[0];$('kBestand').value='';if(!f)return;let r;try{r=await Nummers.laad(f)}catch(e){melding(String(e));return}
