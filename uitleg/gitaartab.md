@@ -16,9 +16,12 @@
 - **Aanslagen** (↓ ↑) staan niet in een MIDI: om en om berekend op achtsten, of zestienden als de maat die heeft; te wisselen naar alles neer.
 - **Meelopen met de cd, Sonos of Spotify** ("Je hoort": mijn cd): geen geluid, het scherm loopt op `cdTpm`. Tikken op tel 1 start en zet gelijk op de dichtstbijzijnde maat; na 12 seconden stelt een tik ook het tempo bij
   (max. 6%, bewaard in `gitaartab_cd`). Tik op een maat = daarheen springen. Bewust geen koppeling met Spotify: de ontwikkelaarsregels verbieden beeld gelijk laten lopen met de muziek (nagekeken 28 dec).
+- **Mijn partij** (28 dec): per stuk (vanaf maat ..) een ander spoor, samen één doorlopende tab (`mijn`, bewaard in `gitaartab_mijn`; voorstel uit het pakket, veld `mijn`, wijziging op het apparaat gaat voor). "Zonder jou" en "alleen jouw partij" volgen de verdeling.
+- **Tikken op iPhone**: de balk onderaan verspringt bij de eerste tik; de klik die daarna nog komt wordt daarom ingeslikt (`tikTot`), anders sprong het balkje naar de maat eronder. `cdStand` laat maat en tel zien, ook tijdens rust.
 - **Speel in Spotify**: gewone link naar de opname (`spotify` in het pakket, bewaard in `gitaartab_spotify`; zonder id zoeken op naam), op iPhone/iPad met `spotify:` meteen de app. De tab zet dan "mijn cd" klaar.
 - Het muziekmenu heeft op verzoek geen terugknop naar de spelletjes.
 - **PDF**: Afdrukken, `beforeprint` tekent altijd vier maten naast elkaar op A4.
 - **Niet in een MIDI**: slides, hammer-ons, songtekst, namen van couplet en refrein.
 
 Open: greep zelf verbeteren (tik op een noot, andere snaar), namen bij stukken, akkoordschema's, songtekst.
+Plan: eigen geluidsbestand (gekocht of van eigen cd) laden, met balkje dat vanzelf meeloopt, langzamer afspelen en herhalen. Black Summer vergelijken met een gedownloade versie (onze versie intact laten).

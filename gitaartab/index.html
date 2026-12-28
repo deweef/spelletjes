@@ -47,7 +47,10 @@ select,input[type=number]{display:block;width:100%;font:inherit;font-size:16px;c
 .rust #wijzer{top:0;bottom:0}
 .speler{position:fixed;left:0;right:0;bottom:0;z-index:8;background:var(--inkt);color:#fff;padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
 .speler>div{max-width:1080px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
-.speler #cd{margin-bottom:8px}#cd[hidden],#sSpeel[hidden],.cdaan .alleenband,.loopt label,#cdLoopt[hidden]{display:none!important}
+.speler #cd{margin-bottom:8px}.speler #cd #cdStand{flex:1 1 100%;font-weight:700;font-size:18px;min-height:30px;line-height:30px}#cdStand i{display:inline-block;width:28px;text-align:center;border-radius:6px;font-style:normal;color:#b5a78c}#cdStand .aan1{background:var(--vuur);color:#fff}
+#mPaneel{margin-top:12px;padding:14px 16px;background:var(--papier);border:1px solid var(--lijn2);border-radius:10px}#mPaneel[hidden]{display:none}.mRij{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0}.mRij input[type=number]{width:76px;display:inline-block}.mRij select{width:auto;max-width:200px;display:inline-block}
+.stukkop{grid-column:1/-1;margin-top:6px;font-weight:800;color:var(--vuur)}
+#cd[hidden],#sSpeel[hidden],.cdaan .alleenband,.loopt label,#cdLoopt[hidden]{display:none!important}
 .aan{position:relative;height:17px}.aan i{position:absolute;font:800 14px/17px system-ui,sans-serif;color:var(--inkt)}.aan .op{color:var(--vuur)}
 .speler .knop{background:var(--vuur);min-width:104px}.speler .knop.licht{background:#dccfae;min-width:0;padding:8px 12px}
 .speler select{width:auto;padding:7px;min-height:40px}
@@ -56,7 +59,7 @@ select,input[type=number]{display:block;width:100%;font:inherit;font-size:16px;c
 .speler input[type=checkbox]{width:20px;height:20px}
 @media(max-width:760px){.blad{padding:14px 8px 10px 28px}.vel{padding-bottom:280px}}
 @page{size:A4;margin:12mm 10mm}
-@media print{.keus,.speler,.terug,.melding,#wijzer{display:none!important}body{background:#fff}.maat{break-inside:avoid}.n,.legenda b{-webkit-print-color-adjust:exact;print-color-adjust:exact}.vel{padding:0!important;max-width:none}.vel>p:last-child{display:none}.blad{border:0!important;background:#fff!important;padding:0 0 0 24px!important}.n.O{background:#fff}h1,.sub{margin-left:0}}
+@media print{.stukkop{break-after:avoid}#mPaneel{display:none!important}.keus,.speler,.terug,.melding,#wijzer{display:none!important}body{background:#fff}.maat{break-inside:avoid}.n,.legenda b{-webkit-print-color-adjust:exact;print-color-adjust:exact}.vel{padding:0!important;max-width:none}.vel>p:last-child{display:none}.blad{border:0!important;background:#fff!important;padding:0 0 0 24px!important}.n.O{background:#fff}h1,.sub{margin-left:0}}
 </style>
 </head>
 <body>
@@ -71,7 +74,13 @@ select,input[type=number]{display:block;width:100%;font:inherit;font-size:16px;c
     <label>Aanslag<select id="kAanslag"><option value="omenom">Om en om (↓ ↑)</option><option value="neer">Alles naar beneden (↓)</option><option value="geen">Niet laten zien</option></select></label>
     <span class="knop licht"><label style="all:unset;cursor:pointer">MIDI of pakket laden<input type="file" id="kBestand"></label></span>
     <a class="knop spot" id="kSpotify" hidden>▶ Speel in Spotify</a>
+    <button class="knop licht" id="mKnop">Mijn partij maken</button>
     <button class="knop licht" id="kPrint">Afdrukken</button>
+  </div>
+  <div id="mPaneel" hidden>
+    <b>Mijn partij</b> <span style="color:var(--dof)">Kies per stuk wat jij speelt.</span>
+    <div id="mLijst"></div>
+    <button class="knop licht" id="mErbij">Stuk erbij</button> <button class="knop" id="mKlaar">Klaar</button> <button class="knop licht" id="mWeg">Weggooien</button>
   </div>
   <div class="melding" id="melding" role="status"></div>
   <div class="legenda"><span><b style="background:var(--I)">I</b>wijsvinger</span><span><b style="background:var(--M)">M</b>middelvinger</span><span><b style="background:var(--R)">R</b>ringvinger</span><span><b style="background:var(--P)">P</b>pink</span><span><b style="color:var(--inkt);box-shadow:inset 0 0 0 2px var(--dof)">0</b>losse snaar</span></div>
@@ -79,6 +88,7 @@ select,input[type=number]{display:block;width:100%;font:inherit;font-size:16px;c
   <p style="font-size:13px;color:var(--dof)">Je nummers blijven op dit apparaat. De greep is door de computer uitgerekend: ligt iets niet lekker, dan kan het vaak ook ergens anders op de hals. Klanken: FluidR3 GM van Frank Wen, CC BY 3.0.</p>
 </div>
 <div class="speler"><div id="cd" hidden>
+  <div id="cdStand" role="status"></div>
   <button class="knop" id="cdTik" style="flex:1 1 260px;min-height:54px;touch-action:manipulation"></button>
   <span id="cdLoopt" hidden><button class="knop licht" id="cdTerug">Halve tel terug</button> <button class="knop licht" id="cdVooruit">Halve tel vooruit</button></span>
   <label>Tempo van de cd<input type="number" id="cdTpm" min="30" max="300" step="0.1" style="width:84px"></label>
