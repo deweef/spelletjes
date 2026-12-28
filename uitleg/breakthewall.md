@@ -38,6 +38,9 @@ bij het level, dan is het het origineel en speelt de eigen uitvoering uit `klank
 Nieuw standaardnummer bij een level: MIDI erin kopiëren, `groot`
 aanpassen en de tabel in `muziek-per-level/README.md` bijwerken. Wisselt de volgorde van de levels, hernoem dan ook de bestanden.
 
+**Muziekpakket** (28 dec): bij "Muziek kiezen" zet *Pakket bewaren* alle eigen nummers met level (`id`) en stijl in één .json, *Pakket laden* zet ze op een ander apparaat klaar en gaat voor
+op wat er al aan die levels hing. Privé-nummers staan in de repository `deweef/Muziek` (`midi/`, `break-the-wall/`): nooit hierheen kopiëren.
+
 **Eigen muziek** (menu, knop "Muziek kiezen"): de speler kiest zelf een .mid, die blijft in localStorage `breakthewall_eigen` op dat apparaat (`waar`: alle/level/uit).
 `js/midistijl.js` leest het bestand (`MidiStijl.lees`), `gm` koppelt General MIDI-instrumenten aan onze klanken, en `MidiStijl.omzetten(d, 'jazz'|'metal'|'reggae')`
 schrijft er een nieuwe begeleiding omheen: melodie zoeken, per twee tellen het akkoord raden, daarna kroegpiano (stride) of metal (hakkende gitaren, dubbele basdrum).

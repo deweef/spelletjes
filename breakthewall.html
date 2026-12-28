@@ -106,6 +106,8 @@ h1{margin:4px 0 0;font-size:clamp(38px,12vw,60px);line-height:.95;font-weight:90
   <h2>Muziek kiezen</h2>
   <p>Ons eigen nummer staat al klaar. Of kies een MIDI-bestand (.mid) op je telefoon of computer. Onze band speelt het na, als je wilt als kroegpiano, reggae of metal. Het bestand blijft op dit apparaat en gaat nergens heen. <a href="https://github.com/deweef/spelletjes/tree/main/midi" target="_blank" rel="noopener" style="color:#ffb05c">Hier staan vrije MIDI's</a>.</p>
   <label class="knop" style="display:inline-block">Bestand kiezen<input type="file" id="eBestand" style="position:absolute;opacity:0;width:1px;height:1px"></label>
+  <div><label class="knop grijs klein" style="display:inline-block">Pakket laden<input type="file" id="ePakket" style="position:absolute;opacity:0;width:1px;height:1px"></label><button class="knop grijs klein" id="eBewaar">Pakket bewaren</button></div>
+  <p style="font-size:14px;opacity:.85">Een pakket is één bestand met al je eigen nummers en hun levels. Handig voor je andere telefoon of tablet.</p>
   <p id="eMelding" role="status"></p>
   <div id="eLijst"></div>
   <button class="knop grijs" id="eTerug">Terug</button>
@@ -771,7 +773,23 @@ function toonEigen(){$('eLijst').innerHTML=eigen.map((e,i)=>`<div class="lied"><
   if(!geluid){melding('Het geluid staat uit. Zet het aan in het menu.');return}geluidStart();if(!ac)return;$('eLijst').querySelectorAll('[data-luister]').forEach(q=>q.textContent='Luister');k.textContent='Stop';melding('De band stemt even…');const ok=await speelEigen(e);if(lied.wat=='eigen'+e.id||!lied.wat)melding(ok?'':'De instrumenten laden niet. Heb je internet?');if(!ok&&!lied.wat)k.textContent='Luister'});
  $('eLijst').querySelectorAll('[data-weg]').forEach(k=>k.onclick=()=>{const e=eigen[k.dataset.weg];if(!confirm(e.naam+' verwijderen?'))return;if(lied.wat=='eigen'+e.id)liedStop();eigen.splice(+k.dataset.weg,1);bewaarEigen();toonEigen()})}
 $('mEigen').onclick=()=>{melding('');toonEigen();toonScherm('eigen')};$('eTerug').onclick=naarMenu;
+// muziekpakket: alle eigen nummers met hun level en stijl in één bestand, om op een ander apparaat te laden
+$('eBewaar').onclick=async()=>{const l=eigen.filter(e=>e.data);if(!l.length){melding('Je hebt nog geen eigen nummers. Kies eerst een bestand.');return}
+ const naam='muziek van '+(speler||'ons').replace(/[^\p{L}\p{N} _-]/gu,'')+'.json',f=new File([JSON.stringify({soort:'breakthewall-muziek',versie:1,liedjes:l.map(e=>({naam:e.naam,level:LEVELS[e.waar]?LEVELS[e.waar].id:e.waar,stijl:e.stijl||'gewoon',data:e.data}))})],naam,{type:'application/json'});
+ if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[f]}))try{await navigator.share({files:[f]});melding('Je pakket is klaar.');return}catch(e){if(e.name=='AbortError')return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=naam;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);melding('Bewaard bij je downloads: '+naam)};
+async function laadPakket(f){if(f.size>5e6){melding('Dat pakket is te groot.');return}
+ const nieuw=[];try{const p=JSON.parse(await f.text());if(p.soort!='breakthewall-muziek'||!Array.isArray(p.liedjes))throw 0;
+  for(const l of p.liedjes.slice(0,40)){const d=MidiStijl.lees(b64in(l.data)),i=LEVELS.findIndex(L=>L.id==l.level);nieuw.push({naam:String(l.naam).slice(0,80),duur:d.duur,noten:d.sporen.reduce((a,s)=>a+s.noten.length,0),waar:i>=0?String(i):l.level=='alle'?'alle':'uit',stijl:Object.hasOwn(STIJLEN,l.stijl)?l.stijl:'gewoon',data:l.data})}
+  if(!nieuw.length)throw 0}catch(e){melding('Dit is geen muziekpakket van Break the Wall.');return}
+ const oud=JSON.stringify(eigen);liedStop();
+ nieuw.forEach((n,k)=>{if(LEVELS[n.waar])for(const e of eigen)if(e.waar==n.waar)e.waar='uit'; // het pakket bepaalt wat er in dat level speelt
+  const z=eigen.find(e=>e.data&&(e.data==n.data||e.naam==n.naam));if(z)Object.assign(z,n);else eigen.push({id:Date.now()+k,...n})});
+ if(!bewaarEigen()){eigen=JSON.parse(oud);melding('Er is geen plek meer. Verwijder eerst een ander liedje.');return}
+ toonEigen();melding(nieuw.length==1?'Gelukt! Eén nummer staat klaar.':`Gelukt! ${nieuw.length} nummers staan klaar.`)}
+$('ePakket').onchange=()=>{const f=$('ePakket').files[0];$('ePakket').value='';if(f)laadPakket(f)};
 $('eBestand').onchange=async()=>{const f=$('eBestand').files[0];$('eBestand').value='';if(!f)return;
+ if(/\.json$/i.test(f.name)){laadPakket(f);return}
  if(f.size>600000){melding('Dat bestand is te groot voor een MIDI. Is het misschien een mp3? Die kan (nog) niet.');return}
  let u,d;try{u=new Uint8Array(await f.arrayBuffer());d=MidiStijl.lees(u)}catch(e){melding('Dit is geen MIDI-bestand dat ik kan lezen. De naam moet eindigen op .mid.');return}
  eigen.push({id:Date.now(),naam:f.name.replace(/\.(midi?|kar)$/i,'').replace(/_/g,' '),duur:d.duur,noten:d.sporen.reduce((a,s)=>a+s.noten.length,0),waar:'alle',data:b64uit(u)});
