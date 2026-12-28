@@ -56,3 +56,4 @@ Niet op de startpagina en `noindex`; alleen via https://deweef.github.io/spellet
 
 Licentieteksten: https://creativecommons.org/licenses/ en https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/
 - `preview2.jpg` (1200x630): het plaatje bij de link in de groepsapp (og:image).
+- `solo.html` (`?naam=..` voor een groet): losse solo-versie voor wie een andere pubquiz heeft. Alle vragen meteen open, eigen geheugen (`kwis2026solo`), gebruikt dezelfde `vragen.js`. Kopie van de code in index.html, dus los aan te passen.
