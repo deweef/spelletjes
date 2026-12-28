@@ -91,6 +91,7 @@ h1{margin:4px 0 0;font-size:clamp(38px,12vw,60px);line-height:.95;font-weight:90
   <button class="knop grijs klein" id="mWie">Andere speler</button>
   <button class="knop grijs klein" id="mUitleg">Wat valt er naar beneden?</button>
   <button class="knop grijs klein" id="mGeluid"></button>
+  <button class="knop grijs klein wissel" hidden></button>
   <button class="knop grijs klein" id="mEigen">Muziek kiezen</button>
 </div>
 
@@ -118,6 +119,7 @@ h1{margin:4px 0 0;font-size:clamp(38px,12vw,60px);line-height:.95;font-weight:90
   <p>De bouwvakkers vinden het prima zo.</p>
   <button class="knop" id="pVerder">Verder slopen</button>
   <button class="knop grijs" id="pMenu">Menu</button>
+  <div><button class="knop grijs klein wissel" hidden></button></div>
 </div>
 
 <div class="scherm" id="einde" hidden>
@@ -339,6 +341,10 @@ let eigen=[];try{eigen=JSON.parse(opslag.lees('breakthewall_eigen','[]'))||[]}ca
 for(const e of eigen)if(e.bron=='slopen')e.naam='Slopen! (ons eigen nummer)';
 if(!eigen.some(e=>e.bron=='slopen'))eigen.unshift({id:'slopen',bron:'slopen',naam:'Slopen! (ons eigen nummer)',duur:84,waar:'uit'});
 const b64in=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),b64uit=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(s)};
+// met één knop wisselen tussen de standaardmuziek en je eigen nummers (onthouden per apparaat)
+let eigenAan=opslag.lees('breakthewall_muziekkeuze','eigen')!='standaard';
+function zetKeuze(aan){eigenAan=aan;opslag.zet('breakthewall_muziekkeuze',aan?'eigen':'standaard');wisselKnop()}
+function wisselKnop(){document.querySelectorAll('.wissel').forEach(k=>{k.hidden=!eigen.some(e=>e.waar!='uit');k.textContent='Muziek: '+(eigenAan?'mijn nummers':'standaard')})}
 const eigenVoor=lv=>eigen.find(e=>e.waar==String(lv))||(lv==1?null:kies(eigen.filter(e=>e.waar=='alle'))); // het Pilsje houdt zijn eigen kroegpiano
 const STIJLEN={gewoon:'Zoals het nummer is',jazz:'Kroegpiano (jazz)',reggae:'Reggae',metal:'Metal'};
 async function speelEigen(e){const nr=++lied.nr;if(lied.eind)Muziek.stop(ac,.6);lied.wat='eigen'+e.id;lied.eind=0;
@@ -350,7 +356,7 @@ async function speelEigen(e){const nr=++lied.nr;if(lied.eind)Muziek.stop(ac,.6);
 const mapLied={};
 async function uitMap(i){const m=LEVELS[i].muziek;if(m.vast)return null;if(i in mapLied)return mapLied[i];
  try{const a=await fetch(`muziek-per-level/muziek%20level%20${i+1}.mid`);if(!a.ok)return null;const u=new Uint8Array(await a.arrayBuffer());let d=null;if(u.length!=m.groot)try{d=MidiStijl.lees(u)}catch(e){}return mapLied[i]=d}catch(e){return null}}
-async function speelLied(){if(!metMuziek()||!ac)return;const zelf=eigen.find(e=>'eigen'+e.id==lied.wat&&(e.waar==String(G.lv)||e.waar=='alle'&&G.lv!=1&&!eigen.some(q=>q.waar==String(G.lv))))||eigenVoor(G.lv);if(zelf){if(lied.wat=='eigen'+zelf.id||await speelEigen(zelf))return;if(lied.wat)return}
+async function speelLied(){if(!metMuziek()||!ac)return;const zelf=!eigenAan?null:eigen.find(e=>'eigen'+e.id==lied.wat&&(e.waar==String(G.lv)||e.waar=='alle'&&G.lv!=1&&!eigen.some(q=>q.waar==String(G.lv))))||eigenVoor(G.lv);if(zelf){if(lied.wat=='eigen'+zelf.id||await speelEigen(zelf))return;if(lied.wat)return}
  const m=LEVELS[G.lv].muziek,sl=m.f+m.stijl;if(lied.wat==sl)return;
  const nr=++lied.nr;if(lied.eind)Muziek.stop(ac,.6);lied.wat=sl;lied.eind=0;
  const map=await uitMap(G.lv);if(nr!=lied.nr)return;let md=map;
@@ -752,13 +758,13 @@ $('mBord').onclick=async()=>{tekenBord();$('bMelding').textContent='Even de laat
 $('bTerug').onclick=naarMenu;
 
 // ---------- schermen ----------
-function toonScherm(id){for(const s of['wie','bord','menu','uitleg','eigen','pauze','einde']){$(s).hidden=s!=id;if(s==id)$(s).scrollTop=0}}
+function toonScherm(id){if(id=='pauze')wisselKnop();for(const s of['wie','bord','menu','uitleg','eigen','pauze','einde']){$(s).hidden=s!=id;if(s==id)$(s).scrollTop=0}}
 function naarMenu(){liedStop();if(ac&&ac.state=='suspended')ac.resume();G.staat='menu';T=null;teken(0);vinger=null;const nu=Math.min(stand.open,LEVELS.length)-1;
  $('mHoi').textContent=(speler?'Hoi '+speler+'! ':'')+'Sloop de muur. Begin met één bal en eindig met honderden.';
  $('levels').innerHTML=LEVELS.map((l,i)=>`<button data-i="${i}" class="${i==nu?'nu':''}" ${i<stand.open?'':'disabled'}><b>${i+1}. ${l.naam}</b><span>${i<stand.open?(stand.sterren[i]?'★'.repeat(stand.sterren[i])+'☆'.repeat(3-stand.sterren[i]):'Nog te slopen'):'Op slot'}</span></button>`).join('');
  $('levels').querySelectorAll('button').forEach(b=>b.onclick=()=>{geluidStart();start(+b.dataset.i)});
  $('mStart').textContent=stand.open>1?'Verder met level '+(nu+1):'Slopen!';$('mStart').onclick=()=>{geluidStart();start(nu)};
- geluidKnop();toonScherm('menu')}
+ geluidKnop();wisselKnop();toonScherm('menu')}
 function geluidKnop(){$('mGeluid').textContent='Geluid: '+['uit','blokjesorkest','muziek'][geluid]}
 $('mGeluid').onclick=()=>{geluid=(geluid+2)%3;opslag.zet('breakthewall_geluid',String(geluid));geluidKnop();geluidStart()};
 $('mUitleg').onclick=()=>toonScherm('uitleg');$('uTerug').onclick=()=>toonScherm('menu');
@@ -772,6 +778,7 @@ function toonEigen(){$('eLijst').innerHTML=eigen.map((e,i)=>`<div class="lied"><
  $('eLijst').querySelectorAll('[data-luister]').forEach(k=>k.onclick=async()=>{const e=eigen[k.dataset.luister];if(lied.wat=='eigen'+e.id){liedStop();k.textContent='Luister';return}
   if(!geluid){melding('Het geluid staat uit. Zet het aan in het menu.');return}geluidStart();if(!ac)return;$('eLijst').querySelectorAll('[data-luister]').forEach(q=>q.textContent='Luister');k.textContent='Stop';melding('De band stemt even…');const ok=await speelEigen(e);if(lied.wat=='eigen'+e.id||!lied.wat)melding(ok?'':'De instrumenten laden niet. Heb je internet?');if(!ok&&!lied.wat)k.textContent='Luister'});
  $('eLijst').querySelectorAll('[data-weg]').forEach(k=>k.onclick=()=>{const e=eigen[k.dataset.weg];if(!confirm(e.naam+' verwijderen?'))return;if(lied.wat=='eigen'+e.id)liedStop();eigen.splice(+k.dataset.weg,1);bewaarEigen();toonEigen()})}
+document.querySelectorAll('.wissel').forEach(k=>k.onclick=()=>{zetKeuze(!eigenAan);if(G.staat=='pauze')speelLied()});
 $('mEigen').onclick=()=>{melding('');toonEigen();toonScherm('eigen')};$('eTerug').onclick=naarMenu;
 // muziekpakket: alle eigen nummers met hun level en stijl in één bestand, om op een ander apparaat te laden
 $('eBewaar').onclick=async()=>{const l=eigen.filter(e=>e.data);if(!l.length){melding('Je hebt nog geen eigen nummers. Kies eerst een bestand.');return}
@@ -786,14 +793,14 @@ async function laadPakket(f){if(f.size>5e6){melding('Dat pakket is te groot.');r
  nieuw.forEach((n,k)=>{if(LEVELS[n.waar])for(const e of eigen)if(e.waar==n.waar)e.waar='uit'; // het pakket bepaalt wat er in dat level speelt
   const z=eigen.find(e=>e.data&&(e.data==n.data||e.naam==n.naam));if(z)Object.assign(z,n);else eigen.push({id:Date.now()+k,...n})});
  if(!bewaarEigen()){eigen=JSON.parse(oud);melding('Er is geen plek meer. Verwijder eerst een ander liedje.');return}
- toonEigen();melding(nieuw.length==1?'Gelukt! Eén nummer staat klaar.':`Gelukt! ${nieuw.length} nummers staan klaar.`)}
+ zetKeuze(true);toonEigen();melding(nieuw.length==1?'Gelukt! Eén nummer staat klaar.':`Gelukt! ${nieuw.length} nummers staan klaar.`)}
 $('ePakket').onchange=()=>{const f=$('ePakket').files[0];$('ePakket').value='';if(f)laadPakket(f)};
 $('eBestand').onchange=async()=>{const f=$('eBestand').files[0];$('eBestand').value='';if(!f)return;
  if(/\.json$/i.test(f.name)){laadPakket(f);return}
  if(f.size>600000){melding('Dat bestand is te groot voor een MIDI. Is het misschien een mp3? Die kan (nog) niet.');return}
  let u,d;try{u=new Uint8Array(await f.arrayBuffer());d=MidiStijl.lees(u)}catch(e){melding('Dit is geen MIDI-bestand dat ik kan lezen. De naam moet eindigen op .mid.');return}
  eigen.push({id:Date.now(),naam:f.name.replace(/\.(midi?|kar)$/i,'').replace(/_/g,' '),duur:d.duur,noten:d.sporen.reduce((a,s)=>a+s.noten.length,0),waar:'alle',data:b64uit(u)});
- if(!bewaarEigen()){eigen.pop();melding('Er is geen plek meer. Verwijder eerst een ander liedje.');return}melding('Gelukt! Druk op Luister.');toonEigen()};
+ if(!bewaarEigen()){eigen.pop();melding('Er is geen plek meer. Verwijder eerst een ander liedje.');return}zetKeuze(true);melding('Gelukt! Druk op Luister.');toonEigen()};
 $('uLijst').innerHTML=Object.values(PU).map(p=>`<div><i>${p.t||p.ic}</i><span><b>${p.naam}</b><br>${p.uit}</span></div>`).join('');
 $('pVerder').onclick=()=>{geluidStart();verder()};$('pMenu').onclick=$('eMenu').onclick=naarMenu;
 const klok=s=>{s=Math.round(s);return(s/60|0)+':'+String(s%60).padStart(2,'0')};
