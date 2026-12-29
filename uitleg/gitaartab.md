@@ -24,9 +24,13 @@
 - **Mijn partij** (28 dec): per stuk (vanaf maat ..) een ander spoor, samen één doorlopende tab (`mijn`, bewaard in `gitaartab_mijn`; voorstel uit het pakket, veld `mijn`, wijziging op het apparaat gaat voor). "Zonder jou" en "alleen jouw partij" volgen de verdeling.
 - **Tikken op iPhone**: de balk onderaan verspringt bij de eerste tik; de klik die daarna nog komt wordt daarom ingeslikt (`tikTot`), anders sprong het balkje naar de maat eronder. `cdStand` laat maat en tel zien, ook tijdens rust.
 - **Speel in Spotify**: gewone link naar de opname (`spotify` in het pakket, bewaard in `gitaartab_spotify`; zonder id zoeken op naam), op iPhone/iPad met `spotify:` meteen de app. De tab zet dan "mijn cd" klaar.
+- **Guitar Pro** (29 dec): in de privé-repository zet `gp/omzetten.mjs` (alphaTab) een .gp/.gpx/.gp5 om naar json: MIDI, namen van de stukken en per gitaar/bas de echte snaren en frets `[tel, duur, snaar, fret, vlag]` (vlag 1 dood, 2 gedempt, 4 slide, 8 hammer-on).
+  In het pakket is dat veld `gp` (met eigen `begin`, `tempo` en `mijn`, want de maten tellen anders dan in de MIDI); `data` blijft de MIDI voor Break the Wall. In `tab.js` is dat `s.blad`; zolang de gekozen stemming die van het bestand is, staat de greep vast (`vast` in `greep.js`),
+  bij een andere stemming rekent hij zelf. Ander tabbestand dan op het apparaat stond (`gpNieuw`): maattijden en mijn partij opnieuw, eigen bijstelling van het balkje blijft. Koppen per stuk met "Oefen dit stuk" (van/tot en Herhaal). Bestanden met herhaaltekens kan de omzetter nog niet.
+  I'm Picky: drie versies vergeleken met de opname (klank per halve tel, alleen-gitaarspoor): versie 5 (Yuwan25, Eb-stemming) het best, versie 6 gelijk in het refrein, versie 4 mis in het couplet (fret 16 is daar de synthesizer).
 - Het muziekmenu heeft op verzoek geen terugknop naar de spelletjes.
 - **PDF**: Afdrukken, `beforeprint` tekent altijd vier maten naast elkaar op A4.
-- **Niet in een MIDI**: slides, hammer-ons, songtekst, namen van couplet en refrein.
+- **Niet in een MIDI** (wel in Guitar Pro): slides, hammer-ons, namen van couplet en refrein.
 
 Open: greep zelf verbeteren (tik op een noot, andere snaar), namen bij stukken, akkoordschema's, songtekst.
 Plan: Black Summer vergelijken met een gedownloade versie (onze versie intact laten).

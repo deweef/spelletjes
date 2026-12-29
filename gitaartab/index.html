@@ -38,7 +38,8 @@ select,input[type=number]{display:block;width:100%;font:inherit;font-size:16px;c
 .n{position:absolute;height:17px;border-radius:4px;color:#fff;font:800 12px/17px system-ui,sans-serif;text-align:center;overflow:hidden;min-width:13px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
 .n.I{background:var(--I)}.n.M{background:var(--M)}.n.R{background:var(--R)}.n.P{background:var(--P)}
 .n.O{background:var(--papier);color:var(--inkt);box-shadow:inset 0 0 0 2px var(--dof)}
-.n.door{opacity:.35}
+.n.X{background:#8d8474}.n.pm{border-bottom:3px double rgba(255,255,255,.95);line-height:15px}.n.O.pm{border-bottom-color:var(--dof)}.n.door{opacity:.35}
+.oefen{font:700 13px/1 system-ui,sans-serif;color:var(--inkt);background:#dccfae;border:0;border-radius:7px;padding:9px 12px;margin-left:8px;cursor:pointer}#uitlegGp[hidden]{display:none}
 .ak{position:absolute;top:0;font-weight:800;font-size:13px;color:var(--vuur);white-space:nowrap}
 .snaar{position:absolute;left:-24px;font:700 11px/12px ui-monospace,Menlo,Consolas,monospace}
 .rust{grid-column:1/-1;position:relative;margin:4px 0;padding:9px 12px;border:1px dashed var(--lijn2);border-radius:6px;color:var(--dof);font-size:14px;cursor:pointer}
@@ -60,7 +61,7 @@ select,input[type=number]{display:block;width:100%;font:inherit;font-size:16px;c
 .echtloopt #eKies,.echtloopt #eWeg{display:none!important}
 @media(max-width:760px){.echtloopt label:not(.alleenband){display:none}.blad{padding:14px 8px 10px 28px}.vel{padding-bottom:400px}}
 @page{size:A4;margin:12mm 10mm}
-@media print{.stukkop{break-after:avoid}#mPaneel{display:none!important}.keus,.speler,.terug,.melding,#wijzer{display:none!important}body{background:#fff}.maat{break-inside:avoid}.n,.legenda b{-webkit-print-color-adjust:exact;print-color-adjust:exact}.vel{padding:0!important;max-width:none}.vel>p:last-child{display:none}.blad{border:0!important;background:#fff!important;padding:0 0 0 24px!important}.n.O{background:#fff}h1,.sub{margin-left:0}}
+@media print{.oefen{display:none}.stukkop{break-after:avoid}#mPaneel{display:none!important}.keus,.speler,.terug,.melding,#wijzer{display:none!important}body{background:#fff}.maat{break-inside:avoid}.n,.legenda b{-webkit-print-color-adjust:exact;print-color-adjust:exact}.vel{padding:0!important;max-width:none}.vel>p:last-child{display:none}.blad{border:0!important;background:#fff!important;padding:0 0 0 24px!important}.n.O{background:#fff}h1,.sub{margin-left:0}}
 </style>
 </head>
 <body>
@@ -84,9 +85,9 @@ select,input[type=number]{display:block;width:100%;font:inherit;font-size:16px;c
     <button class="knop licht" id="mErbij">Stuk erbij</button> <button class="knop" id="mKlaar">Klaar</button> <button class="knop licht" id="mWeg">Weggooien</button>
   </div>
   <div class="melding" id="melding" role="status"></div>
-  <div class="legenda"><span><b style="background:var(--I)">I</b>wijsvinger</span><span><b style="background:var(--M)">M</b>middelvinger</span><span><b style="background:var(--R)">R</b>ringvinger</span><span><b style="background:var(--P)">P</b>pink</span><span><b style="color:var(--inkt);box-shadow:inset 0 0 0 2px var(--dof)">0</b>losse snaar</span></div>
+  <div class="legenda"><span><b style="background:var(--I)">I</b>wijsvinger</span><span><b style="background:var(--M)">M</b>middelvinger</span><span><b style="background:var(--R)">R</b>ringvinger</span><span><b style="background:var(--P)">P</b>pink</span><span><b style="color:var(--inkt);box-shadow:inset 0 0 0 2px var(--dof)">0</b>losse snaar</span><span id="uitlegGp" hidden><b style="background:#8d8474">x</b>gedempte snaar, geen toon &nbsp; <b class="n pm" style="position:static;background:var(--dof);display:inline-block;height:22px;line-height:18px">5</b>dempen met je handpalm (streepjes onder het cijfer)</span></div>
   <div class="blad" id="blad"><div class="maten" id="maten"></div></div>
-  <p style="font-size:13px;color:var(--dof)">Je nummers blijven op dit apparaat. De greep is door de computer uitgerekend: ligt iets niet lekker, dan kan het vaak ook ergens anders op de hals. Klanken: FluidR3 GM van Frank Wen, CC BY 3.0.</p>
+  <p style="font-size:13px;color:var(--dof)">Je nummers blijven op dit apparaat. Komt een nummer uit een MIDI, dan heeft de computer de greep uitgerekend: ligt iets niet lekker, dan kan het vaak ook ergens anders op de hals. Komt het uit een tabbestand, dan staan de snaren en frets er zoals de maker ze bedoelde. Klanken: FluidR3 GM van Frank Wen, CC BY 3.0.</p>
 </div>
 <div class="speler"><div id="echt" hidden>
   <div id="eStand" role="status"></div>

@@ -4,16 +4,19 @@ const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({
 const melding=s=>$('melding').textContent=s;
 const INS={distortion_guitar:'gitaar',overdriven_guitar:'gitaar',acoustic_guitar_nylon:'gitaar',electric_bass_pick:'bas',acoustic_bass:'bas',acoustic_grand_piano:'piano',string_ensemble_1:'strijkers',accordion:'orgel',clarinet:'blazer',violin:'viool',cello:'cello',glockenspiel:'klokkenspel',tuba:'tuba'};
 const GIT={'Gewoon (E A D G B e)':[40,45,50,55,59,64],'Halve toon lager (Eb)':[39,44,49,54,58,63],'Drop D':[38,45,50,55,59,64],'Hele toon lager (D)':[38,43,48,53,57,62],'Drop C':[36,43,48,53,57,62]},BAS={'Gewoon (E A D G)':[28,33,38,43],'Drop D':[26,33,38,43],'Halve toon lager (Eb)':[27,32,37,42],'Vijfsnarig (B E A D G)':[23,28,33,38,43]};
-let nummers=[],D=null,partij=0,stem=null,tijden=[],aantal=0,groepen=[],greep=[],druk=false,mijn=null,mijnSpoor=null;
+let nummers=[],D=null,partij=0,stem=null,tijden=[],aantal=0,groepen=[],greep=[],druk=false,mijn=null,mijnSpoor=null,gp=null,hals={};
+const blad=s=>s.blad||s.noten; // blad = noten uit een Guitar Pro-bestand: [,, midi,, tel, tellen, snaar, fret, vlag (1 dood, 2 gedempt, 4 slide, 8 hammer-on of pull-off), stemming]
 const spoor=()=>partij=='mijn'?mijnSpoor:D.sporen[partij],spoorNaam=k=>D.sporen[k].naam||'Spoor '+(k+1);
 
 // ---------- nummers: wat je in Break the Wall geladen hebt, plus wat je hier laadt ----------
 function maakLijst(){nummers=Nummers.midi();$('kNummer').innerHTML=nummers.map((n,i)=>`<option value="${i}">${esc(n.naam)}</option>`).join('')}
-async function open(i){stop();const n=nummers[i];$('kNummer').value=i;let u;try{u=n.url?new Uint8Array(await(await fetch(n.url)).arrayBuffer()):Nummers.b64in(n.data);D=MidiStijl.lees(u)}catch(e){melding('Dit nummer kan ik niet openen.');return}
+async function open(i){stop();const n=nummers[i];$('kNummer').value=i;let u;try{u=n.url?new Uint8Array(await(await fetch(n.url)).arrayBuffer()):Nummers.b64in(n.data);gp=n.gp||null;if(gp)u=Nummers.b64in(gp.data);D=MidiStijl.lees(u)}catch(e){melding('Dit nummer kan ik niet openen.');return}
  try{localStorage.setItem('gitaartab_laatst',n.naam)}catch(e){}
  $('titel').textContent=n.naam;$('kSpotify').hidden=!!n.url;$('kSpotify').href=Nummers.spotify(n.naam);$('kSpotify').target=$('kSpotify').href.startsWith('https')?'spotify':'';document.title=n.naam+' · gitaartab';
  // tel -> seconde, uit alle noten samen (werkt ook als het tempo wisselt)
  const m=new Map();for(const s of D.sporen)for(const a of s.noten)m.set(a[4],a[0]);tijden=[...m].sort((a,b)=>a[0]-b[0]);
+ {const nul=seconde(0);for(const s of D.sporen)for(const a of s.noten)a[0]-=nul;for(const q of tijden)q[1]-=nul} // seconde 0 = maat 1, ook als het nummer met rust begint
+ if(gp)for(const g of gp.sporen){const s=D.sporen.find(s=>s.naam==g.naam);if(s){s.stem=g.stem;s.blad=g.noten.map(([b,d,q,f,v])=>[0,0,g.stem[q]+f,0,b,d,q,f,v,g.stem])}}
  aantal=Math.ceil((Math.max(...D.sporen.flatMap(s=>s.noten.map(a=>a[4])))+.001)/D.maat);
  const keus=D.sporen.map((s,k)=>({s,k})).filter(q=>!q.s.drum),punt=q=>{const t=q.s.naam.toLowerCase(),g=INS[q.s.ins];return(g=='gitaar'?4:g=='bas'?2:0)+(/guitar|gitaar/.test(t)?3:0)+(/rhythm|rythm|slag/.test(t)?3:0)+(/voice|vocal|zang/.test(t)?-6:0)};
  if(!keus.length){melding('In dit nummer zitten alleen drums.');return}
@@ -22,7 +25,7 @@ async function open(i){stop();const n=nummers[i];$('kNummer').value=i;let u;try{
 const wieIk=b=>{const m=Math.floor(b/D.maat+1e-6)+1;let k=-1;for(const s of mijn)if(s.van<=m)k=s.k;return k};
 function bouwMijn(){const keus=D.sporen.map((s,k)=>k).filter(k=>!D.sporen[k].drum);
  if(mijn){mijn=mijn.map(s=>({van:Math.max(1,Math.min(aantal,Math.round(s.van)||1)),p:s.p,k:keus.find(k=>spoorNaam(k)==s.p)??-1})).filter(s=>s.k>=0).sort((a,b)=>a.van-b.van);if(mijn.length)mijn[0].van=1;else mijn=null}
- mijnSpoor=mijn&&{naam:'Mijn partij',ins:'',noten:keus.flatMap(k=>D.sporen[k].noten.filter(n=>wieIk(n[4])==k)).sort((a,b)=>a[4]-b[4])};
+ mijnSpoor=mijn&&{naam:'Mijn partij',ins:'',blad:keus.flatMap(k=>blad(D.sporen[k]).filter(n=>wieIk(n[4])==k)).sort((a,b)=>a[4]-b[4]),stem:D.sporen[mijn[0].k].stem};
  $('kPartij').innerHTML=(mijn?'<option value="mijn">★ Mijn partij</option>':'')+keus.map(k=>`<option value="${k}">${esc(spoorNaam(k))} (${INS[D.sporen[k].ins]||'instrument'})</option>`).join('');
  $('mKnop').textContent=mijn?'Mijn partij wijzigen':'Mijn partij maken';
  $('mLijst').innerHTML=(mijn||[]).map((s,i)=>`<div class="mRij">Vanaf maat ${i?`<input type="number" min="2" max="${aantal}" value="${s.van}" data-van="${i}" aria-label="Vanaf maat">`:'<b>1</b>'} speel ik <select data-wie="${i}" aria-label="Welke partij">${keus.map(k=>`<option value="${k}"${k==s.k?' selected':''}>${esc(spoorNaam(k))}</option>`).join('')}</select>${i?`<button class="knop licht" data-weg="${i}">Weg</button>`:''}</div>`).join('');
@@ -37,33 +40,35 @@ $('mWeg').onclick=()=>{if(!confirm('Je eigen verdeling van dit nummer weggooien?
 const seconde=b=>{let i=0,j=tijden.length-1;if(j<1)return b*D.tel;while(i<j-1){const k=(i+j)>>1;if(tijden[k][0]<=b)i=k;else j=k}const[p,q]=[tijden[i],tijden[j]];return p[1]+(b-p[0])*(q[1]-p[1])/(q[0]-p[0])};
 const telVan=t=>{let i=0,j=tijden.length-1;if(j<1)return t/D.tel;while(i<j-1){const k=(i+j)>>1;if(tijden[k][1]<=t)i=k;else j=k}const[p,q]=[tijden[i],tijden[j]];return p[0]+(t-p[1])*(q[0]-p[0])/(q[1]-p[1]||1)};
 
-function kiesPartij(k){partij=k=='mijn'?k:+k;$('kPartij').value=k;const s=spoor(),laag=Math.min(...s.noten.map(a=>a[2])),isBas=q=>/bass|bas\b/i.test(q.naam)||INS[q.ins]=='bas',bas=partij=='mijn'?mijn.every(q=>isBas(D.sporen[q.k])):isBas(s),L=bas?BAS:GIT,namen=Object.keys(L);
- $('kStem').innerHTML=namen.map(n=>`<option>${n}</option>`).join('');$('kStem').value=namen.find(n=>L[n][0]<=laag)||namen.at(-1);stem=L[$('kStem').value];teken()}
+function kiesPartij(k){partij=k=='mijn'?k:+k;$('kPartij').value=k;const s=spoor(),laag=Math.min(...blad(s).map(a=>a[2])),isBas=q=>/bass|bas\b/i.test(q.naam)||INS[q.ins]=='bas',bas=partij=='mijn'?mijn.every(q=>isBas(D.sporen[q.k])):isBas(s),L={...(bas?BAS:GIT)};let echte=s.stem&&Object.keys(L).find(n=>L[n].join()==s.stem.join());if(s.stem&&!echte)L[echte='Zoals in de tab ('+s.stem.map(Greep.naam).join(' ')+')']=s.stem;const namen=Object.keys(L);hals=L;
+ $('kStem').innerHTML=namen.map(n=>`<option>${n}</option>`).join('');$('kStem').value=echte||namen.find(n=>L[n][0]<=laag)||namen.at(-1);stem=L[$('kStem').value];teken()}
 
 // ---------- het blad ----------
 function teken(){const s=spoor(),M=D.maat,per=new Map(),vier=x=>Math.round(x*48)/48;
- for(const a of s.noten){const b=vier(a[4]);if(!per.has(b))per.set(b,[]);per.get(b).push(a)}
- groepen=[...per].sort((p,q)=>p[0]-q[0]).map(([b,l])=>({b,m:l.map(a=>a[2]),l}));greep=Greep.bereken(groepen,stem);
+ for(const a of blad(s)){const b=vier(a[4]);if(!per.has(b))per.set(b,[]);per.get(b).push(a)}
+ groepen=[...per].sort((p,q)=>p[0]-q[0]).map(([b,l])=>({b,m:l.filter(a=>!(a[8]&1)).map(a=>a[2]),l,vast:l.every(a=>a[9]&&a[9].join()==stem.join())?l.map(a=>({s:a[6],f:a[8]&1?0:a[7],x:a[8]&1})).sort((p,q)=>p.s-q.s):null})).filter(g=>g.vast||g.m.length);greep=Greep.bereken(groepen,stem);
  const ns=stem.length,rij=ns==6?18:19,Y=q=>(ns-1-q)*rij+9,maten=Array.from({length:aantal},()=>({h:'',sl:[]}));let mist=0,ak='';
  const zestien=new Set(groepen.filter(g=>Math.abs(g.b*4-Math.round(g.b*4))<.02&&Math.round(g.b*4)%2).map(g=>Math.floor(g.b/M+1e-6))),hoe=ns==6?$('kAanslag').value:'geen';
  groepen.forEach((g,i)=>{const r=greep[i];let aan=0;mist+=r.mist;const volg=groepen[i+1]?groepen[i+1].b:1e9,nr=Math.floor(g.b/M+1e-6);if(!maten[nr])return;
   const naam=g.m.length>1?Greep.akkoord(g.m):'';if(naam&&(naam!=ak||Math.abs(g.b-nr*M)<.01&&!maten[nr].ak)){maten[nr].h+=`<span class="ak" style="left:${(g.b/M-nr)*100}%">${naam}</span>`;maten[nr].ak=1;maten[nr].vol=g.b/M-nr>.7}if(naam)ak=naam;
-  for(const n of r.n){const a=g.l.find(a=>a[2]==stem[n.s]+n.f);let e=Math.min(g.b+Math.max(.2,a[5]),Math.max(g.b+.2,volg)); // tot de volgende aanslag
-   for(let q=nr;q<maten.length&&q*M<e-.05;q++){const van=Math.max(g.b,q*M),tot=Math.min(e,(q+1)*M);maten[q].h+=`<span class="n ${n.v}${q>nr?' door':''}" style="left:${(van/M-q)*100}%;width:calc(${(tot-van)/M*100}% - 1px);top:${20+Y(n.s)-8}px">${q>nr?'':n.f}</span>`}
-   aan||=1;maten[nr].sl.push(Math.round((g.b-nr*M)*48)+':'+n.s+':'+n.f)}
+  for(const n of r.n){const a=g.vast?g.l.find(a=>a[6]==n.s):g.l.find(a=>a[2]==stem[n.s]+n.f),vl=a[8]||0,cijfer=vl&1?'x':n.f+(vl&8?'h':'')+(vl&4?'/':'');let e=Math.min(g.b+Math.max(.2,a[5]),Math.max(g.b+.2,volg)); // tot de volgende aanslag
+   for(let q=nr;q<maten.length&&q*M<e-.05;q++){const van=Math.max(g.b,q*M),tot=Math.min(e,(q+1)*M);maten[q].h+=`<span class="n ${vl&1?'X':n.v}${vl&2?' pm':''}${q>nr?' door':''}" style="left:${(van/M-q)*100}%;width:calc(${(tot-van)/M*100}% - 1px);top:${20+Y(n.s)-8}px">${q>nr?'':cijfer}</span>`}
+   aan||=1;maten[nr].sl.push(Math.round((g.b-nr*M)*48)+':'+n.s+':'+cijfer+(vl&2?'m':''))}
   if(aan&&hoe!='geen'){const op=hoe=='omenom'&&Math.round(g.b*(zestien.has(nr)?4:2))%2;maten[nr].aan=(maten[nr].aan||'')+`<i class="${op?'op':'neer'}" style="left:${(g.b/M-nr)*100}%">${op?'↑':'↓'}</i>`}});
- if(partij=='mijn'&&mijn.length>1)for(const q of mijn)maten[q.van-1].stuk=spoorNaam(q.k);
+ if(partij=='mijn'&&mijn.length>1)for(const q of mijn)maten[q.van-1].stuk=`Vanaf maat ${q.van}: ${spoorNaam(q.k)}`;
+ if(gp)gp.stukken.forEach(([m,naam],i)=>{const q=maten[m-1];if(q){q.stuk=naam+(q.stuk?' · '+q.stuk.replace(/^Vanaf maat \d+: /,''):'');q.tot=(gp.stukken[i+1]||[aantal+1])[0]-1}});$('uitlegGp').hidden=!s.blad||!s.blad.some(a=>a[8]&3);
  const eerder={};$('blad').className='blad'+(ns<6?' bas':'');const kol=!druk&&matchMedia('(max-width:760px)').matches?2:4;$('blad').style.setProperty('--kol',kol);
  let lijnen='';for(let q=0;q<ns;q++)lijnen+=`<i class="sn" style="top:${Y(q)}px"></i>`;for(let t=1;t<M;t++)lijnen+=`<i class="tl" style="left:${t/M*100}%"></i>`;
  let kolom=0,over=0;$('maten').innerHTML=maten.map((m,i)=>{if(over){over--;return''}
-  const kop=m.stuk?`<div class="stukkop">Vanaf maat ${i+1}: ${esc(m.stuk)}</div>`:'';if(kop)kolom=0;
+  const kop=m.stuk?`<div class="stukkop">${esc(m.stuk)}${m.tot?` <button class="oefen" data-van="${i+1}" data-tot="${m.tot}">Oefen dit stuk</button>`:''}</div>`:'';if(kop)kolom=0;
   let r=0;while(maten[i+r]&&!maten[i+r].h&&!(r&&maten[i+r].stuk))r++;if(r>1){over=r-1;kolom=0;return kop+`<div class="rust" data-m="${i}" data-n="${r}">Maat ${i+1} t/m ${i+r}: <span>${r} maten rust</span></div>`}
   const c=kolom++%kol;const k=m.sl.sort().join(),z=k&&eerder[k];if(k&&!z)eerder[k]=i+1;
-  const sn=c==0?stem.map((x,q)=>`<span class="snaar" style="top:${Y(q)+14}px">${q==5?'e':Greep.naam(x)}</span>`).join(''):'';
+  const sn=c==0?stem.map((x,q)=>`<span class="snaar" style="top:${Y(q)+14}px">${q==5?Greep.naam(x).toLowerCase():Greep.naam(x)}</span>`).join(''):'';
   return kop+`<div class="maat${c==kol-1||i==aantal-1||maten[i+1].stuk||maten[i+1]&&maten[i+2]&&!maten[i+1].h&&!maten[i+2].h?' eind':''}" data-m="${i}" style="${ns==6?'':'min-height:115px'}"><span class="nr">${i+1}</span>${sn}${z&&!m.vol?`<span class="net">als ${z}</span>`:''}<div class="balk" style="height:${ns*rij}px">${lijnen}</div>${m.h}${hoe=='geen'?'':`<div class="aan">${m.aan||''}</div>`}</div>`}).join('');
  // akkoordnaam en "als maat" naast het maatnummer
  $('maten').querySelectorAll('.ak').forEach(e=>{if(parseFloat(e.style.left)<8)e.style.left='26px'});
  $('maten').querySelectorAll('[data-m]').forEach(e=>e.onclick=()=>{$('sVan').value=+e.dataset.m+1;if(+$('sTot').value<=+e.dataset.m)$('sTot').value=aantal;lusKleur();if(speelt&&speelt.cd)cdStart(+e.dataset.m);else if(speelt)speel();else stop()});
+ $('maten').querySelectorAll('.oefen').forEach(e=>e.onclick=()=>{$('sVan').value=e.dataset.van;$('sTot').value=e.dataset.tot;$('sLus').checked=true;lusKleur();if($('sWat').value!='cd')speel()});
  $('sub').textContent=`${s.naam||'Partij'}, ${aantal} maten, ${Math.round(60/((seconde(aantal*M)-seconde(0))/(aantal*M)))} tellen per minuut, ${M}/4`;
  melding(mist?`${mist} noten passen niet op deze hals en staan er niet bij. Probeer een andere stemming.`:'');lusKleur()}
 function lusKleur(){const a=+$('sVan').value,b=+$('sTot').value,aan=$('sLus').checked;$('maten').querySelectorAll('[data-m]').forEach(e=>{const m=+e.dataset.m+1;e.classList.toggle('lus',aan&&m+(+e.dataset.n||1)>a&&m<=b)})}
@@ -154,7 +159,7 @@ function slaap(){if(slot){slot.release();slot=null}}
 $('sSpeel').onclick=()=>speelt||$('sSpeel').textContent=='Stop'?stop():speel();
 for(const k of['sTempo','sWat','sVan','sTot'])$(k).onchange=()=>{lusKleur();if(speelt&&speelt.cd){if(k=='sWat')stop();if($('sWat').value=='echt')haalEcht();return}if(k=='sWat'&&$('sWat').value=='echt'&&!echtNaam){stop();haalEcht();return}if(speelt&&$('sWat').value!='cd')speel();else stop()};$('sLus').onchange=lusKleur;
 $('kNummer').onchange=()=>open(+$('kNummer').value);$('kPartij').onchange=()=>{stop();kiesPartij($('kPartij').value)};
-$('kStem').onchange=()=>{stem=(GIT[$('kStem').value]&&$('kStem').value in GIT&&stem.length==6?GIT:BAS)[$('kStem').value];teken()};
+$('kStem').onchange=()=>{stem=hals[$('kStem').value];teken()};
 $('kSpotify').onclick=()=>{$('sWat').value='cd';stop()};$('kPrint').onclick=()=>print();$('kAanslag').onchange=()=>teken();
 window.addEventListener('beforeprint',()=>{druk=true;teken()});window.addEventListener('afterprint',()=>{druk=false;teken()});
 let breed=matchMedia('(max-width:760px)');breed.onchange=()=>D&&teken();
