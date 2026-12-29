@@ -50,7 +50,7 @@ select,input[type=number]{display:block;width:100%;font:inherit;font-size:16px;c
 .speler #cd,.speler #echt{margin-bottom:8px}.speler #cd #cdStand,.speler #eStand{flex:1 1 100%;font-weight:700;font-size:18px;min-height:30px;line-height:30px}#cdStand i,#eStand i{display:inline-block;width:28px;text-align:center;border-radius:6px;font-style:normal;color:#b5a78c}#cdStand .aan1,#eStand .aan1{background:var(--vuur);color:#fff}
 #mPaneel{margin-top:12px;padding:14px 16px;background:var(--papier);border:1px solid var(--lijn2);border-radius:10px}#mPaneel[hidden]{display:none}.mRij{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0}.mRij input[type=number]{width:76px;display:inline-block}.mRij select{width:auto;max-width:200px;display:inline-block}
 .stukkop{grid-column:1/-1;margin-top:6px;font-weight:800;color:var(--vuur)}
-#cd[hidden],#echt[hidden],#eTijd[hidden],#sSpeel[hidden],.cdaan .alleenband,.loopt label,#cdLoopt[hidden]{display:none!important}
+#cd[hidden],#echt[hidden],#eTijd[hidden],#eVersie[hidden],#sSpeel[hidden],.cdaan .alleenband,.loopt label,#cdLoopt[hidden]{display:none!important}
 .aan{position:relative;height:17px}.aan i{position:absolute;font:800 14px/17px system-ui,sans-serif;color:var(--inkt)}.aan .op{color:var(--vuur)}
 .speler .knop{background:var(--vuur);min-width:104px}.speler .knop.licht{background:#dccfae;min-width:0;padding:8px 12px}
 .speler select{width:auto;padding:7px;min-height:40px}
@@ -90,6 +90,7 @@ select,input[type=number]{display:block;width:100%;font:inherit;font-size:16px;c
 </div>
 <div class="speler"><div id="echt" hidden>
   <div id="eStand" role="status"></div>
+  <select id="eVersie" aria-label="Versie" hidden><option value="">Hele band</option><option value="|zonder">Zonder gitaar</option><option value="|gitaar">Alleen gitaar</option></select>
   <button class="knop" id="eTik" hidden></button>
   <span id="eTijd" hidden><button class="knop licht" id="eEerder">Balkje eerder</button> <button class="knop licht" id="eLater">Balkje later</button></span>
   <button class="knop licht" id="eKies"></button> <button class="knop licht" id="eWeg" hidden>Bestand weg</button><input type="file" id="eBestand" accept="audio/*,.mp3,.m4a" hidden>
