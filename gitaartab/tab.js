@@ -119,8 +119,11 @@ async function kiesEcht(f){if(!f)return;const naam=nummers[$('kNummer').value].n
 // andere versie: gewoon doorspelen op dezelfde plek
 $('eVersie').onchange=async()=>{const p=echt.currentTime,liep=!echt.paused;stop();await laadEcht(nummers[$('kNummer').value].naam);if(liep&&echtNaam){echtSpeel();echtSpring(p)}};
 // seconde in het bestand <-> seconde in de tab
-const echtPlek=s=>echtTijd?echtTijd.begin+s*tpm()/echtTijd.tempo:0;
-function echtNu(){const c=echt.currentTime,t=performance.now()/1000;if(c!=echtKlok[0])echtKlok=[c,t];const plek=c+(echt.paused||echt.seeking?0:Math.min(.3,t-echtKlok[1])*echt.playbackRate);return echtTijd?(plek-echtTijd.begin)*echtTijd.tempo/tpm():0}
+// echtTijd.maten (mag weg) = seconde waarop elke maat begint, voor opnames waarvan het tempo verloopt; begin schuift het geheel
+const maatPlek=x=>{const l=echtTijd.maten,i=Math.max(0,Math.min(l.length-2,Math.floor(x)));return echtTijd.begin+l[i]-l[0]+(x-i)*(l[i+1]-l[i])};
+const plekMaat=p=>{const l=echtTijd.maten,q=p-echtTijd.begin+l[0];let i=0,j=l.length-1;while(i<j-1){const k=(i+j)>>1;if(l[k]<=q)i=k;else j=k}return i+(q-l[i])/(l[i+1]-l[i])};
+const echtPlek=s=>!echtTijd?0:echtTijd.maten?maatPlek(telVan(s)/D.maat):echtTijd.begin+s*tpm()/echtTijd.tempo;
+function echtNu(){const c=echt.currentTime,t=performance.now()/1000;if(c!=echtKlok[0])echtKlok=[c,t];const plek=c+(echt.paused||echt.seeking?0:Math.min(.3,t-echtKlok[1])*echt.playbackRate);return!echtTijd?0:echtTijd.maten?seconde(plekMaat(plek)*D.maat):(plek-echtTijd.begin)*echtTijd.tempo/tpm()}
 function echtNaar(m){const s=seconde(m*D.maat);echtSpring(m?echtPlek(s):0)}
 // iPhone en iPad laden pas bij het afspelen: dan pas springen als het bestand bekend is
 function echtSpring(p){p=Math.max(0,p);echtKlok=[-1,0];echt.onloadedmetadata=echt.readyState<1?()=>{echt.onloadedmetadata=null;echt.currentTime=p}:null;echt.currentTime=p}
