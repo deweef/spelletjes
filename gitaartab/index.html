@@ -39,7 +39,7 @@ select,input[type=number]{display:block;width:100%;font:inherit;font-size:16px;c
 .n.I{background:var(--I)}.n.M{background:var(--M)}.n.R{background:var(--R)}.n.P{background:var(--P)}
 .n.O{background:var(--papier);color:var(--inkt);box-shadow:inset 0 0 0 2px var(--dof)}
 .n.X{background:#8d8474}.n.pm{border-bottom:3px double rgba(255,255,255,.95);line-height:15px}.n.O.pm{border-bottom-color:var(--dof)}.n.door{opacity:.35}
-.oefen{font:700 13px/1 system-ui,sans-serif;color:var(--inkt);background:#dccfae;border:0;border-radius:7px;padding:9px 12px;margin-left:8px;cursor:pointer}#uitlegGp[hidden]{display:none}
+.oefen{font:700 13px/1 system-ui,sans-serif;color:var(--inkt);background:#dccfae;border:0;border-radius:7px;padding:9px 12px;margin-left:8px;cursor:pointer}#uitlegGp{display:contents}#uitlegGp[hidden],#uitlegGp [hidden]{display:none}
 .ak{position:absolute;top:0;font-weight:800;font-size:13px;color:var(--vuur);white-space:nowrap}
 .snaar{position:absolute;left:-24px;font:700 11px/12px ui-monospace,Menlo,Consolas,monospace}
 .rust{grid-column:1/-1;position:relative;margin:4px 0;padding:9px 12px;border:1px dashed var(--lijn2);border-radius:6px;color:var(--dof);font-size:14px;cursor:pointer}
@@ -87,7 +87,7 @@ select,input[type=number]{display:block;width:100%;font:inherit;font-size:16px;c
   </div>
   <div id="stemRegel" hidden><span id="stemTekst"></span><a class="knop" id="stemKnop">Stemapparaat</a></div>
   <div class="melding" id="melding" role="status"></div>
-  <div class="legenda"><span><b style="background:var(--I)">I</b>wijsvinger</span><span><b style="background:var(--M)">M</b>middelvinger</span><span><b style="background:var(--R)">R</b>ringvinger</span><span><b style="background:var(--P)">P</b>pink</span><span><b style="color:var(--inkt);box-shadow:inset 0 0 0 2px var(--dof)">0</b>losse snaar</span><span id="uitlegGp" hidden><b style="background:#8d8474">x</b>gedempte snaar, geen toon &nbsp; <b class="n pm" style="position:static;background:var(--dof);display:inline-block;height:22px;line-height:18px">5</b>dempen met je handpalm (streepjes onder het cijfer)</span></div>
+  <div class="legenda"><span><b style="background:var(--I)">I</b>wijsvinger</span><span><b style="background:var(--M)">M</b>middelvinger</span><span><b style="background:var(--R)">R</b>ringvinger</span><span><b style="background:var(--P)">P</b>pink</span><span><b style="color:var(--inkt);box-shadow:inset 0 0 0 2px var(--dof)">0</b>losse snaar</span><span id="uitlegGp" hidden><span data-v="1"><b style="background:#8d8474">x</b>gedempte snaar, geen toon</span><span data-v="2"><b class="n pm" style="position:static;background:var(--dof);display:inline-block;height:22px;line-height:18px">5</b>dempen met je handpalm (streepjes onder het cijfer)</span><span data-v="16"><b style="background:var(--dof)">b</b>snaar opdrukken</span><span data-v="32"><b style="background:var(--dof)">~</b>vibrato</span><span data-v="8"><b style="background:var(--dof)">h</b>volgende noot niet aanslaan, met je vinger</span><span data-v="4"><b style="background:var(--dof)">/</b>doorschuiven</span></span></div>
   <div class="blad" id="blad"><div class="maten" id="maten"></div></div>
   <p style="font-size:13px;color:var(--dof)">Je nummers blijven op dit apparaat. Komt een nummer uit een MIDI, dan heeft de computer de greep uitgerekend: ligt iets niet lekker, dan kan het vaak ook ergens anders op de hals. Komt het uit een tabbestand, dan staan de snaren en frets er zoals de maker ze bedoelde. Klanken: FluidR3 GM van Frank Wen, CC BY 3.0.</p>
 </div>

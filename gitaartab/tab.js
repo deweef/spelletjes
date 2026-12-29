@@ -5,7 +5,7 @@ const melding=s=>$('melding').textContent=s;
 const INS={distortion_guitar:'gitaar',overdriven_guitar:'gitaar',acoustic_guitar_nylon:'gitaar',electric_bass_pick:'bas',acoustic_bass:'bas',acoustic_grand_piano:'piano',string_ensemble_1:'strijkers',accordion:'orgel',clarinet:'blazer',violin:'viool',cello:'cello',glockenspiel:'klokkenspel',tuba:'tuba'};
 const{GIT,BAS}=Greep;
 let nummers=[],D=null,partij=0,stem=null,tijden=[],aantal=0,groepen=[],greep=[],druk=false,mijn=null,mijnSpoor=null,gp=null,hals={};
-const blad=s=>s.blad||s.noten; // blad = noten uit een Guitar Pro-bestand: [,, midi,, tel, tellen, snaar, fret, vlag (1 dood, 2 gedempt, 4 slide, 8 hammer-on of pull-off), stemming]
+const blad=s=>s.blad||s.noten; // blad = noten uit een Guitar Pro-bestand: [,, midi,, tel, tellen, snaar, fret, vlag (1 dood, 2 gedempt, 4 slide, 8 hammer-on of pull-off, 16 opdrukken, 32 vibrato), stemming]
 const spoor=()=>partij=='mijn'?mijnSpoor:D.sporen[partij],spoorNaam=k=>D.sporen[k].naam||'Spoor '+(k+1);
 
 // ---------- nummers: wat je in Break the Wall geladen hebt, plus wat je hier laadt ----------
@@ -16,9 +16,10 @@ async function open(i){stop();const n=nummers[i];$('kNummer').value=i;let u;try{
  // tel -> seconde, uit alle noten samen (werkt ook als het tempo wisselt)
  const m=new Map();for(const s of D.sporen)for(const a of s.noten)m.set(a[4],a[0]);tijden=[...m].sort((a,b)=>a[0]-b[0]);
  {const nul=seconde(0);for(const s of D.sporen)for(const a of s.noten)a[0]-=nul;for(const q of tijden)q[1]-=nul} // seconde 0 = maat 1, ook als het nummer met rust begint
- if(gp)for(const g of gp.sporen){const s=D.sporen.find(s=>s.naam==g.naam);if(s){s.stem=g.stem;s.blad=g.noten.map(([b,d,q,f,v])=>[0,0,g.stem[q]+f,0,b,d,q,f,v,g.stem])}}
+ if(gp)for(const g of gp.sporen){const s=D.sporen.find(s=>s.naam==g.naam);if(s){s.stem=g.stem;s.bundel=g.bundel; // bundel = dit spoor vat die andere samen: klinkt alleen als je het zelf speelt
+ s.blad=g.noten.map(([b,d,q,f,v])=>[0,0,g.stem[q]+f,0,b,d,q,f,v,g.stem])}}
  aantal=Math.ceil((Math.max(...D.sporen.flatMap(s=>s.noten.map(a=>a[4])))+.001)/D.maat);
- const keus=D.sporen.map((s,k)=>({s,k})).filter(q=>!q.s.drum),punt=q=>{const t=q.s.naam.toLowerCase(),g=INS[q.s.ins];return(g=='gitaar'?4:g=='bas'?2:0)+(/guitar|gitaar/.test(t)?3:0)+(/rhythm|rythm|slag/.test(t)?3:0)+(/voice|vocal|zang/.test(t)?-6:0)};
+ const keus=D.sporen.map((s,k)=>({s,k})).filter(q=>!q.s.drum),punt=q=>{const t=q.s.naam.toLowerCase(),g=INS[q.s.ins];return(q.s.bundel?20:0)+(g=='gitaar'?4:g=='bas'?2:0)+(/guitar|gitaar/.test(t)?3:0)+(/rhythm|rythm|slag/.test(t)?3:0)+(/voice|vocal|zang/.test(t)?-6:0)};
  if(!keus.length){melding('In dit nummer zitten alleen drums.');return}
  $('sVan').value=1;$('sTot').value=aantal;$('sVan').max=$('sTot').max=aantal;$('cdTpm').value=Nummers.cd(n.naam)||Math.round(tpm());stop();laadEcht(n.naam);mijn=Nummers.mijn(n.naam);$('mPaneel').hidden=true;bouwMijn();kiesPartij(mijn?'mijn':keus.slice().sort((a,b)=>punt(b)-punt(a))[0].k)}
 // ---------- mijn partij: per stuk van het nummer een ander spoor, samen één doorlopende tab ----------
@@ -51,13 +52,13 @@ function teken(){const s=spoor(),M=D.maat,per=new Map(),vier=x=>Math.round(x*48)
  const zestien=new Set(groepen.filter(g=>Math.abs(g.b*4-Math.round(g.b*4))<.02&&Math.round(g.b*4)%2).map(g=>Math.floor(g.b/M+1e-6))),hoe=ns==6?$('kAanslag').value:'geen';
  groepen.forEach((g,i)=>{const r=greep[i];let aan=0;mist+=r.mist;const volg=groepen[i+1]?groepen[i+1].b:1e9,nr=Math.floor(g.b/M+1e-6);if(!maten[nr])return;
   const naam=g.m.length>1?Greep.akkoord(g.m):'';if(naam&&(naam!=ak||Math.abs(g.b-nr*M)<.01&&!maten[nr].ak)){maten[nr].h+=`<span class="ak" style="left:${(g.b/M-nr)*100}%">${naam}</span>`;maten[nr].ak=1;maten[nr].vol=g.b/M-nr>.7}if(naam)ak=naam;
-  for(const n of r.n){const a=g.vast?g.l.find(a=>a[6]==n.s):g.l.find(a=>a[2]==stem[n.s]+n.f),vl=a[8]||0,cijfer=vl&1?'x':n.f+(vl&8?'h':'')+(vl&4?'/':'');let e=Math.min(g.b+Math.max(.2,a[5]),Math.max(g.b+.2,volg)); // tot de volgende aanslag
+  for(const n of r.n){const a=g.vast?g.l.find(a=>a[6]==n.s):g.l.find(a=>a[2]==stem[n.s]+n.f),vl=a[8]||0,cijfer=vl&1?'x':n.f+(vl&16?'b':'')+(vl&32?'~':'')+(vl&8?'h':'')+(vl&4?'/':'');let e=Math.min(g.b+Math.max(.2,a[5]),Math.max(g.b+.2,volg)); // tot de volgende aanslag
    for(let q=nr;q<maten.length&&q*M<e-.05;q++){const van=Math.max(g.b,q*M),tot=Math.min(e,(q+1)*M);maten[q].h+=`<span class="n ${vl&1?'X':n.v}${vl&2?' pm':''}${q>nr?' door':''}" style="left:${(van/M-q)*100}%;width:calc(${(tot-van)/M*100}% - 1px);top:${20+Y(n.s)-8}px">${q>nr?'':cijfer}</span>`}
    aan||=1;maten[nr].sl.push(Math.round((g.b-nr*M)*48)+':'+n.s+':'+cijfer+(vl&2?'m':''))}
   if(aan&&hoe!='geen'){const op=hoe=='omenom'&&Math.round(g.b*(zestien.has(nr)?4:2))%2;maten[nr].aan=(maten[nr].aan||'')+`<i class="${op?'op':'neer'}" style="left:${(g.b/M-nr)*100}%">${op?'↑':'↓'}</i>`}});
  if(partij=='mijn'&&mijn.length>1)for(const q of mijn)maten[q.van-1].stuk=`Vanaf maat ${q.van}: ${spoorNaam(q.k)}`;
  if(gp)gp.stukken.forEach(([m,naam],i)=>{const q=maten[m-1];if(q){q.stuk=naam+(q.stuk?' · '+q.stuk.replace(/^Vanaf maat \d+: /,''):'');q.tot=(gp.stukken[i+1]||[aantal+1])[0]-1}});{const gewoon=[GIT,BAS].some(L=>Object.values(L)[0].join()==stem.join()),d=stem.map(x=>x-Object.values(stem.length==6?GIT:BAS)[0][stem.indexOf(x)]);$('stemRegel').hidden=!!nummers[$('kNummer').value].url;$('stemTekst').innerHTML=gewoon?`Stemming: <b>${stem.map(x=>Greep.snaar(x,stem)).join(' ')}</b> (gewoon)`:`<b>Stem je ${stem.length==6?'gitaar':'bas'} eerst anders: ${stem.map(x=>Greep.snaar(x,stem)).join(' ')}</b><br>${d.every(x=>x==-1)?'Alle snaren een halve toon lager dan gewoon.':d.every(x=>x==-2)?'Alle snaren een hele toon lager dan gewoon.':'Van dik naar dun.'}`;$('stemRegel').classList.toggle('let',!gewoon);$('stemKnop').href='stemmen.html?s='+stem.join()+'&n='+encodeURIComponent(nummers[$('kNummer').value].naam)}
- $('uitlegGp').hidden=!s.blad||!s.blad.some(a=>a[8]&3);
+ {const v=(s.blad||[]).reduce((q,a)=>q|a[8],0);$('uitlegGp').hidden=!v;$('uitlegGp').querySelectorAll('[data-v]').forEach(e=>e.hidden=!(v&e.dataset.v))}
  const eerder={};$('blad').className='blad'+(ns<6?' bas':'');const kol=!druk&&matchMedia('(max-width:760px)').matches?2:4;$('blad').style.setProperty('--kol',kol);
  let lijnen='';for(let q=0;q<ns;q++)lijnen+=`<i class="sn" style="top:${Y(q)}px"></i>`;for(let t=1;t<M;t++)lijnen+=`<i class="tl" style="left:${t/M*100}%"></i>`;
  let kolom=0,over=0;$('maten').innerHTML=maten.map((m,i)=>{if(over){over--;return''}
@@ -79,7 +80,7 @@ let ac=null,speelt=null,beurt=0,wijzer=null;
 function stop(){beurt++;$('cd').hidden=$('sWat').value!='cd';echt.pause();echtKnoppen();document.querySelector('.speler').classList.toggle('cdaan',!$('cd').hidden);$('sSpeel').hidden=!$('cd').hidden;document.querySelector('.speler').classList.remove('loopt','echtloopt');$('cdLoopt').hidden=true;$('cdTik').textContent=`Tik op de eerste tel van maat ${$('sVan').value}`;$('cdStand').textContent='Zet je muziek op en tik mee.';slaap();if(speelt&&!speelt.cd&&!speelt.echt&&ac)Muziek.stop(ac,.15);speelt=null;$('sSpeel').textContent='Speel';if(wijzer)wijzer.remove();document.querySelectorAll('.rust span').forEach(e=>e.textContent=e.parentNode.dataset.n+' maten rust')}
 async function speel(verder){if($('sWat').value=='cd'){stop();$('cdTik').scrollIntoView({block:'nearest'});return}if($('sWat').value=='echt'){echtSpeel();return}wakker();const ik=++beurt;if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();if(ac.state!='running')ac.resume();
  if(speelt&&!verder)Muziek.stop(ac,.1);speelt=null;$('sSpeel').textContent='Stop';
- const wat=$('sWat').value,snel=+$('sTempo').value,ik1=(k,n)=>partij=='mijn'?wieIk(n[4])==k:k==partij,sp=D.sporen.map((s,k)=>wat=='alles'?s:{...s,noten:s.noten.filter(n=>(wat=='solo')==ik1(k,n))}).filter(s=>s.noten.length);
+ const wat=$('sWat').value,snel=+$('sTempo').value,wie=n=>partij=='mijn'?wieIk(n[4]):partij,mee=(s,k,n)=>{if(wat=='solo')return wie(n)==k;if(s.bundel)return false;if(wat=='alles')return true;const w=wie(n),b=D.sporen[w]&&D.sporen[w].bundel;return w!=k&&!(b&&b.includes(s.naam))},sp=D.sporen.map((s,k)=>({...s,noten:s.noten.filter(n=>mee(s,k,n))})).filter(s=>s.noten.length);
  if(!sp.length){melding('Er spelen geen andere instrumenten mee in dit nummer.');stop();return}
  if(!await Muziek.laadInstrumenten(sp.filter(s=>s.ins).map(s=>s.ins),ac)){if(ik==beurt){melding('De instrumenten laden niet. Heb je internet?');stop()}return}
  if(ik!=beurt)return;

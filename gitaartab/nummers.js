@@ -22,7 +22,7 @@ const spotify=n=>{const id=lees('gitaartab_spotify',{})[n],ios=/iPad|iPhone|iPod
 const matenLees=m=>Array.isArray(m)&&m.length>1&&m.every((x,i)=>typeof x=='number'&&(!i||x>m[i-1]))?m:undefined;
 // uit een Guitar Pro-bestand: eigen MIDI, namen van de stukken en per gitaar of bas de echte snaren en frets [tel, duur, snaar, fret, vlag]
 const gpLees=g=>{if(!g||!g.data||!Array.isArray(g.sporen))return null;MidiStijl.lees(b64in(g.data));return{bron:String(g.bron),data:g.data,begin:+g.begin||0,tempo:+g.tempo||0,maten:matenLees(g.maten),stukken:(g.stukken||[]).map(s=>[+s[0]||1,String(s[1])]),mijn:(g.mijn||[]).map(m=>({van:+m.van||1,p:String(m.p)})),
- sporen:g.sporen.map(s=>({naam:String(s.naam),stem:s.stem.map(Number),noten:s.noten.map(a=>a.map(Number))}))}};
+ sporen:g.sporen.map(s=>({naam:String(s.naam),bundel:Array.isArray(s.bundel)?s.bundel.map(String):undefined,stem:s.stem.map(Number),noten:s.noten.map(a=>a.map(Number))}))}};
 // ander tabbestand dan op dit apparaat stond: de maten tellen anders, dus maattijden en mijn partij opnieuw (eigen bijstelling van het balkje blijft)
 function gpNieuw(q){const had=lees('gitaartab_nummers',[]).find(o=>o.naam==q.naam);if(!q.gp||had&&had.gp&&had.gp.bron==q.gp.bron)return;const m=maattijd(q.naam),was=had&&had.gp?had.gp.begin:q.oud,d=m&&was?m.begin-was:0,mp=mijn(q.naam);
  if(q.gp.tempo)zetMaattijd(q.naam,{begin:q.gp.begin+(Math.abs(d)<.5?d:0),tempo:q.gp.tempo,maten:q.gp.maten});if(!(had&&had.gp&&mp&&mp.every(a=>q.gp.sporen.some(s=>s.naam==a.p))))zetMijn(q.naam,q.gp.mijn.length?q.gp.mijn:null)}
