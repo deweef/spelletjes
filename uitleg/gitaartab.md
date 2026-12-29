@@ -36,12 +36,17 @@
   Night Boat: vrijwel dezelfde noten als de MIDI; de slaggitaar heeft daarin een klavecimbelgeluid, in gewone stemming, bas in D A D G. Rust in maat 87 t/m 95.
   De opname van Night Boat klinkt 34 cent te hoog (gemeten in 8 stukken); `geluid/night-boat.mp3` is daarom 2% vertraagd zodat een gewoon gestemde gitaar klopt, het origineel staat ernaast. Tempo loopt van 144 naar 163, dus alle maten apart gemeten (`night-boat-maten.json`); maat 93-95 is één lang akkoord zonder drums en bas, de band valt in op maat 96. Geen versie zonder gitaar: Demucs zet de sax bij de gitaar.
   Bij een nummer met `maten` zet `maak_pakket.py` die ook in `geluid`, anders krijgt een apparaat dat het nummer al zonder opname had ze niet.
+- **Stand Akkoorden** (29 dec, eerst Black Summer): knop Akkoorden / Echte partij (`#stand`, alleen als het nummer `gp.akkoorden` heeft; keuze per nummer in `gitaartab_stand`). `akkoorden.js` heeft de grepen (zo veel mogelijk open akkoorden, geen barré), het ritme (meespeelritme uit Official, of rustig: vier keer ↓) en het grepenplaatje.
+  In `tab.js` is het een extra spoor (`akk`, met `bundel` = `gp.begeleidt`): het klinkt alleen bij "alleen jouw partij", en "zonder jou" laat de slaggitaar weg maar de leadgitaar staan. Namen zijn de grepen zoals je ze pakt (Eb-stemming: Em klinkt als Ebm). Het laatste akkoord is één aanslag.
+  Privé-repository: `gp/<nummer>-akkoorden.txt` (per maat, `D@3` = vanaf tel 3), uit Official en nagerekend met tabbestand en opname; maat 48, 82, 90 en 98 wijken daardoor af van de pdf. Nieuwe greep nodig = regel in `GREEP`.
+- **Meelopende tekst** (29 dec): `gp.tekst` = `[[tel, tel eind, [[tel, woord], ..]], ..]`, onder de maten (beide standen) en als strook boven de knoppen (`nuBij`). Songteksten zijn beschermd: alleen in de privé-repository, nooit hier. Maken: `gp/tekst.py` leest de tekst uit Marcels pdf (tesseract) en legt elke lettergreep op een noot van het spoor Zang. Nagerekend op de zang in de opname: 0,00 tot 0,02 s verschil.
+  Volgende stappen: de andere drie nummers (Song 2 en I'm Picky hebben geen zangspoor: tijden uit de Official-tab en de opname), daarna een stand Makkelijk (uitgedunde partij).
 - **Stemapparaat** (29 dec): `gitaartab/stemmen.html` (`?s=` midi's van laag naar hoog, `&n=` nummer voor de terugknop), ook vanuit het muziekmenu. Hoort de toon met YIN (`toon.js`, 8192 punten, om de 70 ms), goed = binnen 5 cent, na een halve seconde een vinkje; tik op een snaar = alleen die; voorbeeldtoon.
   De microfoon staat alleen op deze pagina aan (op iOS wordt ander geluid anders zacht) en gaat uit bij weggaan. Stemmingen en snaarnamen (Eb-stemming met Db en Gb) staan in `greep.js`. De tab zegt bovenaan welke stemming nodig is (`stemRegel`).
 - Het muziekmenu heeft op verzoek geen terugknop naar de spelletjes.
 - **PDF**: Afdrukken, `beforeprint` tekent altijd vier maten naast elkaar op A4.
 - **Niet in een MIDI** (wel in Guitar Pro): slides, hammer-ons, namen van couplet en refrein.
 
-Open: greep zelf verbeteren (tik op een noot, andere snaar), namen bij stukken, akkoordschema's, songtekst.
+Open: greep zelf verbeteren (tik op een noot, andere snaar), akkoorden en tekst voor de andere nummers, stand Makkelijk.
 Plan: Black Summer vergelijken met een gedownloade versie (onze versie intact laten).
 Mp3 → MIDI geprobeerd (29 dec, stuk van 80 s met een bekende MIDI ernaast): Demucs 6s (gewichten via huggingface.co) splitst 80 s in 24 s, daarna basic-pitch (onnx). Per achtste maat, octaaf niet meegeteld: gitaar en bas ± de helft goed, zang ± 60%. Te weinig voor een tab; hooguit als kladversie.
