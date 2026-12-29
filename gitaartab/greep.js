@@ -31,5 +31,9 @@ function bereken(groepen,st){let vorig=null;const lagen=[];
 // akkoordnaam uit de noten (laag naar hoog); leeg als het geen gewoon akkoord is
 const N=['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'],V={'0,7':[0,'5'],'0,5':[5,'5'],'0,4,7':[0,''],'0,3,7':[0,'m'],'0,5,9':[5,''],'0,3,8':[8,''],'0,5,8':[5,'m'],'0,4,9':[9,'m'],'0,5,7':[0,'sus4'],'0,2,7':[0,'sus2'],'0,4,7,10':[0,'7'],'0,3,7,10':[0,'m7'],'0,4,7,11':[0,'maj7'],'0,4,10':[0,'7']};
 function akkoord(m){const l=Math.min(...m),k=V[[...new Set(m.map(x=>(x-l)%12))].sort((a,b)=>a-b).join()];return k?N[(l+k[0])%12]+k[1]:''}
-return{bereken,akkoord,naam:m=>N[m%12]}})();
+// stemmingen, laag naar hoog
+const GIT={'Gewoon (E A D G B e)':[40,45,50,55,59,64],'Halve toon lager (Eb)':[39,44,49,54,58,63],'Drop D':[38,45,50,55,59,64],'Hele toon lager (D)':[38,43,48,53,57,62],'Drop C':[36,43,48,53,57,62]},BAS={'Gewoon (E A D G)':[28,33,38,43],'Drop D':[26,33,38,43],'Halve toon lager (Eb)':[27,32,37,42],'Vijfsnarig (B E A D G)':[23,28,33,38,43]};
+// naam van een losse snaar; bij Eb-stemming met mollen (Db, Gb), de dunste gitaarsnaar met een kleine letter
+const snaar=(m,st)=>{const n=st&&st[0]%12==3?{'C#':'Db','F#':'Gb'}[N[m%12]]||N[m%12]:N[m%12];return st&&st.length==6&&m==st[5]?n.toLowerCase():n};
+return{bereken,akkoord,GIT,BAS,snaar,naam:m=>N[m%12]}})();
 if(typeof module!='undefined')module.exports=Greep;

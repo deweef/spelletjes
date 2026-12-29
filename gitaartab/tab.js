@@ -3,7 +3,7 @@
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const melding=s=>$('melding').textContent=s;
 const INS={distortion_guitar:'gitaar',overdriven_guitar:'gitaar',acoustic_guitar_nylon:'gitaar',electric_bass_pick:'bas',acoustic_bass:'bas',acoustic_grand_piano:'piano',string_ensemble_1:'strijkers',accordion:'orgel',clarinet:'blazer',violin:'viool',cello:'cello',glockenspiel:'klokkenspel',tuba:'tuba'};
-const GIT={'Gewoon (E A D G B e)':[40,45,50,55,59,64],'Halve toon lager (Eb)':[39,44,49,54,58,63],'Drop D':[38,45,50,55,59,64],'Hele toon lager (D)':[38,43,48,53,57,62],'Drop C':[36,43,48,53,57,62]},BAS={'Gewoon (E A D G)':[28,33,38,43],'Drop D':[26,33,38,43],'Halve toon lager (Eb)':[27,32,37,42],'Vijfsnarig (B E A D G)':[23,28,33,38,43]};
+const{GIT,BAS}=Greep;
 let nummers=[],D=null,partij=0,stem=null,tijden=[],aantal=0,groepen=[],greep=[],druk=false,mijn=null,mijnSpoor=null,gp=null,hals={};
 const blad=s=>s.blad||s.noten; // blad = noten uit een Guitar Pro-bestand: [,, midi,, tel, tellen, snaar, fret, vlag (1 dood, 2 gedempt, 4 slide, 8 hammer-on of pull-off), stemming]
 const spoor=()=>partij=='mijn'?mijnSpoor:D.sporen[partij],spoorNaam=k=>D.sporen[k].naam||'Spoor '+(k+1);
@@ -56,14 +56,15 @@ function teken(){const s=spoor(),M=D.maat,per=new Map(),vier=x=>Math.round(x*48)
    aan||=1;maten[nr].sl.push(Math.round((g.b-nr*M)*48)+':'+n.s+':'+cijfer+(vl&2?'m':''))}
   if(aan&&hoe!='geen'){const op=hoe=='omenom'&&Math.round(g.b*(zestien.has(nr)?4:2))%2;maten[nr].aan=(maten[nr].aan||'')+`<i class="${op?'op':'neer'}" style="left:${(g.b/M-nr)*100}%">${op?'↑':'↓'}</i>`}});
  if(partij=='mijn'&&mijn.length>1)for(const q of mijn)maten[q.van-1].stuk=`Vanaf maat ${q.van}: ${spoorNaam(q.k)}`;
- if(gp)gp.stukken.forEach(([m,naam],i)=>{const q=maten[m-1];if(q){q.stuk=naam+(q.stuk?' · '+q.stuk.replace(/^Vanaf maat \d+: /,''):'');q.tot=(gp.stukken[i+1]||[aantal+1])[0]-1}});$('uitlegGp').hidden=!s.blad||!s.blad.some(a=>a[8]&3);
+ if(gp)gp.stukken.forEach(([m,naam],i)=>{const q=maten[m-1];if(q){q.stuk=naam+(q.stuk?' · '+q.stuk.replace(/^Vanaf maat \d+: /,''):'');q.tot=(gp.stukken[i+1]||[aantal+1])[0]-1}});{const gewoon=[GIT,BAS].some(L=>Object.values(L)[0].join()==stem.join()),d=stem.map(x=>x-Object.values(stem.length==6?GIT:BAS)[0][stem.indexOf(x)]);$('stemRegel').hidden=!!nummers[$('kNummer').value].url;$('stemTekst').innerHTML=gewoon?`Stemming: <b>${stem.map(x=>Greep.snaar(x,stem)).join(' ')}</b> (gewoon)`:`<b>Stem je ${stem.length==6?'gitaar':'bas'} eerst anders: ${stem.map(x=>Greep.snaar(x,stem)).join(' ')}</b><br>${d.every(x=>x==-1)?'Alle snaren een halve toon lager dan gewoon.':d.every(x=>x==-2)?'Alle snaren een hele toon lager dan gewoon.':'Van dik naar dun.'}`;$('stemRegel').classList.toggle('let',!gewoon);$('stemKnop').href='stemmen.html?s='+stem.join()+'&n='+encodeURIComponent(nummers[$('kNummer').value].naam)}
+ $('uitlegGp').hidden=!s.blad||!s.blad.some(a=>a[8]&3);
  const eerder={};$('blad').className='blad'+(ns<6?' bas':'');const kol=!druk&&matchMedia('(max-width:760px)').matches?2:4;$('blad').style.setProperty('--kol',kol);
  let lijnen='';for(let q=0;q<ns;q++)lijnen+=`<i class="sn" style="top:${Y(q)}px"></i>`;for(let t=1;t<M;t++)lijnen+=`<i class="tl" style="left:${t/M*100}%"></i>`;
  let kolom=0,over=0;$('maten').innerHTML=maten.map((m,i)=>{if(over){over--;return''}
   const kop=m.stuk?`<div class="stukkop">${esc(m.stuk)}${m.tot?` <button class="oefen" data-van="${i+1}" data-tot="${m.tot}">Oefen dit stuk</button>`:''}</div>`:'';if(kop)kolom=0;
   let r=0;while(maten[i+r]&&!maten[i+r].h&&!(r&&maten[i+r].stuk))r++;if(r>1){over=r-1;kolom=0;return kop+`<div class="rust" data-m="${i}" data-n="${r}">Maat ${i+1} t/m ${i+r}: <span>${r} maten rust</span></div>`}
   const c=kolom++%kol;const k=m.sl.sort().join(),z=k&&eerder[k];if(k&&!z)eerder[k]=i+1;
-  const sn=c==0?stem.map((x,q)=>`<span class="snaar" style="top:${Y(q)+14}px">${q==5?Greep.naam(x).toLowerCase():Greep.naam(x)}</span>`).join(''):'';
+  const sn=c==0?stem.map((x,q)=>`<span class="snaar" style="top:${Y(q)+14}px">${Greep.snaar(x,stem)}</span>`).join(''):'';
   return kop+`<div class="maat${c==kol-1||i==aantal-1||maten[i+1].stuk||maten[i+1]&&maten[i+2]&&!maten[i+1].h&&!maten[i+2].h?' eind':''}" data-m="${i}" style="${ns==6?'':'min-height:115px'}"><span class="nr">${i+1}</span>${sn}${z&&!m.vol?`<span class="net">als ${z}</span>`:''}<div class="balk" style="height:${ns*rij}px">${lijnen}</div>${m.h}${hoe=='geen'?'':`<div class="aan">${m.aan||''}</div>`}</div>`}).join('');
  // akkoordnaam en "als maat" naast het maatnummer
  $('maten').querySelectorAll('.ak').forEach(e=>{if(parseFloat(e.style.left)<8)e.style.left='26px'});

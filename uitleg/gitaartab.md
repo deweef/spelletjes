@@ -28,6 +28,9 @@
   In het pakket is dat veld `gp` (met eigen `begin`, `tempo` en `mijn`, want de maten tellen anders dan in de MIDI); `data` blijft de MIDI voor Break the Wall. In `tab.js` is dat `s.blad`; zolang de gekozen stemming die van het bestand is, staat de greep vast (`vast` in `greep.js`),
   bij een andere stemming rekent hij zelf. Ander tabbestand dan op het apparaat stond (`gpNieuw`): maattijden en mijn partij opnieuw, eigen bijstelling van het balkje blijft. Koppen per stuk met "Oefen dit stuk" (van/tot en Herhaal). Bestanden met herhaaltekens kan de omzetter nog niet.
   I'm Picky: drie versies vergeleken met de opname (klank per halve tel, alleen-gitaarspoor): versie 5 (Yuwan25, Eb-stemming) het best, versie 6 gelijk in het refrein, versie 4 mis in het couplet (fret 16 is daar de synthesizer).
+  Solo (maat 82-90): uit de Official-pdf overgenomen (`gp/im-picky-solo.json`, vierde argument van de omzetter), want gemeten beter: octaaf lager en maat 88 klopt. Akkoorden en opbouw van Official zijn gelijk aan versie 5 (Official telt één maat minder). In het refrein heeft Official meer gedempte zestienden; uit de opname niet te beslissen, versie 5 aangehouden.
+- **Stemapparaat** (29 dec): `gitaartab/stemmen.html` (`?s=` midi's van laag naar hoog, `&n=` nummer voor de terugknop), ook vanuit het muziekmenu. Hoort de toon met YIN (`toon.js`, 8192 punten, om de 70 ms), goed = binnen 5 cent, na een halve seconde een vinkje; tik op een snaar = alleen die; voorbeeldtoon.
+  De microfoon staat alleen op deze pagina aan (op iOS wordt ander geluid anders zacht) en gaat uit bij weggaan. Stemmingen en snaarnamen (Eb-stemming met Db en Gb) staan in `greep.js`. De tab zegt bovenaan welke stemming nodig is (`stemRegel`).
 - Het muziekmenu heeft op verzoek geen terugknop naar de spelletjes.
 - **PDF**: Afdrukken, `beforeprint` tekent altijd vier maten naast elkaar op A4.
 - **Niet in een MIDI** (wel in Guitar Pro): slides, hammer-ons, namen van couplet en refrein.
