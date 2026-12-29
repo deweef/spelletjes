@@ -28,3 +28,4 @@
 
 Open: greep zelf verbeteren (tik op een noot, andere snaar), namen bij stukken, akkoordschema's, songtekst.
 Plan: Black Summer vergelijken met een gedownloade versie (onze versie intact laten).
+Mp3 → MIDI geprobeerd (29 dec, stuk van 80 s met een bekende MIDI ernaast): Demucs 6s (gewichten via huggingface.co) splitst 80 s in 24 s, daarna basic-pitch (onnx). Per achtste maat, octaaf niet meegeteld: gitaar en bas ± de helft goed, zang ± 60%. Te weinig voor een tab; hooguit als kladversie.
