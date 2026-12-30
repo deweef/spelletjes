@@ -83,12 +83,12 @@ function teken(){const s=spoor(),akk=s.akk,M=D.maat,per=new Map(),vier=x=>Math.r
  $('maten').querySelectorAll('[data-m]').forEach(e=>e.onclick=()=>{$('sVan').value=+e.dataset.m+1;if(+$('sTot').value<=+e.dataset.m)$('sTot').value=aantal;lusKleur();if(speelt&&speelt.cd)cdStart(+e.dataset.m);else if(speelt)speel();else stop()});
  $('maten').querySelectorAll('.oefen').forEach(e=>e.onclick=()=>{$('sVan').value=e.dataset.van;$('sTot').value=e.dataset.tot;$('sLus').checked=true;lusKleur();if($('sWat').value!='cd')speel()});
  $('sub').textContent=`${akk?'Akkoorden om mee te spelen':s.naam||'Partij'}, ${aantal} maten, ${Math.round(60/((seconde(aantal*M)-seconde(0))/(aantal*M)))} tellen per minuut, ${M}/4`;
- melding(mist?`${mist} noten passen niet op deze hals en staan er niet bij. Probeer een andere stemming.`:'');lusKleur()}
+ melding(mist?`${mist} noten passen niet op deze hals en staan er niet bij. Probeer een andere stemming.`:'');lusKleur();plekken=null;zetWoorden()}
 function lusKleur(){const a=+$('sVan').value,b=+$('sTot').value,aan=$('sLus').checked;$('maten').querySelectorAll('[data-m]').forEach(e=>{const m=+e.dataset.m+1;e.classList.toggle('lus',aan&&m+(+e.dataset.n||1)>a&&m<=b)})}
 
 // ---------- meespelen ----------
 let ac=null,speelt=null,beurt=0,wijzer=null;
-function stop(){beurt++;$('cd').hidden=$('sWat').value!='cd';echt.pause();echtKnoppen();document.querySelector('.speler').classList.toggle('cdaan',!$('cd').hidden);$('sSpeel').hidden=!$('cd').hidden;document.querySelector('.speler').classList.remove('loopt','echtloopt');$('cdLoopt').hidden=true;$('cdTik').textContent=`Tik op de eerste tel van maat ${$('sVan').value}`;$('cdStand').textContent='Zet je muziek op en tik mee.';slaap();if(speelt&&!speelt.cd&&!speelt.echt&&ac)Muziek.stop(ac,.15);speelt=null;$('sSpeel').textContent='Speel';if(wijzer)wijzer.remove();nuBij(null);document.querySelectorAll('.rust span').forEach(e=>e.textContent=e.parentNode.dataset.n+' maten rust')}
+function stop(){beurt++;$('cd').hidden=$('sWat').value!='cd';echt.pause();echtKnoppen();document.querySelector('.speler').classList.toggle('cdaan',!$('cd').hidden);$('sSpeel').hidden=!$('cd').hidden;document.querySelector('.speler').classList.remove('loopt','echtloopt');$('cdLoopt').hidden=true;$('cdTik').textContent=`Tik op de eerste tel van maat ${$('sVan').value}`;$('cdStand').textContent='Zet je muziek op en tik mee.';slaap();if(speelt&&!speelt.cd&&!speelt.echt&&ac)Muziek.stop(ac,.15);speelt=null;$('sSpeel').textContent='Speel';if(wijzer)wijzer.remove();nuBij(null);document.querySelectorAll('.rust span').forEach(e=>e._t=e.textContent=e.parentNode.dataset.n+' maten rust')}
 async function speel(verder){if($('sWat').value=='cd'){stop();$('cdTik').scrollIntoView({block:'nearest'});return}if($('sWat').value=='echt'){echtSpeel();return}wakker();const ik=++beurt;if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();if(ac.state!='running')ac.resume();
  if(speelt&&!verder)Muziek.stop(ac,.1);speelt=null;$('sSpeel').textContent='Stop';
  const wat=$('sWat').value,snel=+$('sTempo').value,wie=n=>partij=='mijn'?wieIk(n[4]):partij,mee=(s,k,n)=>{if(wat=='solo')return wie(n)==k;if(s.bundel)return false;if(wat=='alles')return true;const w=wie(n),b=D.sporen[w]&&D.sporen[w].bundel;return w!=k&&!(b&&b.includes(s.naam))},sp=D.sporen.map((s,k)=>({...s,noten:s.noten.filter(n=>mee(s,k,n))})).filter(s=>s.noten.length);
@@ -100,22 +100,40 @@ async function speel(verder){if($('sWat').value=='cd'){stop();$('cdTik').scrollI
  let t0=ac.currentTime+.15;if(!verder){const tel=(seconde(b0+1)-a)/snel;t0+=.1;for(let i=0;i<D.maat;i++)Muziek.slag(ac,'hihat',t0+i*tel,i?.35:.6);t0+=D.maat*tel} // aftellen
  if(knip.sporen.length)Muziek.speelMidi(ac,knip,t0,'klassiek',undefined,snel,undefined,.85);
  speelt={nu:()=>ac.currentTime,ik,t0,a,z,snel,eind:t0+(z-a)/snel,maat:-1};if(!verder)requestAnimationFrame(volg)}
-function volg(){if(!speelt){return}const s=speelt,nu=s.nu();
+// Het balkje: een laag boven de maten die alleen met transform verschuift (geen opmaakwerk per beeldje), en een gladde klok, want de tijd van een
+// audiospeler verspringt op een iPad. Schrijf hier per beeldje alleen iets in de pagina als het echt verandert (zet).
+const zet=(e,t)=>{if(e&&e._t!==t){e._t=t;e.textContent=t}};
+let plekken=null,hier=null;
+const plek=m=>{if(!plekken)plekken=[...$('maten').children].filter(e=>e.dataset.m).map(e=>({e,m:+e.dataset.m,n:+e.dataset.n||1,x:e.offsetLeft,y:e.offsetTop,w:e.offsetWidth,h:e.offsetHeight,rust:e.classList.contains('rust')}));let k=null;for(const p of plekken)if(p.m<=m)k=p;else break;return k};
+// ruw = gemeten tijd, k = tijd van dit beeldje, g = [vorige waarde, vorige k]: loop gelijkmatig door en trek langzaam bij; bij een echte sprong meteen
+const glad=(ruw,k,g,snel)=>{const d=k-g[1],v=g[0]+d*snel,f=ruw-v,w=d>0&&d<.5&&Math.abs(f)<.25?v+f*Math.min(1,d*3):ruw;g[0]=w;g[1]=k;return w};
+function volg(k){if(!speelt){return}k=(k||performance.now())/1000;const s=speelt;let nu=s.nu(k);if(!s.echt&&!s.cd)nu=glad(nu,k,s.gl=s.gl||[0,-9],1);
  if(s.echt){if(echt.ended||nu>=s.eind&&($('sLus').checked||!s.uit)){if($('sLus').checked){echtNaar(s.van);if(echt.paused)echt.play().catch(stop)}else{stop();return}}}
  else if(nu>=s.eind-.12&&$('sLus').checked&&!s.weer&&!s.cd){s.weer=1;const w=speelt;speel(true).then(()=>requestAnimationFrame(volg));speelt=w;return}
  if(!s.echt&&nu>=s.eind+.2){stop();return}
- const b=telVan(s.a+Math.max(0,nu-s.t0)*s.snel),m=Math.min(aantal-1,Math.floor(b/D.maat+1e-4)),el=[...$('maten').children].reverse().find(e=>+e.dataset.m<=m),n=el?+el.dataset.n||1:1;
- if(el){if(!wijzer){wijzer=document.createElement('i');wijzer.id='wijzer'}if(m!=s.maat){s.maat=m;el.append(wijzer);const r=el.getBoundingClientRect();if(r.top<20||r.bottom>document.querySelector('.speler').getBoundingClientRect().top-10)scrollBy({top:r.top-90,behavior:'smooth'})}if(s.echt&&nu<0){$('eStand').textContent=`Maat 1 begint over ${Math.ceil(-nu*tpm()/echtTijd.tempo/echt.playbackRate)}`;s.tik=-1}else if(s.cd||s.echt){const t=Math.min(D.maat-1,Math.floor(b-m*D.maat+1e-3));if(t!=s.tik||m!=s.tm){s.tik=t;s.tm=m;$(s.cd?'cdStand':'eStand').innerHTML=`Maat ${m+1} <span>${Array.from({length:D.maat},(_,q)=>`<i class="${q==t?'aan1':''}">${q+1}</i>`).join('')}</span>${n>1?` nog ${+el.dataset.m+n-m} maten rust`:''}`}}wijzer.style.left=Math.min(1,(b/D.maat-el.dataset.m)/n)*100+'%';if(n>1){const o=+el.dataset.m+n-m;el.querySelector('span').textContent=o>1?`nog ${o} maten rust`:'let op, je mag zo'}}
+ const b=telVan(s.a+Math.max(0,nu-s.t0)*s.snel),m=Math.min(aantal-1,Math.floor(b/D.maat+1e-4)),q=plek(m);
+ if(q){const{e:el,n}=q;if(!wijzer){wijzer=document.createElement('i');wijzer.id='wijzer'}
+  if(m!=s.maat||q!=hier||!wijzer.isConnected){s.maat=m;hier=q;wijzer.style.height=(q.rust?q.h:q.h-16)+'px';if(!wijzer.isConnected)$('maten').append(wijzer);const r=el.getBoundingClientRect();if(r.top<20||r.bottom>document.querySelector('.speler').getBoundingClientRect().top-10)scrollBy({top:r.top-90,behavior:'smooth'})}
+  if(s.echt&&nu<0){zet($('eStand'),`Maat 1 begint over ${Math.ceil(-nu*tpm()/echtTijd.tempo/echt.playbackRate)}`);s.tik=-1}else if(s.cd||s.echt){const t=Math.min(D.maat-1,Math.floor(b-m*D.maat+1e-3));if(t!=s.tik||m!=s.tm){s.tik=t;s.tm=m;const st=$(s.cd?'cdStand':'eStand');st._t=null;st.innerHTML=`Maat ${m+1} <span>${Array.from({length:D.maat},(_,q)=>`<i class="${q==t?'aan1':''}">${q+1}</i>`).join('')}</span>${n>1?` nog ${q.m+n-m} maten rust`:''}`}}
+  const p=Math.max(0,Math.min(1,(b/D.maat-q.m)/n));wijzer._p=p*100;wijzer.style.transform=`translate3d(${(q.x+p*q.w).toFixed(2)}px,${q.y+(q.rust?0:18)}px,0)`;
+  if(n>1){const o=q.m+n-m;zet(el.querySelector('span'),o>1?`nog ${o} maten rust`:'let op, je mag zo')}}
  nuBij(s.echt&&nu<0?0:b);requestAnimationFrame(volg)}
+// ---------- tekst onder de tel: elk woord begint waar het gezongen wordt; past het niet, dan schuiven de woorden zo weinig mogelijk op ----------
+function zetWoorden(){if(druk||!gp||!gp.tekst)return;const W=$('maten').clientWidth,rijen=new Map(),alle=[...document.querySelectorAll('#maten .tk')];for(const t of alle){t.classList.remove('los');t.style.fontSize=''}
+ for(const t of alle){const m=t.parentNode,y=m.offsetTop,l=rijen.get(y)||rijen.set(y,[]).get(y);for(const e of t.children){const[i,j]=e.dataset.w.split('.');l.push({t,e,x0:m.offsetLeft,wil:m.offsetLeft+2+(gp.tekst[i][2][j][0]/D.maat-+m.dataset.m)*m.offsetWidth,w:e.offsetWidth+3})}}
+ for(const l of rijen.values()){l.sort((a,b)=>a.wil-b.wil);const som=l.reduce((s,q)=>s+q.w,0),k=Math.min(1,(W-4)/som);if(k<.8)continue; // te vol: gewoon achter elkaar laten staan
+  const B=[];for(const q of l){q.w*=k;let c={l:[q],len:q.w,som:q.wil};const px=c=>Math.max(0,Math.min(W-c.len,c.som/c.l.length));while(B.length&&px(B.at(-1))+B.at(-1).len>px(c)){const v=B.pop();c={l:[...v.l,...c.l],len:v.len+c.len,som:v.som+c.som-c.l.length*v.len}}c.x=px(c);B.push(c)}
+  for(const c of B){let x=c.x;for(const q of c.l){q.t.classList.add('los');if(k<1)q.t.style.fontSize=13*k+'px';q.e.style.left=(x-q.x0).toFixed(1)+'px';x+=q.w}}}}
+let breedte=0;addEventListener('resize',()=>{plekken=null;if(D&&innerWidth!=breedte){breedte=innerWidth;zetWoorden()}});
 // strook boven de knoppen tijdens het spelen: greep van nu en de volgende, en de regel die gezongen wordt
 let nuAk=null,nuR=null,nuW=null;
 function nuBij(b){const el=$('nu'),akk=D&&spoor()&&spoor().akk,zang=gp&&gp.tekst;if(b==null||!akk&&!zang){if(!el.hidden||nuW!=null){el.hidden=true;nuAk=nuR=nuW=null;document.querySelectorAll('.zing,.ganu').forEach(e=>e.classList.remove('zing','ganu'))}return}
  if(el.hidden){el.hidden=false;$('nuAkk').hidden=!akk;$('nuTekst').hidden=!zang;$('nuTekst').innerHTML=''}
  if(akk){const A=gp.akkoorden;let i=A.length-1;while(i>0&&A[i][0]>b+.02)i--;if(i!==nuAk){nuAk=i;$('nuG').innerHTML=Akkoord.plaat(A[i][1],62)+`<b>${A[i][1]}</b>`;$('straksG').innerHTML=A[i+1]?Akkoord.plaat(A[i+1][1],46)+`<b>${A[i+1][1]}</b>`:'';document.querySelectorAll('.ganu').forEach(e=>e.classList.remove('ganu'));const g=document.querySelector(`[data-ga="${A[i][0]}"]`);if(g)g.classList.add('ganu')}
-  const over=A[i+1]?Math.ceil(A[i+1][0]-b-.02):0;$('straksT').textContent=over?`over ${over} ${over==1?'tel':'tellen'}`:''}
+  const over=A[i+1]?Math.ceil(A[i+1][0]-b-.02):0;zet($('straksT'),over?`over ${over} ${over==1?'tel':'tellen'}`:'')}
  if(zang){let r=zang.findIndex(q=>q[1]+.5>b);if(r<0)r=zang.length;const q=zang[r],pauze=q&&q[0]-b>6,k=r+(pauze?'p':'');
   if(k!==nuR){nuR=k;const regel=(q,i)=>q?q[2].map(([,w],j)=>`<span data-n="${i}.${j}">${esc(w)}</span>`).join(' '):'';$('nuTekst').innerHTML=pauze?`<div class="rg wacht">♪</div><div class="rg straks">${regel(q,r)}</div>`:`<div class="rg">${regel(q,r)}</div><div class="rg straks">${regel(zang[r+1],r+1)}</div>`}
-  if(pauze){const m=Math.ceil((q[0]-b)/D.maat);$('nuTekst').firstChild.textContent=`♪ over ${m} ${m==1?'maat':'maten'} zang`}
+  if(pauze){const m=Math.ceil((q[0]-b)/D.maat);zet($('nuTekst').firstChild,`♪ over ${m} ${m==1?'maat':'maten'} zang`)}
   let w='';if(q&&!pauze)q[2].forEach(([t],j)=>{if(t<=b+.05)w=r+'.'+j});if(w!==nuW){nuW=w;document.querySelectorAll('.zing').forEach(e=>e.classList.remove('zing'));if(w){document.querySelectorAll(`[data-w="${w}"]`).forEach(e=>e.classList.add('zing'));const[,j]=w.split('.');$('nuTekst').querySelectorAll(`[data-n^="${r}."]`).forEach((e,i)=>e.classList.toggle('zing',i<=+j))}}}}
 
 // ---------- het echte nummer (eigen mp3 of m4a): de browser speelt het langzamer op dezelfde toonhoogte, de maattijden zeggen waar maat 1 begint ----------
@@ -145,7 +163,8 @@ $('eVersie').onchange=async()=>{const p=echt.currentTime,liep=!echt.paused;stop(
 const maatPlek=x=>{const l=echtTijd.maten,i=Math.max(0,Math.min(l.length-2,Math.floor(x)));return echtTijd.begin+l[i]-l[0]+(x-i)*(l[i+1]-l[i])};
 const plekMaat=p=>{const l=echtTijd.maten,q=p-echtTijd.begin+l[0];let i=0,j=l.length-1;while(i<j-1){const k=(i+j)>>1;if(l[k]<=q)i=k;else j=k}return i+(q-l[i])/(l[i+1]-l[i])};
 const echtPlek=s=>!echtTijd?0:echtTijd.maten?maatPlek(telVan(s)/D.maat):echtTijd.begin+s*tpm()/echtTijd.tempo;
-function echtNu(){const c=echt.currentTime,t=performance.now()/1000;if(c!=echtKlok[0])echtKlok=[c,t];const plek=c+(echt.paused||echt.seeking?0:Math.min(.3,t-echtKlok[1])*echt.playbackRate);return!echtTijd?0:echtTijd.maten?seconde(plekMaat(plek)*D.maat):(plek-echtTijd.begin)*echtTijd.tempo/tpm()}
+const echtGlad=[0,-9];
+function echtNu(k){const c=echt.currentTime,t=performance.now()/1000;if(c!=echtKlok[0])echtKlok=[c,t];let plek=c+(echt.paused||echt.seeking?0:Math.min(.3,t-echtKlok[1])*echt.playbackRate);if(k&&!echt.paused&&!echt.seeking)plek=glad(plek,k,echtGlad,echt.playbackRate);else echtGlad[1]=-9;return!echtTijd?0:echtTijd.maten?seconde(plekMaat(plek)*D.maat):(plek-echtTijd.begin)*echtTijd.tempo/tpm()}
 function echtNaar(m){const s=seconde(m*D.maat);echtSpring(m?echtPlek(s):0)}
 // iPhone en iPad laden pas bij het afspelen: dan pas springen als het bestand bekend is
 function echtSpring(p){p=Math.max(0,p);echtKlok=[-1,0];echt.onloadedmetadata=echt.readyState<1?()=>{echt.onloadedmetadata=null;echt.currentTime=p}:null;echt.currentTime=p}
@@ -192,4 +211,4 @@ let breed=matchMedia('(max-width:760px)');breed.onchange=()=>D&&teken();
 $('kBestand').onchange=async()=>{const f=$('kBestand').files[0];$('kBestand').value='';if(!f)return;if(/^audio\/(?!mid|x-mid)/.test(f.type)||/\.(mp3|m4a|wav|aac|flac)$/i.test(f.name)){kiesEcht(f);return}let r;try{r=await Nummers.laad(f)}catch(e){melding(String(e));return}
  maakLijst();if(r.namen.length)open(nummers.findIndex(n=>n.naam==r.namen[0]));if(r.bladen.length)melding(r.bladen.join(', ')+' vind je in het muziekmenu.')};
 maakLijst();{let w=new URLSearchParams(location.search).get('n');try{w=w||localStorage.getItem('gitaartab_laatst')}catch(e){}open(Math.max(0,nummers.findIndex(n=>n.naam==w)))}
-window.__test={get D(){return D},get greep(){return greep},get groepen(){return groepen},get speelt(){return speelt},get aantal(){return aantal},get mijn(){return mijn},echt,get echtTijd(){return echtTijd},get stem(){return stem},seconde,telVan};
+window.__test={get hier(){return hier&&hier.e},get D(){return D},get greep(){return greep},get groepen(){return groepen},get speelt(){return speelt},get aantal(){return aantal},get mijn(){return mijn},echt,get echtTijd(){return echtTijd},get stem(){return stem},seconde,telVan};
