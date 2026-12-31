@@ -57,6 +57,7 @@ Niet op de startpagina en `noindex`; alleen via https://deweef.github.io/spellet
 Licentieteksten: https://creativecommons.org/licenses/ en https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/
 - `preview2.jpg` (1200x630): het plaatje bij de link in de groepsapp (og:image).
 - `solo.html` (`?naam=..` voor een groet): losse solo-versie voor wie een andere pubquiz heeft. Alle vragen meteen open, eigen geheugen (`kwis2026solo`), gebruikt dezelfde `vragen.js`. Kopie van de code in index.html, dus los aan te passen.
+- De Familie-quiz zit dicht: `FAM_DICHT` in `familie.js` (false = weer open).
 - `familie.html` + `familie.js`: Familie-quiz voor oudejaarsavond (deel 7): 12, 13 en 12 vragen (`FAM_RONDES`), 25 s (volgorde 35), de helft nieuwe emoji-puzzels. Ronde 1 goed +1, ronde 2 +2/-2, ronde 3 +3/-3, niets invullen 0. Bij de laatste vraag is elk antwoord goed (`alles`).
   Op het scorebord staat het totaal + 1000 (kan onder nul komen). Quizmaster/tv = meekijken zonder punten (`gKijk`). `familie.html` is een kopie van index.html met een ander begin en `preview-familie.jpg`.
 

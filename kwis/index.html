@@ -83,7 +83,7 @@ const CAT={nep:'Echt of verzonnen?',haags:'Haags gedoe',muziek:'Draai \'m, Merel
 // Een deel gaat alleen open als Marcel het zegt: zet het nummer dan in OPEN. Alleen een drempel: de vragen staan openbaar in vragen.js.
 const DELEN=[1,2,3], OPEN=[1,2,3];
 let HERHAAL=true; // de herhaalspelletjes: open van Marcel (gebruiken alleen gespeelde delen)
-const isOpen=n=>n>5||OPEN.includes(n);
+const isOpen=n=>n===7?!FAM_DICHT:n>5||OPEN.includes(n);
 const gespeeld=n=>isOpen(n)&&vanDeel(n).filter(v=>S.antw[v.id]).length>=vanDeel(n).length*.6;
 const jaarOpen=()=>gespeeld(3)||(isOpen(3)&&(S.spellen||[]).some(c=>{const g=gLees(c);return g&&g.d===3&&Date.now()>=gEind(g)-STANDT}));
 const genVragen=()=>VRAGEN.filter(v=>S.antw[v.id]&&!v.rij&&!v.sp&&v.g===undefined);

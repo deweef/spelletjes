@@ -59,8 +59,9 @@ function groepMee(g,ik){
 }
 const gKijk=g=>{gBewaar(S.groep);S.groep={...g,naam:'',kijk:true,gast:true,a:{},verz:{}};bewaar();groepSpeel()}; // quizmaster of tv
 function groepLink(g){
+  if(g.d===7&&!isOpen(7)&&Date.now()<gEind(g)-STANDT)return start();
   if(S.groep&&gCode(S.groep)===gCode(g))return groepSpeel();
-  if(!isOpen(g.d,g.t0))return start();
+  if(g.d!==7&&!isOpen(g.d,g.t0))return start();
   if(Date.now()>=gEind(g)-STANDT)return groepSpeel({...g,kijk:true,naam:'',a:{},verz:{}});
   zet(`<div class="kop"><a class="terug" href="./" aria-label="Naar het beginscherm">‹</a></div><h1 style="font-size:46px">${g.d===7?'Familie-quiz 2026':'Kwistraining 2026'}</h1><p style="margin-top:12px;font-size:19px">Je bent uitgenodigd voor: ${gNaam(g).toLowerCase()}. ${Date.now()<g.t0?'We beginnen om '+klokTijd(g.t0)+'.':'Ze zijn al begonnen, maar je kunt nog instappen.'}</p><p>${gTekst(g)}. Na elke ronde zie je de tussenstand en gaat het vanzelf verder.</p>
   <h2>Jouw naam</h2><input id="ik" class="ikveld" maxlength="14" autocomplete="off" placeholder="Typ je naam" aria-label="Jouw naam"><p id="mis" role="alert" style="margin:10px 0 0"></p><button class="hoofd" id="go">Doe mee</button>${g.d===7?'<button class="stil" id="qm">Alleen meekijken (quizmaster of tv)</button>':''}`);

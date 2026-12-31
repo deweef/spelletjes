@@ -1,5 +1,6 @@
 // Familie-quiz (oudejaarsavond): deel 7. Mix van de leukste vragen uit vragen.js en nieuwe emoji-puzzels (e = de emoji's, kop = soort).
 // Ronde 1: goed +1. Ronde 2: +2 of -2. Ronde 3: +3 of -3. Niets invullen = 0. Pagina: familie.html.
+const FAM_DICHT=true; // dicht: geen nieuw spel en niet meer meedoen; de eindstand van een gespeeld spel blijft te zien
 const nieuwE=(id,kop,e,v,o,u)=>({id,d:7,c:'beeld',kop,e,v,o,u});
 const STAD='Welke stad zie je hier?',NWS='Welk nieuws uit 2026 is dit?',GEZ='Welk gezegde zie je hier?',LIED='Welk liedje zie je hier?';
 const FAM_NIEUW=[
