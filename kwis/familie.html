@@ -241,7 +241,7 @@ function muziek(id){
 <script src="duo.js"></script><script src="groep.js"></script><script>
 function famStart(){
   const bezig=S.groep&&S.groep.d===7&&Date.now()<gEind(S.groep);
-  zet(`<h1>Familie<br>quiz <b>2026</b></h1><p style="margin-top:14px;font-size:19px">Drie rondes van 15 vragen over 2026, ieder op de eigen telefoon. Ronde 2 telt dubbel, ronde 3 driedubbel, en fout gokken kost punten.</p>
+  zet(`<h1>Familie<br>quiz <b>2026</b></h1><p style="margin-top:14px;font-size:19px">Drie rondes van 12 vragen over 2026, ieder op de eigen telefoon. Ronde 2 telt dubbel, ronde 3 driedubbel, en fout gokken kost punten.</p>
   <button class="hoofd" id="fam">${bezig?'Ga verder met het spel':'Nieuw spel maken'}</button><p style="margin-top:14px">Wil je meedoen? Gebruik dan de link die je kreeg.</p>`);
   $('#fam').onclick=()=>bezig?groepSpeel():groepNieuw('fam');
 }
