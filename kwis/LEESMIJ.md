@@ -59,3 +59,7 @@ Licentieteksten: https://creativecommons.org/licenses/ en https://www.nationalar
 - `solo.html` (`?naam=..` voor een groet): losse solo-versie voor wie een andere pubquiz heeft. Alle vragen meteen open, eigen geheugen (`kwis2026solo`), gebruikt dezelfde `vragen.js`. Kopie van de code in index.html, dus los aan te passen.
 - `familie.html` + `familie.js`: Familie-quiz voor oudejaarsavond (deel 7): 12, 13 en 12 vragen (`FAM_RONDES`), 25 s (volgorde 35), de helft nieuwe emoji-puzzels. Ronde 1 goed +1, ronde 2 +2/-2, ronde 3 +3/-3, niets invullen 0. Bij de laatste vraag is elk antwoord goed (`alles`).
   Op het scorebord staat het totaal + 1000 (kan onder nul komen). Quizmaster/tv = meekijken zonder punten (`gKijk`). `familie.html` is een kopie van index.html met een ander begin en `preview-familie.jpg`.
+
+## Voor de volgende keer (reacties van de spelers, oudejaarsavond 2026)
+- Het goede antwoord is te vaak het langste. Maak foute antwoorden even lang en even precies, en tel het na: het goede antwoord hoort in ongeveer 1 op de 4 vragen het langste te zijn.
+- "Binnen" (het rekenscherm vóór de stand) toont de namen op volgorde van score en verklapt zo de uitslag. Zet ze op alfabet (`toonWie` in `groep.js`), ook op het wachtscherm van het slotspel.
