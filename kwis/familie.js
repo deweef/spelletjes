@@ -27,4 +27,7 @@ nieuwE('f21','Emoji-stad','🐹 ⚫ ⚪',STAD,['Amsterdam','Hamburg','Rotterdam'
 // alles = elk antwoord is goed
 const FAM_SLOT={id:'f22',d:7,c:'beeld',kop:'Tot slot',alles:1,v:'Wat is de quizmaster vandaag vergeten mee te nemen?',o:['Panlasagne','Anja','Zijn kersttrui','Vuurwerk'],u:'Allemaal vergeten, dus alles is goed. Gelukkig nieuwjaar!'};
 const FAM_OUD=[['1A','1C','1P','1K','1r','2E'],['2A','1N','2C','4E','3D','5D'],['4B','1G','4C','5C','1L','5G']];
-const FAMILIE=[...FAM_OUD.flatMap((L,r)=>L.flatMap((id,i)=>[VRAGEN.find(v=>v.id===id),FAM_NIEUW[r][i]]).filter(Boolean)),FAM_SLOT];
+const FAM_RONDES=FAM_OUD.map((L,r)=>L.flatMap((id,i)=>[VRAGEN.find(v=>v.id===id),FAM_NIEUW[r][i]]).filter(Boolean));
+FAM_RONDES[1].splice(4,0,VRAGEN.find(v=>v.id==='1x')); // nummer 1-hits op volgorde, extra vraag in ronde 2
+FAM_RONDES[2].push(FAM_SLOT);
+const FAMILIE=FAM_RONDES.flat();

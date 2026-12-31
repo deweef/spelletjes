@@ -17,8 +17,8 @@ function gPlan(g){
     if(R.slot)R.dur=SLOT;else for(const v of L){const i=(g.min+(v.rij&&g.min<30?10:0))*1000;R.q.push({s:R.dur,in:i});R.dur+=i+VR_UIT}
     R.na=g.d!==3||r===RS.length-1?STANDT:r===2?PAUZE:RS[r+1][0].slot?35000:25000;
     t+=R.dur+REKEN+R.na;return R})}
-const gRondes=g=>{const L=vanDeel(g.d),R=Math.round(L.length/(g.d===7?12:g.d===6?3:15)),k=MIXD.indexOf(g.d);return [...Array.from({length:R},(x,r)=>L.slice(Math.round(r*L.length/R),Math.round((r+1)*L.length/R))),...(k<0?[]:[[{id:'slot'+g.d,slot:MIX[k]}]])]};
-const gTekst=g=>{const R=gRondes(g),V=R.filter(x=>!x[0].slot);return `${V.length} rondes van ${new Set(V.map(x=>x.length)).size===1?V[0].length:'ongeveer '+V[0].length} vragen, ${g.min} seconden per vraag${g.d===3?' (volgorde 30), pauze na ronde 3':''}${R.length>V.length?', en een slotspel':''}`};
+const gRondes=g=>{if(g.d===7)return FAM_RONDES;const L=vanDeel(g.d),R=Math.round(L.length/(g.d===6?3:15)),k=MIXD.indexOf(g.d);return [...Array.from({length:R},(x,r)=>L.slice(Math.round(r*L.length/R),Math.round((r+1)*L.length/R))),...(k<0?[]:[[{id:'slot'+g.d,slot:MIX[k]}]])]};
+const gTekst=g=>{const R=gRondes(g),V=R.filter(x=>!x[0].slot);return `${g.d===7?`3 rondes, samen ${V.flat().length} vragen`:`${V.length} rondes van ${new Set(V.map(x=>x.length)).size===1?V[0].length:'ongeveer '+V[0].length} vragen`}, ${g.min} seconden per vraag${g.d===3?' (volgorde 30), pauze na ronde 3':''}${R.length>V.length?', en een slotspel':''}`};
 const gEind=g=>{const L=gPlan(g).pop();return g.t0+L.s+L.dur+REKEN+STANDT};
 const gLink=g=>`${location.origin}${location.pathname}?spel=${gCode(g)}`;
 const mmss=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
@@ -99,7 +99,7 @@ function groepSpeel(kijk){
     $('#stand').innerHTML=l.map(([n,o],i)=>{if(!i||o.t<l[i-1][1].t)pl=i+1;const deze=o.k===standR+1;return`<div class="srij ${n===g.naam?'ik':''}"><span class="groot">${FAM&&standR===RS.length-1&&pl<4?['🥇','🥈','🥉'][pl-1]:pl}</span><span><b>${esc(n)}</b><span class="baan"><i style="width:${Math.max(0,o.t/top*100)}%"></i></span><small>${deze?(standR?(o.t<o.v?'':'+')+(o.t-o.v)+(RS[standR][0].slot?' in het slotspel':' deze ronde'):''):'deze ronde (nog) niet binnen'}</small></span><span class="groot">${o.t}</span></div>`}).join('')+(BORD?'':'<p>Het scorebord is even niet bereikbaar. Ik blijf het proberen.</p>')};
 
   const punten=(v,x)=>{ // x = antwoord
-    if(FAM){const w=plek().r+1;return v.alles||x===goedVan(v)?w:w>1?-w:0}
+    if(FAM){const w=plek().r+1;return v.alles||(v.rij?x.every((o,p)=>o===p):x===goedVan(v))?w:w>1?-w:0}
     if(v.g!==undefined){const f=Math.abs(x-v.g)/v.g;return f<=.1?10:f<=.25?7:f<=.5?4:0}
     if(v.rij){const n=x.filter((o,p)=>o===p).length;return n===v.rij.length?10:n*2}
     return x===goedVan(v)?10:0};
@@ -119,8 +119,8 @@ function groepSpeel(kijk){
       const lees=()=>{const x=leesGetal($('#getal').value);zetAntw(v,x);na(x===null?'Vul een getal in, bijvoorbeeld 1500.':'Genoteerd: '+getalNL(x)+'. Aanpassen mag tot de tijd om is.')};
       $('#getal').oninput=lees;$('#gok').onsubmit=e=>{e.preventDefault();$('#getal').blur()};return}
     if(v.rij){const vol=oud?oud.x.map(x=>o.indexOf(x)):[];op.innerHTML=o.map(x=>`<button class="opt"><span class="nr"></span><span>${esc(v.rij[x][1])}</span></button>`).join('');const kn=[...op.children];
-      const zien=()=>{kn.forEach((b,j)=>{const q=vol.indexOf(j);b.classList.toggle('gekozen',q>=0);b.querySelector('.nr').textContent=q>=0?q+1:''});na(vol.length===kn.length?'Genoteerd. Aanpassen mag tot de tijd om is.':'Tik aan in de goede volgorde, het eerste eerst.')};
-      kn.forEach((b,j)=>b.onclick=()=>{const q=vol.indexOf(j);q>=0?vol.splice(q,1):vol.push(j);zetAntw(v,vol.length===kn.length?vol.map(y=>o[y]):null);zien()});zien();return}
+      const zien=()=>{kn.forEach((b,j)=>{const q=vol.indexOf(j);b.classList.toggle('gekozen',q>=0);b.querySelector('.nr').textContent=q>=0?q+1:''});na(vol.length===kn.length?'Genoteerd. Aanpassen mag tot de tijd om is.'+(FAM&&r?' Toch niet gokken? Tik er eentje weg.':''):'Tik aan in de goede volgorde, het eerste eerst.')};
+      kn.forEach((b,j)=>b.onclick=()=>{if(kijk)return;const q=vol.indexOf(j);q>=0?vol.splice(q,1):vol.push(j);zetAntw(v,vol.length===kn.length?vol.map(y=>o[y]):null);zien()});zien();return}
     op.innerHTML=o.map(x=>`<button class="opt"><span>${esc(x)}</span></button>`).join('');const kn=[...op.children];
     const zien=x=>{kn.forEach((b,j)=>{b.classList.toggle('gekozen',o[j]===x);b.setAttribute('aria-pressed',o[j]===x)});na(x===null?'Niets ingevuld, dus 0 punten.':'Genoteerd. Wisselen mag tot de tijd om is.'+(FAM&&r?' Toch niet gokken? Tik nog een keer.':''))};
     kn.forEach((b,j)=>b.onclick=()=>{if(kijk)return;if(FAM&&r&&g.a[v.id]&&g.a[v.id].x===o[j]){zetAntw(v,null);zien(null);return}zetAntw(v,o[j]);zien(o[j])});if(oud)zien(oud.x);
@@ -132,7 +132,7 @@ function groepSpeel(kijk){
     if(v.g!==undefined)op.innerHTML=`<div class="antgetal groot">${getalNL(v.g)}${v.eh?' '+esc(v.eh):''}</div>${A?`<p>Jij zei ${getalNL(A.x)}. Binnen 10% is 10 punten, binnen 25% 7, binnen 50% 4.</p>`:''}`;
     else if(v.rij)op.innerHTML=v.rij.map((y,q)=>`<div class="opt ${A&&A.x[q]===q?'goed':''}"><span class="nr">${q+1}</span><span>${esc(y[1])} <b>(${MND[y[0]-1]})</b></span></div>`).join('');
     else [...op.children].forEach((b,j)=>{const ja=v.alles||o[j]===goedVan(v);b.disabled=true;b.classList.remove('gekozen');b.classList.add(ja?'goed':'fout');b.classList.toggle('gekozen',!!A&&A.x===o[j]&&!ja)});
-    $('#na').innerHTML=`<div class="uitleg"><strong>${kijk?v.alles?'Alles is goed!':'Het goede antwoord: '+esc(goedVan(v)):FAM&&A?(pt>0?`Goed! +${pt}`:`Helaas${pt?', −'+-pt:''}`):FAM?'Niets ingevuld, 0 punten':!A?'Tijd om, geen antwoord':A.snel?`Goed en snel: ${pt} punten!`:pt===10?'Goed, 10 punten!':pt?'Bijna, '+pt+' punten':'Helaas'}</strong><p>${esc(v.u||'')}</p></div>`;
+    $('#na').innerHTML=`<div class="uitleg"><strong>${kijk?v.alles?'Alles is goed!':v.rij?'De goede volgorde':'Het goede antwoord: '+esc(goedVan(v)):FAM&&A?(pt>0?`Goed! +${pt}`:`Helaas${pt?', −'+-pt:''}`):FAM?'Niets ingevuld, 0 punten':!A?'Tijd om, geen antwoord':A.snel?`Goed en snel: ${pt} punten!`:pt===10?'Goed, 10 punten!':pt?'Bijna, '+pt+' punten':'Helaas'}</strong><p>${esc(v.u||'')}</p></div>`;
     $('#na').scrollIntoView({block:'nearest'});
   };
   const slotspel=(r,v)=>{
