@@ -56,6 +56,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 .srij{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;background:var(--fles2);border-radius:10px;padding:10px 14px;margin-bottom:8px}.srij .groot{font-size:34px;font-variant-numeric:tabular-nums}.srij b{font-size:19px;overflow-wrap:anywhere}.srij small{font-size:14px;opacity:.9}.srij .baan{display:block;background:#0004;margin:4px 0}.srij.ik{background:var(--papier);color:var(--inkt)}.srij.ik .baan{background:var(--lijn)}#wie .punt{margin:3px}
 .navr .groot{padding-left:0;padding-right:0;min-width:0}
 .deel.dicht{opacity:.55}
+.emoji{font-size:clamp(52px,17vw,84px);line-height:1.25;text-align:center;margin:10px 0}
 .ikveld{width:100%;background:var(--papier);color:var(--inkt);border:0;border-radius:10px;padding:12px 14px;font-weight:700;font-size:20px}.hoofd.uit{opacity:.45}.hoofd.dof{background:var(--fles2)}.hoofd:disabled{opacity:.6}.navr .groot{font-size:36px}
 .blokjes{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.blokjes button{background:#fff;border:2px solid var(--lijn);border-radius:4px;padding:10px 12px;min-height:46px;font:700 17px/1.2 Georgia,"Times New Roman",serif}.blokjes .gekozen{background:var(--inkt);color:var(--papier);border-color:var(--inkt)}
 .gevkop{font:700 18px/1.25 Georgia,"Times New Roman",serif;border-left:5px solid var(--lijn);padding-left:10px}.gevkop.ja{border-color:#2f7d46}#hint{min-height:24px;font-weight:600}
@@ -82,7 +83,7 @@ const CAT={nep:'Echt of verzonnen?',haags:'Haags gedoe',muziek:'Draai \'m, Merel
 // Een deel gaat alleen open als Marcel het zegt: zet het nummer dan in OPEN. Alleen een drempel: de vragen staan openbaar in vragen.js.
 const DELEN=[1,2,3], OPEN=[1,2,3];
 let HERHAAL=true; // de herhaalspelletjes: open van Marcel (gebruiken alleen gespeelde delen)
-const isOpen=n=>n===6||OPEN.includes(n);
+const isOpen=n=>n>5||OPEN.includes(n);
 const gespeeld=n=>isOpen(n)&&vanDeel(n).filter(v=>S.antw[v.id]).length>=vanDeel(n).length*.6;
 const jaarOpen=()=>gespeeld(3)||(isOpen(3)&&(S.spellen||[]).some(c=>{const g=gLees(c);return g&&g.d===3&&Date.now()>=gEind(g)-STANDT}));
 const genVragen=()=>VRAGEN.filter(v=>S.antw[v.id]&&!v.rij&&!v.sp&&v.g===undefined);
@@ -96,7 +97,7 @@ const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const naam=i=>esc((S.namen[i]||'').trim()||'Speler '+(i+1));
 const leesGetal=t=>{t=t.replace(/\s/g,'').replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.');return/^\d+(\.\d+)?$/.test(t)?+t:null};
 const hussel=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-const vanDeel=n=>n===6?PROEF:VRAGEN.filter(v=>v.d===n);
+const vanDeel=n=>n===7?FAMILIE:n===6?PROEF:VRAGEN.filter(v=>v.d===n);
 const foute=()=>VRAGEN.filter(v=>{const a=S.antw[v.id];return v.g===undefined&&a&&(a[0]===false||a[1]===false)});
 let R=null, klok=null, ctl=null, api=null;
 
@@ -235,4 +236,5 @@ function muziek(id){
     const s=document.createElement('script');s.id='spjs';s.src='https://open.spotify.com/embed/iframe-api/v1';s.async=true;
     s.onerror=()=>{s.remove();if($('#afdek'))$('#afdek').textContent='Geen muziek (geen internet?). Gok maar!'};document.body.appendChild(s)}
 }
-</script><script src="duo.js"></script><script src="groep.js"></script><script>begin()</script></body></html>
+</script><script src="familie.js"></script>
+<script src="duo.js"></script><script src="groep.js"></script><script>begin()</script></body></html>

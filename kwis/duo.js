@@ -67,7 +67,7 @@ function duoSpeel(){
 // Begin van de pagina, na alle scripts. ?spel=.. = uitnodiging (groep.js), ?vrienden = zonder vaste namen.
 function begin(){
   // Telefoon van één persoon die onder een andere naam meedeed (Oldies, daarna Fleur): antwoorden alsnog bewaren
-  const h=S.groep;if(h&&h.gast&&h.d!==6&&!(S.namen[1]||'').trim()){h.gast=false;h.me=0;S.namen=[h.naam,''];
+  const h=S.groep;if(h&&h.gast&&h.d<6&&!(S.namen[1]||'').trim()){h.gast=false;h.me=0;S.namen=[h.naam,''];
     if(Date.now()>=gEind(h)-STANDT)vanDeel(h.d).forEach(v=>{if(!S.antw[v.id])S.antw[v.id]=[!!h.a[v.id]&&h.a[v.id].pt>=10,null]});S.deel[h.d]=S.deel[h.d]||{p:[0,0]}}
   gBewaar(S.groep);
   const q=new URLSearchParams(location.search),g=gLees(q.get('spel'));

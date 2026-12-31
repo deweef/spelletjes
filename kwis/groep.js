@@ -5,9 +5,9 @@
 const BORD_URL='https://script.google.com/macros/s/AKfycbzo6b4TQRiL2j1ZhEtBa6xpbNcBxmL7IIIB6e1FdYWnswDIxJ1MphWAlAjm12aK_J9U/exec';
 const MIN=60000, REKEN=15000, STANDT=45000, VR_UIT=8000, SNEL=10000, BONUS=3, SLOT=90000;
 const getalNL=x=>x.toLocaleString('nl-NL',{maximumFractionDigits:2});
-const gNaam=g=>g.d===6?'Proefronde voetbal':'Deel '+g.d;
+const gNaam=g=>g.d===7?'Familie-quiz':g.d===6?'Proefronde voetbal':'Deel '+g.d;
 const gCode=g=>`${g.d}.${(g.t0/MIN).toString(36)}.${g.min}`;
-const gLees=c=>{const m=/^([1-46])\.([0-9a-z]{4,7})\.(20|30)$/.exec(c||'');return m&&{d:+m[1],t0:parseInt(m[2],36)*MIN,min:+m[3]}};
+const gLees=c=>{const m=/^([1-467])\.([0-9a-z]{4,7})\.(20|25|30)$/.exec(c||'');return m&&{d:+m[1],t0:parseInt(m[2],36)*MIN,min:+m[3]}};
 // Tijdplan: per ronde de start (s), de vragen (s = start, in = antwoordtijd), de duur en hoelang de tussenstand erna duurt.
 // g.min = seconden per vraag; volgordevragen krijgen er 10 bij. Finale (deel 3): korte tussenstanden en pauze na ronde 3.
 const PAUZE=150000;
@@ -30,43 +30,47 @@ async function bord(q=''){
 }
 const gSleutel=(g,r)=>`kwis_${g.d}_${g.t0/MIN}_r${r}`;
 const gLijst=(g,r)=>(BORD&&BORD[gSleutel(g,r)+'_kwis'])||[];
-async function gDelen(g,knop){const tekst=`Kwistraining, ${gNaam(g).toLowerCase()}. We beginnen om ${klokTijd(g.t0)}. Doe mee: ${gLink(g)}`;
+async function gDelen(g,knop){const tekst=`${g.d===7?'Familie-quiz 2026':'Kwistraining, '+gNaam(g).toLowerCase()}. We beginnen om ${klokTijd(g.t0)}. Doe mee: ${gLink(g)}`;
   try{if(navigator.share)await navigator.share({text:tekst});else{await navigator.clipboard.writeText(tekst);knop.textContent='Gekopieerd, plak hem in de app'}}catch(e){}}
 
 function groepNieuw(proef){
+  const fam=proef==='fam';
   if(S.groep&&Date.now()<gEind(S.groep))return groepSpeel();
-  let ik=S.ikNaam||'',d=proef?6:DELEN.find(x=>isOpen(x)&&vanDeel(x).some(v=>!S.antw[v.id]))||1,min=20,t0=Math.ceil((Date.now()+3*MIN)/MIN)*MIN;
+  let ik=S.ikNaam||'',d=fam?7:proef?6:DELEN.find(x=>isOpen(x)&&vanDeel(x).some(v=>!S.antw[v.id]))||1,min=fam?25:20,t0=Math.ceil((Date.now()+3*MIN)/MIN)*MIN;
   const teken=()=>{const y=scrollY,g={d,t0,min};
-    zet(`<div class="kop"><button class="terug" id="stop" aria-label="Terug naar het beginscherm">‹</button></div><h1 style="font-size:46px">${proef?'Proefronde voetbal':'Samen, waar je ook bent'}</h1>
+    zet(`<div class="kop"><button class="terug" id="stop" aria-label="Terug naar het beginscherm">‹</button></div><h1 style="font-size:46px">${fam?'Familie-quiz 2026':proef?'Proefronde voetbal':'Samen, waar je ook bent'}</h1>
     <p style="margin-top:12px">Eén iemand maakt het spel en stuurt de link naar de rest. Daarna gaat alles vanzelf op de klok, met na elke ronde de tussenstand.</p>
     <h2>Jouw naam</h2><input id="ik" class="ikveld" maxlength="14" autocomplete="off" placeholder="Typ je naam" aria-label="Jouw naam">
     ${proef?'':`<h2>Welk deel?</h2><div class="navr">${DELEN.map(x=>`<button class="hoofd groot ${x===d?'':'dof'}" data-n="${x}" aria-pressed="${x===d}" ${isOpen(x)?'':'disabled'}>${isOpen(x)?x:'🔒'}</button>`).join('')}</div>`}
     <p style="margin-top:8px">${gTekst(g)}. Klaar om ${klokTijd(gEind(g)-STANDT)}.</p>
     <h2>Start om ${klokTijd(t0)}</h2><div class="navr"><button class="hoofd dof" data-t="-1">1 min eerder</button><button class="hoofd dof" data-t="1">1 min later</button><button class="hoofd dof" data-t="10">10 min later</button></div>
-    <p id="mis" role="alert" style="margin:10px 0 0"></p><button class="hoofd" id="go">Maak het spel</button>`);
+    <p id="mis" role="alert" style="margin:10px 0 0"></p><button class="hoofd" id="go">${fam?'Maak het spel en speel mee':'Maak het spel'}</button>${fam?'<button class="hoofd dof" id="qm">Maak het spel, ik ben quizmaster</button><p style="margin-top:10px">Als quizmaster zie je alle vragen en de stand, maar speel je niet mee. Ook handig voor op de tv.</p>':''}`);
     scrollTo(0,y);$('#stop').onclick=start;$('#ik').value=ik;$('#ik').oninput=e=>ik=e.target.value;
     app.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{d=+b.dataset.n;teken()});
     app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const n=t0+b.dataset.t*MIN;if(n>Date.now()+20000)t0=n;teken()});
+    if(fam)$('#qm').onclick=()=>gKijk({d,t0:Math.max(t0,Math.ceil((Date.now()+20000)/MIN)*MIN),min});
     $('#go').onclick=()=>{if(!nette(ik)){$('#mis').textContent='Typ eerst je naam.';$('#ik').focus();return}
       if(t0<Date.now()+20000){t0=Math.ceil((Date.now()+2*MIN)/MIN)*MIN;teken();$('#mis').textContent='Die tijd was voorbij. Dit is de nieuwe starttijd.';return}
       groepMee({d,t0,min},nette(ik))}};
   teken();
 }
 function groepMee(g,ik){
-  const wie=wieBenIk(ik);if(g.d===6)wie.gast=true;S.ikNaam=ik;gBewaar(S.groep);S.groep={...g,naam:ik,...wie,a:{},verz:{}};bewaar();gBewaar(S.groep);groepSpeel();
+  const wie=g.d===7?{me:0,gast:true}:wieBenIk(ik);if(g.d===6)wie.gast=true;S.ikNaam=ik;gBewaar(S.groep);S.groep={...g,naam:ik,...wie,a:{},verz:{}};bewaar();gBewaar(S.groep);groepSpeel();
 }
+const gKijk=g=>{gBewaar(S.groep);S.groep={...g,naam:'',kijk:true,gast:true,a:{},verz:{}};bewaar();groepSpeel()}; // quizmaster of tv
 function groepLink(g){
   if(S.groep&&gCode(S.groep)===gCode(g))return groepSpeel();
   if(!isOpen(g.d,g.t0))return start();
   if(Date.now()>=gEind(g)-STANDT)return groepSpeel({...g,kijk:true,naam:'',a:{},verz:{}});
-  zet(`<div class="kop"><a class="terug" href="./" aria-label="Naar het beginscherm">‹</a></div><h1 style="font-size:46px">Kwistraining 2026</h1><p style="margin-top:12px;font-size:19px">Je bent uitgenodigd voor: ${gNaam(g).toLowerCase()}. ${Date.now()<g.t0?'We beginnen om '+klokTijd(g.t0)+'.':'Ze zijn al begonnen, maar je kunt nog instappen.'}</p><p>${gTekst(g)}. Na elke ronde zie je de tussenstand en gaat het vanzelf verder.</p>
-  <h2>Jouw naam</h2><input id="ik" class="ikveld" maxlength="14" autocomplete="off" placeholder="Typ je naam" aria-label="Jouw naam"><p id="mis" role="alert" style="margin:10px 0 0"></p><button class="hoofd" id="go">Doe mee</button>`);
+  zet(`<div class="kop"><a class="terug" href="./" aria-label="Naar het beginscherm">‹</a></div><h1 style="font-size:46px">${g.d===7?'Familie-quiz 2026':'Kwistraining 2026'}</h1><p style="margin-top:12px;font-size:19px">Je bent uitgenodigd voor: ${gNaam(g).toLowerCase()}. ${Date.now()<g.t0?'We beginnen om '+klokTijd(g.t0)+'.':'Ze zijn al begonnen, maar je kunt nog instappen.'}</p><p>${gTekst(g)}. Na elke ronde zie je de tussenstand en gaat het vanzelf verder.</p>
+  <h2>Jouw naam</h2><input id="ik" class="ikveld" maxlength="14" autocomplete="off" placeholder="Typ je naam" aria-label="Jouw naam"><p id="mis" role="alert" style="margin:10px 0 0"></p><button class="hoofd" id="go">Doe mee</button>${g.d===7?'<button class="stil" id="qm">Alleen meekijken (quizmaster of tv)</button>':''}`);
+  if($('#qm'))$('#qm').onclick=()=>gKijk(g);
   $('#ik').value=S.ikNaam||'';
   $('#go').onclick=()=>{const n=nette($('#ik').value);if(!n){$('#mis').textContent='Typ eerst je naam.';$('#ik').focus();return}groepMee(g,n)};
 }
 
 function groepSpeel(kijk){
-  const g=kijk||S.groep,P=gPlan(g),RS=P.map(p=>p.L),slaOp=()=>{if(!kijk)bewaar()};let fase='',bezig=false,laatst=0;
+  const g=kijk||S.groep;kijk=kijk||g.kijk;const FAM=g.d===7,OFF=FAM?1000:1,P=gPlan(g),RS=P.map(p=>p.L),slaOp=()=>{if(!kijk)bewaar()};let fase='',bezig=false,laatst=0;
   try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(w=>wakker=w).catch(()=>{})}catch(e){}
   const plek=()=>{const d=Date.now()-g.t0;let r=-1;while(r<P.length-1&&d>=P[r+1].s)r++;if(r<0)return{d,r,x:0,k:0,y:0};
     const x=d-P[r].s,q=P[r].q;let k=0;while(k<q.length-1&&x>=q[k+1].s)k++;return{d,r,x,k,y:q.length?x-q[k].s:0}};
@@ -77,7 +81,7 @@ function groepSpeel(kijk){
   // Insturen (blijft proberen tot het op het bord staat) en ophalen, hooguit één verzoek tegelijk
   const net=async(r,elke)=>{
     if(bezig||Date.now()-laatst<elke)return;bezig=true;laatst=Date.now();
-    const moet=!kijk&&r>=0&&!g.verz[r],w=(r?totaal(r-1):0)+1;
+    const moet=!kijk&&r>=0&&!g.verz[r],w=(r?totaal(r-1):0)+OFF; // de familie-quiz kan onder nul komen
     const ok=await bord(moet?`?actie=opslaan&naam=${encodeURIComponent(g.naam)}&onderdeel=${gSleutel(g,r)}&modus=kwis&score=${w}`:'');
     if(moet&&ok&&gLijst(g,r).some(x=>x.naam===g.naam||gLijst(g,r).length>=10)){g.verz[r]=1;slaOp()}
     bezig=false;if($('#wie'))toonWie();if($('#stand'))toonStand();
@@ -86,27 +90,28 @@ function groepSpeel(kijk){
   let wieR=0;
   const toonWie=()=>{const l=gLijst(g,wieR);$('#wie').innerHTML=l.length?l.map(x=>`<span class="punt ${x.naam===g.naam?'':'b'}">${esc(x.naam)}</span>`).join(' '):BORD?'Nog niemand':'Even kijken…'};
   let standR=0;
-  const standen=q=>{const m={};for(let k=0;k<=q+1;k++)for(const x of gLijst(g,k)){const o=m[x.naam]||(m[x.naam]={t:0,v:0,k:-1});o.v=o.k<0?0:o.t;o.t=x.score-1;o.k=k}
+  const standen=q=>{const m={};for(let k=0;k<=q+1;k++)for(const x of gLijst(g,k)){const o=m[x.naam]||(m[x.naam]={t:0,v:0,k:-1});o.v=o.k<0?0:o.t;o.t=x.score-OFF;o.k=k}
     if(!kijk&&!(m[g.naam]&&m[g.naam].k===q+1))m[g.naam]={t:totaal(q),v:q?totaal(q-1):0,k:q+1};return m};
   // Inhalen in het slotspel: driekwart van je achterstand op de koploper, verdeeld over de vier koppen (hooguit 60 per kop)
   const perKop=r=>{const m=standen(r-1);return Math.min(60,10+Math.round((Math.max(...Object.values(m).map(o=>o.t))-totaal(r-1))*.75/4))};
   const toonStand=()=>{const m=standen(standR);
     const l=Object.entries(m).sort((a,b)=>b[1].t-a[1].t),top=Math.max(1,...l.map(x=>x[1].t));let pl=0;
-    $('#stand').innerHTML=l.map(([n,o],i)=>{if(!i||o.t<l[i-1][1].t)pl=i+1;const deze=o.k===standR+1;return`<div class="srij ${n===g.naam?'ik':''}"><span class="groot">${pl}</span><span><b>${esc(n)}</b><span class="baan"><i style="width:${o.t/top*100}%"></i></span><small>${deze?(standR?'+'+(o.t-o.v)+(RS[standR][0].slot?' in het slotspel':' deze ronde'):''):'deze ronde (nog) niet binnen'}</small></span><span class="groot">${o.t}</span></div>`}).join('')+(BORD?'':'<p>Het scorebord is even niet bereikbaar. Ik blijf het proberen.</p>')};
+    $('#stand').innerHTML=l.map(([n,o],i)=>{if(!i||o.t<l[i-1][1].t)pl=i+1;const deze=o.k===standR+1;return`<div class="srij ${n===g.naam?'ik':''}"><span class="groot">${FAM&&standR===RS.length-1&&pl<4?['🥇','🥈','🥉'][pl-1]:pl}</span><span><b>${esc(n)}</b><span class="baan"><i style="width:${Math.max(0,o.t/top*100)}%"></i></span><small>${deze?(standR?(o.t<o.v?'':'+')+(o.t-o.v)+(RS[standR][0].slot?' in het slotspel':' deze ronde'):''):'deze ronde (nog) niet binnen'}</small></span><span class="groot">${o.t}</span></div>`}).join('')+(BORD?'':'<p>Het scorebord is even niet bereikbaar. Ik blijf het proberen.</p>')};
 
   const punten=(v,x)=>{ // x = antwoord
+    if(FAM){const w=plek().r+1;return x===goedVan(v)?w:w>1?-w:0}
     if(v.g!==undefined){const f=Math.abs(x-v.g)/v.g;return f<=.1?10:f<=.25?7:f<=.5?4:0}
     if(v.rij){const n=x.filter((o,p)=>o===p).length;return n===v.rij.length?10:n*2}
     return x===goedVan(v)?10:0};
   const goedVan=v=>v.nep!==undefined?(v.nep?'Verzonnen':'Echt gebeurd'):v.o&&v.o[0];
   // Eén vraag tegelijk voor iedereen: VR_IN om te antwoorden (wisselen mag), daarna VR_UIT het antwoord.
   let orde={},opScherm='';
-  const zetAntw=(v,x)=>{if(x===null)delete g.a[v.id];else{const w=g.a[v.id];if(w&&String(w.x)===String(x))return;const pt=punten(v,x),snel=pt===10&&plek().y<=SNEL;g.a[v.id]={x,pt:pt+(snel?BONUS:0),snel}}slaOp()};
+  const zetAntw=(v,x)=>{if(kijk)return;if(x===null)delete g.a[v.id];else{const w=g.a[v.id];if(w&&String(w.x)===String(x))return;const pt=punten(v,x),snel=pt===10&&plek().y<=SNEL;g.a[v.id]={x,pt:pt+(snel?BONUS:0),snel}}slaOp()};
   const tel=(v,ok)=>{if(g.gast||S.antw[v.id])return;S.antw[v.id]=g.me?[null,ok]:[ok,null];S.deel[g.d]=S.deel[g.d]||{p:[0,0]};slaOp()};
   const vraagG=(r,k)=>{
     const L=RS[r],v=L[k],oud=g.a[v.id];opScherm=v.id;
     const o=orde[v.id]=v.g!==undefined?[]:v.rij?hussel(v.rij.map((x,q)=>q)):v.nep!==undefined?['Echt gebeurd','Verzonnen']:hussel(v.o);
-    teken(kop(`Ronde ${r+1}, ${k+1} van ${L.length}`)+`<div class="klok"><i style="width:100%"></i></div><div class="kaart"><div class="soort" style="display:flex;justify-content:space-between;gap:10px"><span>${CAT[v.c]}</span><span id="snel">⚡ snel: +${BONUS}</span></div><div class="vraag ${v.nep!==undefined?'kop-nep':''}">${esc(v.v)}</div>${v.foto?`<img src="foto/${v.foto}.jpg" alt="Foto bij de vraag" style="max-height:28vh">`:''}${v.sp?'<div id="muziek"><div id="speler"></div><div id="afdek">Tik rechts op ▶ voor de muziek</div></div>':''}<div id="opties" class="${v.rij?'rij':''}"></div><div id="na" role="status"></div></div>`);
+    teken(kop(`Ronde ${r+1}, ${k+1} van ${L.length}`)+`<div class="klok"><i style="width:100%"></i></div><div class="kaart"><div class="soort" style="display:flex;justify-content:space-between;gap:10px"><span>${CAT[v.c]||v.kop}</span>${FAM?`<span>${r?`goed +${r+1}, fout −${r+1}`:'goed +1'}</span>`:`<span id="snel">⚡ snel: +${BONUS}</span>`}</div>${v.e?`<div class="emoji">${v.e}</div>`:''}<div class="vraag ${v.nep!==undefined?'kop-nep':''}">${esc(v.v)}</div>${v.foto?`<img src="foto/${v.foto}.jpg" alt="Foto bij de vraag" style="max-height:28vh">`:''}${v.sp?'<div id="muziek"><div id="speler"></div><div id="afdek">Tik rechts op ▶ voor de muziek</div></div>':''}<div id="opties" class="${v.rij?'rij':''}"></div><div id="na" role="status"></div></div>`);
     if(v.sp)muziek(v.sp);const op=$('#opties'),na=t=>$('#na').innerHTML=`<p>${t}</p>`;
     if(v.g!==undefined){
       op.innerHTML=`<form id="gok"><label>Jouw schatting${v.eh?' ('+esc(v.eh)+')':''}<input id="getal" inputmode="decimal" autocomplete="off"></label></form>`;
@@ -117,8 +122,8 @@ function groepSpeel(kijk){
       const zien=()=>{kn.forEach((b,j)=>{const q=vol.indexOf(j);b.classList.toggle('gekozen',q>=0);b.querySelector('.nr').textContent=q>=0?q+1:''});na(vol.length===kn.length?'Genoteerd. Aanpassen mag tot de tijd om is.':'Tik aan in de goede volgorde, het eerste eerst.')};
       kn.forEach((b,j)=>b.onclick=()=>{const q=vol.indexOf(j);q>=0?vol.splice(q,1):vol.push(j);zetAntw(v,vol.length===kn.length?vol.map(y=>o[y]):null);zien()});zien();return}
     op.innerHTML=o.map(x=>`<button class="opt"><span>${esc(x)}</span></button>`).join('');const kn=[...op.children];
-    const zien=x=>{kn.forEach((b,j)=>{b.classList.toggle('gekozen',o[j]===x);b.setAttribute('aria-pressed',o[j]===x)});na('Genoteerd. Wisselen mag tot de tijd om is.')};
-    kn.forEach((b,j)=>b.onclick=()=>{zetAntw(v,o[j]);zien(o[j])});if(oud)zien(oud.x);
+    const zien=x=>{kn.forEach((b,j)=>{b.classList.toggle('gekozen',o[j]===x);b.setAttribute('aria-pressed',o[j]===x)});na(x===null?'Niets ingevuld, dus 0 punten.':'Genoteerd. Wisselen mag tot de tijd om is.'+(FAM&&r?' Toch niet gokken? Tik nog een keer.':''))};
+    kn.forEach((b,j)=>b.onclick=()=>{if(kijk)return;if(FAM&&r&&g.a[v.id]&&g.a[v.id].x===o[j]){zetAntw(v,null);zien(null);return}zetAntw(v,o[j]);zien(o[j])});if(oud)zien(oud.x);
   };
   const onthul=(r,k)=>{
     const v=RS[r][k];if(opScherm!==v.id||!$('#opties'))vraagG(r,k);
@@ -127,7 +132,7 @@ function groepSpeel(kijk){
     if(v.g!==undefined)op.innerHTML=`<div class="antgetal groot">${getalNL(v.g)}${v.eh?' '+esc(v.eh):''}</div>${A?`<p>Jij zei ${getalNL(A.x)}. Binnen 10% is 10 punten, binnen 25% 7, binnen 50% 4.</p>`:''}`;
     else if(v.rij)op.innerHTML=v.rij.map((y,q)=>`<div class="opt ${A&&A.x[q]===q?'goed':''}"><span class="nr">${q+1}</span><span>${esc(y[1])} <b>(${MND[y[0]-1]})</b></span></div>`).join('');
     else [...op.children].forEach((b,j)=>{const ja=o[j]===goedVan(v);b.disabled=true;b.classList.remove('gekozen');b.classList.add(ja?'goed':'fout');b.classList.toggle('gekozen',!!A&&A.x===o[j]&&!ja)});
-    $('#na').innerHTML=`<div class="uitleg"><strong>${!A?'Tijd om, geen antwoord':A.snel?`Goed en snel: ${pt} punten!`:pt===10?'Goed, 10 punten!':pt?'Bijna, '+pt+' punten':'Helaas'}</strong><p>${esc(v.u||'')}</p></div>`;
+    $('#na').innerHTML=`<div class="uitleg"><strong>${kijk?'Het goede antwoord: '+esc(goedVan(v)):FAM&&A?(pt>0?`Goed! +${pt}`:`Helaas${pt?', −'+-pt:''}`):FAM?'Niets ingevuld, 0 punten':!A?'Tijd om, geen antwoord':A.snel?`Goed en snel: ${pt} punten!`:pt===10?'Goed, 10 punten!':pt?'Bijna, '+pt+' punten':'Helaas'}</strong><p>${esc(v.u||'')}</p></div>`;
     $('#na').scrollIntoView({block:'nearest'});
   };
   const slotspel=(r,v)=>{
@@ -147,7 +152,7 @@ function groepSpeel(kijk){
     const slot=r>=0&&P[r].slot,VR_IN=r>=0&&!slot?P[r].q[vk].in:0,VR=VR_IN+VR_UIT;if(f[0]==='v'&&!slot)f+=(y<VR_IN?'?':'!')+vk;
     const nieuw=f!==fase;fase=f;const tijd=t=>{if($('#tijd'))$('#tijd').textContent=mmss(t);if($('#af'))$('#af').textContent=mmss(t)};
     if(f==='lobby'){
-      if(nieuw){wieR=0;teken(kop(gNaam(g))+`<div class="kaart" style="text-align:center"><div class="vraag">We beginnen om ${klokTijd(g.t0)}</div><div class="groot" id="af" style="font-size:90px;color:var(--rood)"></div><p>Wie doen er mee?</p><p id="wie" aria-live="polite">Even kijken…</p><button class="hoofd" id="deel">Stuur de link naar de rest</button></div><p style="margin-top:14px">${gTekst(g)}. Goed is 10 punten, en binnen 10 seconden goed ${10+BONUS}. Zit je naast elkaar? Dan niet voorzeggen!</p>`);$('#deel').onclick=e=>gDelen(g,e.target)}
+      if(nieuw){wieR=0;teken(kop(gNaam(g))+`<div class="kaart" style="text-align:center"><div class="vraag">We beginnen om ${klokTijd(g.t0)}</div><div class="groot" id="af" style="font-size:90px;color:var(--rood)"></div><p>Wie doen er mee?</p><p id="wie" aria-live="polite">Even kijken…</p><button class="hoofd" id="deel">Stuur de link naar de rest</button></div><p style="margin-top:14px">${gTekst(g)}. ${FAM?'Ronde 1: goed is 1 punt. Ronde 2: 2 erbij of 2 eraf. Ronde 3: 3 erbij of 3 eraf. Niets invullen is 0.':`Goed is 10 punten, en binnen 10 seconden goed ${10+BONUS}.`} Zit je naast elkaar? Dan niet voorzeggen!</p>`);$('#deel').onclick=e=>gDelen(g,e.target)}
       tijd(-d);net(0,8000);
     }else if(f[0]==='v'){
       if(slot){if(nieuw)klaarRonde(r)?wacht(r):slotspel(r,RS[r][0]);tijd(duur(r)-x)}
@@ -159,7 +164,7 @@ function groepSpeel(kijk){
       tijd(duur(r)+REKEN-x);net(r+1,3500);
     }else{
       const eind=f==='einde',q=eind?N-1:r;
-      if(nieuw){laatst=0;standR=q;teken(kop(eind?'Eindstand':`Na ronde ${q+1}`)+`<h1 style="font-size:44px;margin-bottom:14px">${eind?'De eindstand':r===2&&g.d===3?'Pauze!':'Tussenstand'}</h1>${!eind&&r===2&&g.d===3?`<p style="margin-bottom:14px;font-size:18px">Snel een drankje halen óf naar de wc. Allebei red je bijna niet, maar de telefoon mag mee. Om ${klokTijd(g.t0+P[r+1].s)} gaan we verder.</p>`:''}<div id="stand" aria-live="polite"></div>${eind?`${!kijk&&g.d===3?`<h2>Klaar voor morgen</h2><p style="margin-bottom:10px">De ideale voorbereiding op de show. Je vindt ze ook op het beginscherm.</p><button class="knop2 op" id="ejaar"><b>Het jaar in 12 minuten</b><small>Per maand wat je moet weten</small></button>${foute().length?`<button class="knop2" id="efout"><b>Jouw foute vragen</b><small>${foute().length} om nog eens te proberen, in je eentje</small></button>`:''}`:''}<button class="hoofd" id="thuis">Naar het begin</button>`:`<p style="text-align:center;margin-top:16px;font-size:19px">${RS[q+1][0].slot?'Het slotspel':rNaam(q+1)} begint over <b id="af"></b></p>${RS[q+1][0].slot?'<p style="text-align:center">Vier krantenkoppen in stukjes, 90 seconden. Hoe verder je achterstaat, hoe meer punten per kop!</p>':''}`}`);toonStand();
+      if(nieuw){laatst=0;standR=q;teken(kop(eind?'Eindstand':`Na ronde ${q+1}`)+`<h1 style="font-size:44px;margin-bottom:14px">${eind?'De eindstand':r===2&&g.d===3?'Pauze!':'Tussenstand'}</h1>${!eind&&r===2&&g.d===3?`<p style="margin-bottom:14px;font-size:18px">Snel een drankje halen óf naar de wc. Allebei red je bijna niet, maar de telefoon mag mee. Om ${klokTijd(g.t0+P[r+1].s)} gaan we verder.</p>`:''}<div id="stand" aria-live="polite"></div>${eind?`${!kijk&&g.d===3?`<h2>Klaar voor morgen</h2><p style="margin-bottom:10px">De ideale voorbereiding op de show. Je vindt ze ook op het beginscherm.</p><button class="knop2 op" id="ejaar"><b>Het jaar in 12 minuten</b><small>Per maand wat je moet weten</small></button>${foute().length?`<button class="knop2" id="efout"><b>Jouw foute vragen</b><small>${foute().length} om nog eens te proberen, in je eentje</small></button>`:''}`:''}<button class="hoofd" id="thuis">Naar het begin</button>`:`<p style="text-align:center;margin-top:16px;font-size:19px">${RS[q+1][0].slot?'Het slotspel':rNaam(q+1)} begint over <b id="af"></b></p>${RS[q+1][0].slot?'<p style="text-align:center">Vier krantenkoppen in stukjes, 90 seconden. Hoe verder je achterstaat, hoe meer punten per kop!</p>':''}${FAM?`<p style="text-align:center;font-size:19px"><b>Nu telt alles ${q?'driedubbel':'dubbel'}: goed +${q+2}, fout −${q+2}.</b><br>Weet je het echt niet? Niets invullen kost geen punten.</p>`:''}`}`);toonStand();
         if(eind){if(!kijk){gBewaar(g);gStuur()}$('#tijd').hidden=true;$('#thuis').onclick=start;if($('#ejaar'))$('#ejaar').onclick=()=>jaar(0);if($('#efout'))$('#efout').onclick=oefenFout;try{wakker&&wakker.release()}catch(e){}}}
       if(!eind)tijd(duur(r)+REKEN+P[r].na-x);
       if(!eind||nu<gEind(g)+5*MIN||!BORD)net(q+1,eind?12000:5000);
@@ -173,7 +178,7 @@ function groepSpeel(kijk){
 // als kwis_<deel>_<startminuut>_g<0..3>, in de volgorde van CAT. S.spellen = gespeelde spellen, S.stuur = wat nog ingestuurd moet worden.
 const gTel=(d,c)=>vanDeel(d).filter(v=>v.c===c&&!v.rij);
 function gBewaar(g){
-  if(!g||g.d===6||!g.naam)return;
+  if(!g||g.d>5||!g.naam)return;
   const c=gCode(g);S.spellen=S.spellen||[];if(!S.spellen.includes(c))S.spellen.push(c);
   if(!g.stat&&Object.keys(g.a).length&&Date.now()>=gEind(g)-STANDT-REKEN){
     g.stat=1;S.stuur=S.stuur||[];const C=Object.keys(CAT);
