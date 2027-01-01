@@ -53,7 +53,7 @@ function kiesPartij(k){partij=k=='mijn'?k:+k;const akk=partij===akkSpoor;if(!akk
 // ---------- het blad ----------
 function teken(){const s=spoor(),akk=s.akk,M=D.maat,per=new Map(),vier=x=>Math.round(x*48)/48;
  for(const a of akk?[]:blad(s)){const b=vier(a[4]);if(!per.has(b))per.set(b,[]);per.get(b).push(a)}
- groepen=[...per].sort((p,q)=>p[0]-q[0]).map(([b,l])=>({b,m:l.filter(a=>!(a[8]&1)).map(a=>a[2]),l,vast:l.every(a=>a[9]&&a[9].join()==stem.join())?l.map(a=>({s:a[6],f:a[8]&1?0:a[7],x:a[8]&1})).sort((p,q)=>p.s-q.s):null})).filter(g=>g.vast||g.m.length);greep=Greep.bereken(groepen,stem,LIGGEN.includes(nummers[$('kNummer').value].naam)&&stem.length==6?.08:undefined);
+ groepen=[...per].sort((p,q)=>p[0]-q[0]).map(([b,l])=>({b,m:l.filter(a=>!(a[8]&1)).map(a=>a[2]),l,vast:l.every(a=>a[9]&&a[9].join()==stem.join())?l.map(a=>({s:a[6],f:a[8]&1?0:a[7],x:a[8]&1})).sort((p,q)=>p.s-q.s):null})).filter(g=>g.vast||g.m.length);greep=Greep.bereken(groepen,stem,LIGGEN.includes(nummers[$('kNummer').value].naam)&&stem.length==6?.06:undefined);
  strook=weergave=='strook'&&!druk;const smal=matchMedia('(max-width:760px)').matches,ns=stem.length,rij=strook?smal?26:31:ns==6?18:19,hn=strook?smal?11:13:8,Y=q=>(ns-1-q)*rij+(strook?rij>>1:9),maten=Array.from({length:aantal},()=>({h:'',sl:[]}));let mist=0,ak='';
  const zestien=new Set(groepen.filter(g=>Math.abs(g.b*4-Math.round(g.b*4))<.02&&Math.round(g.b*4)%2).map(g=>Math.floor(g.b/M+1e-6))),hoe=ns==6?$('kAanslag').value:'geen';
  groepen.forEach((g,i)=>{const r=greep[i];let aan=0;mist+=r.mist;const volg=groepen[i+1]?groepen[i+1].b:1e9,nr=Math.floor(g.b/M+1e-6);if(!maten[nr])return;
@@ -76,9 +76,10 @@ function teken(){const s=spoor(),akk=s.akk,M=D.maat,per=new Map(),vier=x=>Math.r
  let kolom=0,over=0;$('maten').innerHTML=maten.map((m,i)=>{if(over){over--;return''}
   const kop=m.stuk?`<div class="stukkop">${m.tot?`<button class="leer" data-van="${i+1}">${esc(m.stuk)}</button> <button class="oefen" data-van="${i+1}">Leer dit stuk</button>`:esc(m.stuk)}</div>`:'';if(kop)kolom=0;
   let r=0;while(maten[i+r]&&!maten[i+r].h&&!maten[i+r].t&&!(r&&maten[i+r].stuk))r++;if(r>1){over=r-1;kolom=0;return kop+`<div class="rust" data-m="${i}" data-n="${r}">Maat ${i+1} t/m ${i+r}: <span>${r} maten rust</span></div>`}
+  const naOp=gp&&gp.opmaat&&i==1;if(naOp)kolom=0; // na de opmaat een nieuwe regel, dan staan de zinnen onder elkaar
   const c=kolom++%kol;const k=m.sl.sort().join(),z=k&&eerder[k];if(k&&!z)eerder[k]=i+1;
   const sn=c==0&&!akk&&!strook?namen(14):'';
-  return kop+`<div class="maat${c==kol-1||i==aantal-1||maten[i+1].stuk||maten[i+1]&&maten[i+2]&&!maten[i+1].h&&!maten[i+2].h?' eind':''}" data-m="${i}" style="${ns==6||m.t?'':'min-height:115px'}"><span class="nr">${i+1}</span>${sn}${z&&!m.vol?`<span class="net">als ${z}</span>`:''}<div class="balk" style="height:${akk?44:ns*rij}px">${akk?lijnen.replace(/<i class="sn".*?<\/i>/g,'')+m.h:lijnen}</div>${akk?'':m.h}${hoe=='geen'?'':`<div class="aan">${m.aan||''}</div>`}${m.t?`<div class="tk">${m.t}</div>`:''}</div>`}).join('');
+  return kop+`<div class="maat${c==kol-1||gp&&gp.opmaat&&!i||i==aantal-1||maten[i+1].stuk||maten[i+1]&&maten[i+2]&&!maten[i+1].h&&!maten[i+2].h?' eind':''}" data-m="${i}" style="${naOp?'grid-column-start:1;':''}${ns==6||m.t?'':'min-height:115px'}"><span class="nr">${i+1}</span>${sn}${z&&!m.vol?`<span class="net">als ${z}</span>`:''}<div class="balk" style="height:${akk?44:ns*rij}px">${akk?lijnen.replace(/<i class="sn".*?<\/i>/g,'')+m.h:lijnen}</div>${akk?'':m.h}${hoe=='geen'?'':`<div class="aan">${m.aan||''}</div>`}${m.t?`<div class="tk">${m.t}</div>`:''}</div>`}).join('');
  // akkoordnaam en "als maat" naast het maatnummer
  $('maten').querySelectorAll('.ak').forEach(e=>{if(parseFloat(e.style.left)<8)e.style.left='26px'});
  $('maten').querySelectorAll('[data-m]').forEach(e=>e.onclick=()=>{if(leer){if(+e.dataset.m+1>=leer.van&&+e.dataset.m<leer.tot){spring(+e.dataset.m);return}leerUit()}$('sVan').value=+e.dataset.m+1;hervat=null;if(+$('sTot').value<=+e.dataset.m)$('sTot').value=aantal;lusKleur();if(speelt&&speelt.cd)cdStart(+e.dataset.m);else if(speelt)speel();else{stop();naarVan(1);lijnBij(begin())}});
@@ -145,7 +146,7 @@ $('lBalk').oninput=()=>{sleept=1;lijnTekst($('lBalk').value-1)};$('lBalk').oncha
 $('lTerug').onclick=()=>spring(maatNu()-2);
 
 // ---------- leren per stuk: eerst Thema 1, langzaam en in een lus, steeds iets sneller, dan het volgende stuk ----------
-const LEER=['.6','.7','.8','.9','1'];let leer=null; // { van, tot, naam, t: plek in LEER, af }
+const LEER=['.3','.4','.5','.6','.7','.8','.9','1'];let leer=null; // { van, tot, naam, t: plek in LEER, af }
 const stukken=()=>(gp&&gp.stukken||[]).map(([van,naam],i,l)=>({van,naam,tot:(l[i+1]||[aantal+1])[0]-1})),leerLijst=()=>stukken().filter((q,i,l)=>l.findIndex(o=>o.naam==q.naam)==i); // een stuk dat terugkomt staat er één keer in
 const leerSleutel=()=>nummers[$('kNummer').value].naam+'|'+(partij=='mijn'?'mijn':spoor().naam);
 const geleerd=zet=>{let a={};try{a=JSON.parse(localStorage.getItem('gitaartab_geleerd'))||{}}catch(e){}const k=leerSleutel(),l=a[k]||[];if(zet&&!l.includes(zet)){a[k]=[...l,zet];bewaar('gitaartab_geleerd',JSON.stringify(a))}return a[k]||[]};
@@ -157,7 +158,7 @@ function leerBalk(){document.querySelector('.speler').classList.toggle('leert',!
  $('leTerug').textContent=leer.af?'Nog een keer':'Langzamer';$('leTerug').disabled=!leer.af&&!leer.t;$('leGoed').textContent=leer.af?w?'Nu '+w.naam:'Speel het hele nummer':leer.t<LEER.length-1?'Ging goed, sneller':'Ging goed, klaar'}
 function leerSpeel(){$('sVan').value=leer.van;$('sTot').value=leer.tot;$('sLus').checked=true;$('sTempo').value=LEER[leer.t];hervat=null;lusKleur();leerBalk();leerRij();
  if($('sWat').value=='cd'||$('sWat').value=='echt'&&!haalt)$('sWat').value=echtNaam&&echtTijd?'echt':'alles';stop();naarVan();lijnBij(leer.van-1);speel()}
-function leerVan(van){const q=stukken().find(q=>q.van==van);if(!q)return;leer={...q,van:q.van-(gp.opmaat&&q.van>1?1:0),t:0,af:false};leerSpeel()}
+function leerVan(van){const q=stukken().find(q=>q.van==van);if(!q)return;leer={...q,van:q.van-(gp.opmaat&&q.van>1?1:0),t:1,af:false};leerSpeel()}
 function leerUit(){if(!leer)return;const m=leer.van-1;leer=null;stop();$('sVan').value=1;$('sTot').value=aantal;$('sLus').checked=false;$('sTempo').value='1';hervat=m;lusKleur();leerBalk();leerRij();lijnBij(m)}
 $('leStop').onclick=leerUit;$('leTerug').onclick=()=>{if(leer.af){leer.af=false;leer.t=LEER.length-1}else if(leer.t)leer.t--;leerSpeel()};
 $('leGoed').onclick=()=>{if(leer.af){const w=leerStraks();if(w){leerVan(w.van);return}leerUit();hervat=null;naarVan();speel();return}
@@ -184,6 +185,14 @@ let plekken=null,hier=null;
 const plek=m=>{if(!plekken)plekken=[...$('maten').children].filter(e=>e.dataset.m).map(e=>({e,m:+e.dataset.m,n:+e.dataset.n||1,x:e.offsetLeft,y:e.offsetTop,w:e.offsetWidth,h:e.offsetHeight,rust:e.classList.contains('rust')}));let k=null;for(const p of plekken)if(p.m<=m)k=p;else break;return k};
 // ruw = gemeten tijd, k = tijd van dit beeldje, g = [vorige waarde, vorige k]: loop gelijkmatig door en trek langzaam bij; bij een echte sprong meteen
 const glad=(ruw,k,g,snel)=>{const d=k-g[1],v=g[0]+d*snel,f=ruw-v,w=d>0&&d<.5&&Math.abs(f)<.25?v+f*Math.min(1,d*3):ruw;g[0]=w;g[1]=k;return w};
+// het blad schuift zo dat de volgende regel al in beeld staat voordat je er bent; regels die geweest zijn blijven staan zolang er plek is
+function schuifBlad(s,q,terug){const onder=document.querySelector('.speler').getBoundingClientRect().top-10,r=(strook?$('blad'):q.e).getBoundingClientRect();let d=0;
+ if(strook){if(r.top<20||r.bottom>onder)d=r.top-54}
+ else{const lus=$('sLus').checked,tot=Math.round(+$('sTot').value)||aantal,v=plekken.find(p=>p.m>q.m&&p.y>q.y+5&&!(lus&&p.m>=tot)),b=v?v.e.getBoundingClientRect().bottom:r.bottom;
+  if(r.top<20)d=r.top-60;else if(b>onder)d=Math.min(b-onder,r.top-44);if(d>0&&d<4)d=0}
+ if(d)scrollBy({top:d,behavior:terug?'instant':'smooth'})}
+// wordt de balk onderin hoger (songtekst erbij), dan het blad meteen bijschuiven
+if(window.ResizeObserver)new ResizeObserver(()=>{if(speelt&&hier&&speelt.maat>=0)schuifBlad(speelt,hier)}).observe(document.querySelector('.speler'));
 function volg(k){if(!speelt){return}k=(k||performance.now())/1000;const s=speelt;let nu=s.nu(k);if(s.lus&&nu>=s.eind&&k-s.lus<1.5&&!echt.ended){requestAnimationFrame(volg);return} // teruggesprongen, maar de speler geeft nog even de oude tijd
  if(!s.echt&&!s.cd)nu=glad(nu,k,s.gl=s.gl||[0,-9],1);
  if(s.echt){if(echt.ended||nu>=s.eind&&($('sLus').checked||!s.uit)){if($('sLus').checked){echtNaar(s.van);if(echt.paused)echt.play().catch(stop);s.lus=k;requestAnimationFrame(volg);return}else{klaar();return}}}
@@ -191,7 +200,7 @@ function volg(k){if(!speelt){return}k=(k||performance.now())/1000;const s=speelt
  if(!s.echt&&nu>=s.eind+.2){klaar();return}
  const b=telVan(s.a+Math.max(0,nu-s.t0)*s.snel),m=Math.min(aantal-1,Math.floor(b/D.maat+1e-4)),q=plek(m);
  if(q){const{e:el,n}=q;if(!wijzer){wijzer=document.createElement('i');wijzer.id='wijzer'}
-  if(m!=s.maat||q!=hier||!strook&&!wijzer.isConnected){const terug=s.maat>m||!s.gezien;s.gezien=1;s.maat=m;hier=q;lijnBij(m);if(strook)strookKlaar(m);else{wijzer.style.height=(q.rust?q.h:q.h-16)+'px';if(!wijzer.isConnected)$('maten').append(wijzer)}const r=(strook?$('blad'):el).getBoundingClientRect();if(r.top<20||r.bottom>document.querySelector('.speler').getBoundingClientRect().top-10)scrollBy({top:r.top-(strook?54:90),behavior:terug?'instant':'smooth'})}
+  if(m!=s.maat||q!=hier||!strook&&!wijzer.isConnected){const terug=s.maat>m||!s.gezien;s.gezien=1;s.maat=m;hier=q;lijnBij(m);if(strook)strookKlaar(m);else{wijzer.style.height=(q.rust?q.h:q.h-16)+'px';if(!wijzer.isConnected)$('maten').append(wijzer)}schuifBlad(s,q,terug)}
   if(s.echt&&nu<0){zet($('eStand'),`Maat 1 begint over ${Math.ceil(-nu*tpm()/echtTijd.tempo/echt.playbackRate)}`);s.tik=-1}else if(s.cd||s.echt){const t=Math.min(D.maat-1,Math.floor(b-m*D.maat+1e-3));if(t!=s.tik||m!=s.tm){s.tik=t;s.tm=m;const st=$(s.cd?'cdStand':'eStand'),oud=m==s.sm&&st.querySelector('.aan1');s.sm=m;if(oud){oud.classList.remove('aan1');st.querySelectorAll('i')[t].classList.add('aan1')}else{st._t=null;st.innerHTML=`Maat ${m+1} <span>${Array.from({length:D.maat},(_,q)=>`<i class="${q==t?'aan1':''}">${q+1}</i>`).join('')}</span>${n>1?` nog ${q.m+n-m} maten rust`:''}`}}}
   const p=Math.max(0,Math.min(1,(b/D.maat-q.m)/n));wijzer._p=p*100;if(strook){baanX=q.x+p*q.w-kopX;strookLoopt(s,b,k,nu>=0)}else wijzer.style.transform=`translate3d(${(q.x+p*q.w).toFixed(2)}px,${q.y+(q.rust?0:18)}px,0)`;
   if(n>1){const o=q.m+n-m;zet(el.querySelector('span'),o>1?`nog ${o} maten rust`:'let op, je mag zo')}}
