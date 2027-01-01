@@ -225,10 +225,24 @@ function nuBij(b){const el=$('nu'),akk=D&&spoor()&&spoor().akk,zang=gp&&gp.tekst
 
 // ---------- het echte nummer (eigen mp3 of m4a): de browser speelt het langzamer op dezelfde toonhoogte, de maattijden zeggen waar maat 1 begint ----------
 const echt=new Audio();echt.preload='auto';echt.preservesPitch=echt.webkitPreservesPitch=true;let echtTijd=null,echtNaam='',echtUrl='',echtKlok=[0,0];
+// Onder de 50% loopt een iPad niet meer gelijk (het geluid gaat harder dan de klok en valt dan stil). Daarom maken we dan zelf een bestand op halve
+// snelheid (rek.js) en speelt dat op het dubbele tempo. De rest van de app merkt er niets van: currentTime en playbackRate blijven die van het gewone nummer.
+let rek=1,rekUrl='',rekBezig=null;
+for(const k of['currentTime','playbackRate','defaultPlaybackRate']){const e=Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype,k);Object.defineProperty(echt,k,{configurable:true,get:()=>e.get.call(echt)/rek,set:w=>e.set.call(echt,w*rek)})}
+function rekWeg(){rek=1;rekBezig=null;if(rekUrl)URL.revokeObjectURL(rekUrl);rekUrl=''}
+function maakRek(){if(rekBezig)return rekBezig;const u=echtUrl,b=(async()=>{const d=await(await fetch(u)).arrayBuffer(),sr=32000,O=window.OfflineAudioContext||window.webkitOfflineAudioContext,o=new O(1,1,sr),a=await new Promise((ok,nee)=>{const q=o.decodeAudioData(d,ok,nee);if(q&&q.catch)q.catch(nee)});
+ const x=new Float32Array(a.length),n=a.numberOfChannels;for(let c=0;c<n;c++){const y=a.getChannelData(c);for(let i=0;i<x.length;i++)x[i]+=y[i]/n}
+ const w=new Worker('rek.js');try{const r=await new Promise((ok,nee)=>{w.onmessage=e=>ok(e.data);w.onerror=nee;w.postMessage({x,sr:a.sampleRate},[x.buffer])});if(u==echtUrl)rekUrl=URL.createObjectURL(new Blob([r],{type:'audio/wav'}))}finally{w.terminate()}})();
+ rekBezig=b;b.catch(()=>{if(rekBezig==b)rekBezig=null});return b}
+// true = de goede versie staat klaar; anders wordt hij gemaakt en begint het spelen vanzelf
+function rekKlaar(){const traag=+$('sTempo').value<.5;if(traag==rek>1)return true;if(!traag||rekUrl){rek=traag?2:1;echt.src=traag?rekUrl:echtUrl;return true}
+ const ik=beurt;echt.play().catch(()=>{});echt.pause(); // iPad: het afspelen nu vast toestaan, want straks is het geen tik meer
+ $('eStand').textContent='Ik maak eerst een langzame versie, een paar tellen geduld…';$('sSpeel').textContent='Wacht…';
+ maakRek().then(()=>{if(ik==beurt)echtSpeel()},()=>{if(ik!=beurt)return;if(leer)leer.t=LEER.indexOf('.5');$('sTempo').value='.5';leerBalk();echtSpeel();melding('Langzamer dan 50% lukt niet met dit bestand.')});return false}
 // versies van de opname: '' hele band, '|zonder' zonder gitaar, '|gitaar' alleen gitaar
 const versie=()=>$('eVersie').value,echtSleutel=()=>nummers[$('kNummer').value].naam+versie();
 async function laadEcht(naam){echt.pause();echtNaam='';echtTijd=Nummers.maattijd(naam);if(versie()&&!Nummers.bron(naam+versie()))$('eVersie').value='';const k=naam+versie();let g=null;try{g=await Nummers.geluid(k)}catch(e){}if(echtSleutel()!=k)return;
- if(echtUrl)URL.revokeObjectURL(echtUrl);echtUrl='';if(g){echtUrl=URL.createObjectURL(new Blob([g.data],{type:g.type}));echt.src=echtUrl;echtNaam=g.naam}else echt.removeAttribute('src');if(echtNaam&&echtTijd&&!zelfWat&&!speelt&&$('sWat').value=='alles')$('sWat').value='echt';echtKnoppen();if($('sWat').value=='echt')haalEcht()}
+ rekWeg();if(echtUrl)URL.revokeObjectURL(echtUrl);echtUrl='';if(g){echtUrl=URL.createObjectURL(new Blob([g.data],{type:g.type}));echt.src=echtUrl;echtNaam=g.naam}else echt.removeAttribute('src');if(echtNaam&&echtTijd&&!zelfWat&&!speelt&&$('sWat').value=='alles')$('sWat').value='echt';echtKnoppen();if($('sWat').value=='echt')haalEcht()}
 let haalt='',haalStand='';
 async function haalEcht(){const naam=echtSleutel();if(echtNaam||haalt||!Nummers.bron(naam)||!Nummers.sleutel())return;haalt=naam;const zeg=s=>{haalStand=s;echtKnoppen()};zeg('Het nummer wordt opgehaald…');let ok=false,fout='';
  try{ok=await Nummers.haalGeluid(naam,s=>zeg('Het nummer wordt opgehaald: '+s))}catch(e){fout='Ophalen lukt nu niet. Heb je internet? Je kunt ook zelf een bestand kiezen.'}
@@ -244,7 +258,7 @@ async function kiesEcht(f){if(!f)return;const naam=nummers[$('kNummer').value].n
  try{await Nummers.zetGeluid(naam+versie(),{naam:f.name,type,data})}catch(e){melding('Er is geen plek meer op dit apparaat.');return}
  $('sWat').value='echt';melding('');await laadEcht(naam);stop()}
 // andere versie: gewoon doorspelen op dezelfde plek
-$('eVersie').onchange=async()=>{const p=echt.currentTime,liep=!echt.paused;stop();await laadEcht(nummers[$('kNummer').value].naam);if(liep&&echtNaam){echtSpeel();echtSpring(p)}};
+$('eVersie').onchange=async()=>{const p=echt.currentTime,liep=!echt.paused,m=maatNu();stop();await laadEcht(nummers[$('kNummer').value].naam);if(liep&&echtNaam){hervat=m;echtSpeel();if(speelt||!echtTijd)echtSpring(p)}};
 // seconde in het bestand <-> seconde in de tab
 // echtTijd.maten (mag weg) = seconde waarop elke maat begint, voor opnames waarvan het tempo verloopt; begin schuift het geheel
 const maatPlek=x=>{const l=echtTijd.maten,i=Math.max(0,Math.min(l.length-2,Math.floor(x)));return echtTijd.begin+l[i]-l[0]+(x-i)*(l[i+1]-l[i])};
@@ -255,7 +269,7 @@ function echtNu(k){const c=echt.currentTime,t=performance.now()/1000;if(c!=echtK
 function echtNaar(m){const s=seconde(m*D.maat);echtSpring(m?echtPlek(s):0)}
 // iPhone en iPad laden pas bij het afspelen: dan pas springen als het bestand bekend is
 function echtSpring(p){p=Math.max(0,p);echtKlok=[-1,0];echt.onloadedmetadata=echt.readyState<1?()=>{echt.onloadedmetadata=null;echt.currentTime=p}:null;echt.currentTime=p}
-function echtSpeel(){stop();if(!echtNaam){if(haalt)return;$('eBestand').click();return}wakker();
+function echtSpeel(){stop();if(!echtNaam){if(haalt)return;$('eBestand').click();return}wakker();if(!rekKlaar())return;
  const lusVan=Math.max(1,Math.min(aantal,Math.round(+$('sVan').value)||1)),van=begin()+1,tot=Math.max(van,Math.min(aantal,Math.round(+$('sTot').value)||aantal));hervat=null;
  echt.playbackRate=echt.defaultPlaybackRate=+$('sTempo').value;echtNaar(van-1);if(van>1&&echtTijd)echtSpring(echtPlek(seconde((van-2)*D.maat))); // één maat aanloop
  if(echtTijd)strookKlaar(Math.max(0,van-2));const ik=beurt;echt.play().catch(()=>{if(ik==beurt){stop();melding('Het nummer wil niet starten. Tik nog een keer op Speel.')}});$('sSpeel').textContent='Pauze';
