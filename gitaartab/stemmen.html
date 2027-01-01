@@ -41,6 +41,7 @@ select{flex:1 1 240px;min-width:0;font:inherit;font-size:16px;color:var(--inkt);
 .knoppen{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:12px}
 p{color:var(--dof);font-size:15px}
 @media(max-width:480px){.knoppen .knop{font-size:15px;padding:10px 8px;white-space:nowrap}.knoppen{gap:6px}.toestel{padding-left:8px;padding-right:8px}#zeg{font-size:18px}}
+#zacht{display:inline-flex;align-items:center;gap:6px;font-size:15px;min-height:44px}#volume{width:120px;height:32px;accent-color:#c9592a}
 </style>
 </head>
 <body>
@@ -55,7 +56,7 @@ p{color:var(--dof);font-size:15px}
       <div id="zeg" role="status">Zet de microfoon aan en sla één snaar aan.</div>
     </div>
     <div id="snaren"></div>
-    <div class="knoppen"><button class="knop" id="mic">Microfoon aan</button><button class="knop licht" id="auto" hidden>Alle snaren</button><button class="knop licht" id="hoor">Hoor de toon</button></div>
+    <div class="knoppen"><button class="knop" id="mic">Microfoon aan</button><button class="knop licht" id="auto" hidden>Alle snaren</button><button class="knop licht" id="hoor">Hoor de toon</button><label id="zacht">zacht <input type="range" id="volume" min="5" max="100" step="5" value="35" aria-label="Hoe hard de toon klinkt"> hard</label></div>
   </div>
   <div id="gehoor" hidden><span>Microfoon</span><div id="peil"><i></i></div><span id="oorNaam"></span><select id="oorKies" aria-label="Welke microfoon" hidden></select></div>
   <div id="kopKeus"><span>Jouw gitaar</span><button data-k="elektrisch">Elektrisch</button><button data-k="semi">Semi-akoestisch</button><button data-k="klassiek">Klassiek</button></div>
@@ -101,7 +102,9 @@ function leeg(){$('naald').hidden=true;$('meter').classList.remove('goed');$('to
 $('snaren').onclick=e=>{const b=e.target.closest('button');if(!b)return;vast=nu=+b.dataset.i;af.delete(nu);rij=[];teken();leeg()};
 $('auto').onclick=()=>{vast=-1;rij=[];teken();leeg()};$('stem').onchange=zetStem;
 const klank=()=>{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();if(ac.state!='running')ac.resume();return ac};
-$('hoor').onclick=()=>{const c=klank(),t=c.currentTime+.03,o=c.createOscillator(),f=c.createBiquadFilter(),g=c.createGain();o.type='triangle';o.frequency.value=Toon.hz(snaren[nu]);f.type='lowpass';f.frequency.value=1100;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.1,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+2.6);o.connect(f).connect(g).connect(c.destination);o.start(t);o.stop(t+2.7);
+const hard=()=>Math.max(.05,$('volume').value/100);{let v=null;try{v=localStorage.getItem('gitaartab_toon')}catch(e){}$('volume').value=v||35}
+$('volume').onchange=()=>{try{localStorage.setItem('gitaartab_toon',$('volume').value)}catch(e){}$('hoor').click()};
+$('hoor').onclick=()=>{const c=klank(),t=c.currentTime+.03,o=c.createOscillator(),f=c.createBiquadFilter(),g=c.createGain();o.type='triangle';o.frequency.value=Toon.hz(snaren[nu]);f.type='lowpass';f.frequency.value=1100;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.16*hard()**2,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+2.6);o.connect(f).connect(g).connect(c.destination);o.start(t);o.stop(t+2.7);
  doof=performance.now()+2900;rij=[];if(vast<0){vast=nu;teken()}$('naald').hidden=true;$('meter').classList.remove('goed');$('toon').textContent=Greep.snaar(snaren[nu],snaren);$('zeg').textContent='Zo moet deze snaar klinken.'};
 // Op een iPad verandert het geluidskanaal zodra de microfoon aangaat: daarom na de toestemming een nieuw kanaal, en de luisteraar geluidloos doorverbonden met de uitgang
 // (anders krijgt hij in Safari soms alleen stilte). Blijft het doodstil, dan nog een keer met de standaardinstellingen van het apparaat.
@@ -109,7 +112,7 @@ let gekozen='',pogen=0,doodstil=0,vloer=1;
 const vraag=ruw=>navigator.mediaDevices.getUserMedia({audio:{...(ruw?{}:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}),...(gekozen?{deviceId:{exact:gekozen}}:{})}});
 async function verbind(ruw){stroom=await vraag(ruw);const had=ac;ac=new(window.AudioContext||window.webkitAudioContext)();try{await Promise.race([ac.resume(),new Promise(r=>setTimeout(r,700))])}catch(e){}
  if(ac.state!='running'&&had&&had.state=='running'){ac.close();ac=had}else if(had)had.close();
- oor=ac.createAnalyser();oor.fftSize=8192;const g=ac.createGain();g.gain.value=0;ac.createMediaStreamSource(stroom).connect(oor).connect(g).connect(ac.destination);stroom.getTracks()[0].onended=uit;doodstil=0;vloer=1;
+ oor=ac.createAnalyser();oor.fftSize=8192;const g=ac.createGain();g.gain.value=0;ac.createMediaStreamSource(stroom).connect(oor).connect(g).connect(ac.destination);stroom.getTracks()[0].onended=uit;doodstil=0;vloer=.001;
  $('gehoor').hidden=false;$('oorNaam').textContent=stroom.getTracks()[0].label||'';
  try{const l=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind=='audioinput'&&d.deviceId),nu=stroom&&stroom.getTracks()[0].getSettings().deviceId;$('oorKies').hidden=l.length<2;$('oorNaam').hidden=l.length>1;$('oorKies').innerHTML='';for(const d of l){const o=new Option(d.label||'Microfoon',d.deviceId);o.selected=d.deviceId==nu;$('oorKies').add(o)}}catch(e){}}
 $('oorKies').onchange=()=>{gekozen=$('oorKies').value;if(stroom){uit();aan()}};
@@ -125,8 +128,7 @@ let buf=new Float32Array(8192);
 function luister(){if(!oor)return;setTimeout(luister,70);const t=performance.now();oor.getFloatTimeDomainData(buf);
  let kr=0;for(let i=0;i<buf.length;i++)kr+=buf[i]*buf[i];kr=Math.sqrt(kr/buf.length);$('peil').firstChild.style.transform=`scaleX(${Math.max(0,Math.min(1,(Math.log10(kr+1e-7)+4.3)/3.6)).toFixed(2)})`;if(t<doof)return;
  if(kr<1e-7){if(!doodstil)doodstil=t;else if(t-doodstil>1500){doodstil=0;if(!pogen){opnieuw();return}$('zeg').textContent='De microfoon staat aan, maar geeft geen geluid. Staat er een ander apparaat op aangesloten (bluetooth)?'}}else doodstil=0;
- vloer=Math.min(kr,vloer*1.004);const stil=Math.min(.0025,Math.max(.00012,vloer*2)); // zachte microfoon: luister naar alles wat duidelijk boven de ruis uitkomt
- const laag=Toon.hz(Math.min(...snaren)-6),f=Toon.zoek(buf,ac.sampleRate,laag,Toon.hz(Math.max(...snaren)+7),stil);
+ const{f,kracht}=Toon.hoor(buf,ac.sampleRate,snaren,vast,vloer);vloer=Math.min(Math.max(kracht,1e-6),vloer*1.004); // vloer = hoe hard het is als er niets klinkt
  if(!f){if(rij.length&&t-laatst>2500){rij=[];teken();leeg()}return}
  const m=Toon.midi(f);laatst=t;if(rij.length&&Math.abs(m-rij.at(-1))>1.2)rij=[];rij.push(m);if(rij.length>5)rij.shift();if(rij.length<3)return;
  const mid=[...rij].sort((a,b)=>a-b)[rij.length>>1];let i=vast;if(i<0)i=snaren.reduce((b,s,k)=>Math.abs(s-mid)<Math.abs(snaren[b]-mid)?k:b,0);
