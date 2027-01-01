@@ -54,6 +54,8 @@ function kiesPartij(k){partij=k=='mijn'?k:+k;const akk=partij===akkSpoor;if(!akk
 function teken(){const s=spoor(),akk=s.akk,M=D.maat,per=new Map(),vier=x=>Math.round(x*48)/48;
  for(const a of akk?[]:blad(s)){const b=vier(a[4]);if(!per.has(b))per.set(b,[]);per.get(b).push(a)}
  groepen=[...per].sort((p,q)=>p[0]-q[0]).map(([b,l])=>({b,m:l.filter(a=>!(a[8]&1)).map(a=>a[2]),l,vast:l.every(a=>a[9]&&a[9].join()==stem.join())?l.map(a=>({s:a[6],f:a[8]&1?0:a[7],x:a[8]&1})).sort((p,q)=>p.s-q.s):null})).filter(g=>g.vast||g.m.length);greep=Greep.bereken(groepen,stem,LIGGEN.includes(nummers[$('kNummer').value].naam)&&stem.length==6?.06:undefined);
+ // vaste vingers uit het pakket voor een riedel van losse noten, zodat elke herhaling gelijk is
+ if(gp&&gp.vingers&&stem.length==6)for(const w of gp.vingers)groepen.forEach((g,i)=>{const m=Math.floor(g.b/D.maat+1e-6)+1,n=greep[i].n;if(m<w.van||m>w.tot||n.length!=1)return;const v=w.v[n[0].s+'.'+n[0].f];if(v)greep[i]={...greep[i],n:[{...n[0],v}]}});
  strook=schuiven()&&!druk;const smal=matchMedia('(max-width:760px)').matches,ns=stem.length,rij=strook?smal?26:31:ns==6?18:19,hn=strook?smal?11:13:8,Y=q=>(ns-1-q)*rij+(strook?rij>>1:9),maten=Array.from({length:aantal},()=>({h:'',sl:[]}));let mist=0,ak='',slag=null; // slag = vorige aanslag; bij triolen (swing) om en om
  const zestien=new Set(groepen.filter(g=>Math.abs(g.b*4-Math.round(g.b*4))<.02&&Math.round(g.b*4)%2).map(g=>Math.floor(g.b/M+1e-6))),hoe=ns==6?$('kAanslag').value:'geen';
  blok=/blok/.test(weergave)&&ns==6&&!akk;blokLijst=[];const bl=blok?blokken():[],mpx=strook?telBreed()*M:$('maten').clientWidth/(!druk&&smal?2:4);
@@ -249,11 +251,14 @@ function zetWoorden(){if(druk||!gp||!gp.tekst)return;const W=$('maten').clientWi
   for(const c of B){let x=c.x;for(const q of c.l){q.t.classList.add('los');if(k<1)q.t.style.fontSize=13*k+'px';q.e.style.left=(x-q.x0).toFixed(1)+'px';x+=q.w}}}}
 let breedte=0;addEventListener('resize',()=>{plekken=null;if(D&&innerWidth!=breedte){breedte=innerWidth;if(strook)teken();else zetWoorden()}});
 // strook boven de knoppen tijdens het spelen: greep van nu en de volgende, en de regel die gezongen wordt
-let nuAk=null,nuR=null,nuW=null;
+let nuAk=null,nuR=null,nuW=null,komt=[];
+// de volgende vier andere akkoorden; staat hetzelfde akkoord er twee keer achter elkaar (met meer of minder snaren), dan één keer met de volste greep
+function straksLijst(A,i){const l=[],vol=q=>q[2]&&q[2][0]?[...q[2][0]].filter(f=>f!='x').length:0;let was=A[i][1];for(let j=i+1;j<A.length;j++){const q=A[j];if(q[1]==was){const h=l.at(-1);if(h&&vol(q)>vol(h))h[2]=q[2];continue}if(l.length==4)break;was=q[1];l.push([...q])}return l}
 function nuBij(b){const el=$('nu'),akk=D&&spoor()&&spoor().akk,zang=gp&&gp.tekst,A=akk?gp.akkoorden:blok&&blokLijst.length?blokLijst:null;if(b==null||!A&&!zang){if(!el.hidden||nuW!=null){el.hidden=true;nuAk=nuR=nuW=null;document.querySelectorAll('.zing,.ganu').forEach(e=>e.classList.remove('zing','ganu'))}return}
  if(el.hidden){el.hidden=false;$('nuAkk').hidden=!A;$('nuTekst').hidden=!zang;$('nuTekst').innerHTML=''}
- if(A){const P=(q,w)=>q[2]===null?'':Akkoord.plaat(q[2]||q[1],w);let i=A.length-1;while(i>0&&A[i][0]>b+.02)i--;if(i!==nuAk){nuAk=i;$('nuG').innerHTML=P(A[i],62)+`<b>${A[i][1]}</b>`;$('straksG').innerHTML=A[i+1]?P(A[i+1],46)+`<b>${A[i+1][1]}</b>`:'';document.querySelectorAll('.ganu').forEach(e=>e.classList.remove('ganu'));document.querySelectorAll(`[data-ga="${A[i][0]}"]`).forEach(g=>g.classList.add('ganu'))}
-  const over=A[i+1]?Math.ceil(A[i+1][0]-b-.02):0;const mt=Math.round(over/D.maat);zet($('straksT'),over>8?`over ${mt} maten`:over?`over ${over} ${over==1?'tel':'tellen'}`:'')}
+ if(A){const P=(q,w)=>q[2]===null?'':Akkoord.plaat(q[2]||q[1],w);let i=A.length-1;while(i>0&&A[i][0]>b+.02)i--;if(i!==nuAk){nuAk=i;$('nuG').innerHTML=P(A[i],62)+`<b>${A[i][1]}</b>`;$('straksG').innerHTML=(komt=straksLijst(A,i)).map(q=>`<span class="sk"><small></small><b>${q[1]}</b>${P(q,42)}</span>`).join('');document.querySelectorAll('.ganu').forEach(e=>e.classList.remove('ganu'));document.querySelectorAll(`[data-ga="${A[i][0]}"]`).forEach(g=>g.classList.add('ganu'))}
+  // de vier die eraan komen, met hoe lang het nog duurt
+  $('straksG').querySelectorAll('small').forEach((e,j)=>{const over=Math.max(1,Math.ceil(komt[j][0]-b-.02));zet(e,over>8?`${Math.round(over/D.maat)} maten`:over==1?'1 tel':over+' tellen')})}
  if(zang){let r=zang.findIndex(q=>q[1]+.5>b);if(r<0)r=zang.length;const q=zang[r],pauze=q&&q[0]-b>6,k=r+(pauze?'p':'');
   if(k!==nuR){nuR=k;const regel=(q,i)=>q?q[2].map(([,w],j)=>`<span data-n="${i}.${j}">${esc(w)}</span>`).join(' '):'';$('nuTekst').innerHTML=pauze?`<div class="rg wacht">♪</div><div class="rg straks">${regel(q,r)}</div>`:`<div class="rg">${regel(q,r)}</div><div class="rg straks">${regel(zang[r+1],r+1)}</div>`}
   if(pauze){const m=Math.ceil((q[0]-b)/D.maat);zet($('nuTekst').firstChild,`♪ over ${m} ${m==1?'maat':'maten'} zang`)}
