@@ -19,7 +19,15 @@ function vingers(g,p){const tel=o=>g.filter(x=>x.f&&x.f-p==o).length,uit=[],geha
  for(const x of g){if(!x.f){uit.push({...x,v:'O'});continue}const o=Math.min(3,x.f-p),k=gehad[o]=(gehad[o]||0)+1;let v='IMRP'[o];
   if(o==2&&k==2&&tel(2)==2&&!tel(3)&&!tel(4))v='P';if(o==1&&k==2&&tel(1)==2&&!tel(2))v='R';uit.push({...x,v})}
  return uit}
-function bereken(groepen,st){let vorig=null;const lagen=[];
+// het riedeltje waar een partij mee begint (6 aanslagen) krijgt overal de vingers die het de meeste keren heeft; anders pakt het begin, of de plek na een rust, een andere hand
+const RIEDEL=6;
+function bereken(groepen,st){const r=reken(groepen,st),n=r.length,plek=[],stem={};if(n<RIEDEL*2)return r;
+ const zelfde=j=>{for(let i=0;i<RIEDEL;i++){const a=r[i].n,b=r[j+i].n;if(a.length!=b.length||a.some((x,k)=>x.s!=b[k].s||x.f!=b[k].f)||Math.abs(groepen[i].b-groepen[0].b-groepen[j+i].b+groepen[j].b)>.03)return false}return true};
+ for(let j=0;j+RIEDEL<=n;j++)if(zelfde(j)){const k=r.slice(j,j+RIEDEL).map(x=>x.p).join();plek.push([j,k]);(stem[k]=stem[k]||[]).push(j)}
+ const t=Object.entries(stem).sort((a,b)=>b[1].length-a[1].length);if(t.length<2||t[0][1].length==t[1][1].length)return r;const goed=t[0][1][0];
+ for(const[j,k]of plek){if(k==t[0][0])continue;let l=0;while(l<RIEDEL&&r[j+l].p!=r[goed+l].p)l++;if(l<RIEDEL)for(let i=0;i<l;i++)r[j+i]={...r[j+i],p:r[goed+i].p,n:r[goed+i].n}} // alleen tot ze weer gelijk lopen
+ return r}
+function reken(groepen,st){let vorig=null;const lagen=[];
  for(const gr of groepen){let m=[...new Set(gr.m)].sort((a,b)=>a-b),r=standen(m,st,gr.vast);const past=x=>x>=st[0]&&x<=st[st.length-1]+MAXFRET;
   if(!r.length){m=m.filter(past);while(m.length&&!(r=standen(m,st)).length)m=m.slice(1)} // te veel tegelijk of buiten de hals: laat de laagste weg
   if(!r.length)r=[{g:[],p:0,c:0}];
