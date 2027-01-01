@@ -265,7 +265,7 @@ async function haalEcht(){const naam=echtSleutel();if(echtNaam||haalt||!Nummers.
  haalt=haalStand='';if(fout&&!zelfWat&&$('sWat').value=='echt'){$('sWat').value='alles';fout='Het echte nummer ophalen lukt nu niet. Je hoort zolang de hele band (midi).'}if(fout||ok)melding(fout);const nu=echtSleutel();if(ok&&nu==naam&&!echtNaam)await laadEcht(nummers[$('kNummer').value].naam);else{echtKnoppen();if(nu!=naam&&$('sWat').value=='echt')haalEcht()}}
 function echtKnoppen(){const aan=$('sWat').value=='echt';$('echt').hidden=!aan;if(!aan)return;
  $('eStand').textContent=!echtNaam&&haalt==echtSleutel()?haalStand:!echtNaam?'Kies het geluidsbestand van dit nummer.':echtTijd?'Klaar om mee te spelen.':'Zet hem aan en tik op de eerste tel van de maat.';
- $('eKies').textContent=echtNaam?'Ander bestand':'Bestand kiezen (mp3 of m4a)';$('eVersie').hidden=!Nummers.bron(nummers[$('kNummer').value].naam+'|zonder');$('eWeg').hidden=!echtNaam;$('eTijd').hidden=!echtNaam||!echtTijd;$('eTik').hidden=!echtNaam||!!echtTijd;$('eTik').textContent=`Tik: dit is tel 1 van maat ${$('sVan').value}`}
+ $('eKies').textContent=echtNaam?'Ander bestand':'Bestand kiezen (mp3 of m4a)';$('eVersie').hidden=!Nummers.bron(nummers[$('kNummer').value].naam+'|zonder');$('eWeg').hidden=!echtNaam;$('eTijd').hidden=!echtNaam||!echtTijd;eNul();$('eTik').hidden=!echtNaam||!!echtTijd;$('eTik').textContent=`Tik: dit is tel 1 van maat ${$('sVan').value}`}
 async function kiesEcht(f){if(!f)return;const naam=nummers[$('kNummer').value].naam;stop();
  if(f.size>6e7){melding('Dat bestand is te groot.');return}
  const data=await f.arrayBuffer(),type=f.type||(/m4a|mp4|aac/i.test(f.name)?'audio/mp4':'audio/mpeg'),u=URL.createObjectURL(new Blob([data],{type}));
@@ -306,7 +306,10 @@ function echtSpeel(){stop();if(!echtNaam){if(haalt)return;$('eBestand').click();
 echt.onended=()=>{if(!speelt&&$('sWat').value=='echt')klaar()};
 const zetEcht=v=>{echtTijd=v;Nummers.zetMaattijd(nummers[$('kNummer').value].naam,v)};
 $('eTik').onclick=()=>{if(echt.paused){melding('Zet het nummer eerst aan met Speel.');return}const v=(Math.max(1,+$('sVan').value||1)-1)*D.maat*60/cdTempo();zetEcht({begin:echt.currentTime-v,tempo:cdTempo()});const p=echt.currentTime;echtSpeel();echt.currentTime=p};
-const eSchuif=d=>{zetEcht({...echtTijd,begin:Math.round((echtTijd.begin+d)*1000)/1000})};$('eEerder').onclick=()=>eSchuif(-.04);$('eLater').onclick=()=>eSchuif(.04);
+const eSchuif=d=>{zetEcht({...echtTijd,begin:Math.round((echtTijd.begin+d)*1000)/1000});eNul()};
+// hoeveel heb je het balkje zelf verschoven (wordt per nummer onthouden)? laat het zien, en één tik zet het terug
+function eNul(){const v=gp&&gp.tempo&&echtTijd?gp.begin-echtTijd.begin:0,k=$('eNul');k.hidden=Math.abs(v)<.01;k.textContent=`${Math.abs(v).toFixed(2).replace('.',',')} s ${v>0?'eerder':'later'}: zet terug`}
+$('eNul').onclick=()=>{zetEcht({...echtTijd,begin:gp.begin});eNul()};$('eEerder').onclick=()=>eSchuif(-.04);$('eLater').onclick=()=>eSchuif(.04);
 $('eKies').onclick=()=>$('eBestand').click();$('eBestand').onchange=()=>{const f=$('eBestand').files[0];$('eBestand').value='';kiesEcht(f)};
 $('eWeg').onclick=async()=>{if(!confirm('De opname van dit apparaat halen?'))return;const n=nummers[$('kNummer').value].naam;stop();$('sWat').value='alles';for(const v of['','|zonder','|gitaar'])await Nummers.zetGeluid(n+v);await laadEcht(n);stop()};
 
