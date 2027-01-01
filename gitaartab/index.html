@@ -75,7 +75,7 @@ select,input[type=number]{display:block;width:100%;font:inherit;font-size:16px;c
 .strook .vel{max-width:none;padding-bottom:440px}.strook .blad{position:relative;margin:0 -16px;padding:10px 0 12px;border-width:1px 0;border-radius:0;overflow:hidden}
 .strook #baan{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}.schuift #baan{overflow:hidden}
 .strook .maten{display:block}.strook .maat,.strook .rust{position:absolute;top:30px;margin:0;border-radius:0}.strook .stukkop{position:absolute;top:0;margin:0;white-space:nowrap;padding-left:4px;z-index:2;line-height:28px}.strook .stukkop .oefen{padding:6px 10px}
-.schuift #maten{will-change:transform;width:1px!important}.strook .maat,.strook .rust{contain:layout style}.schuift .maat,.schuift .rust,.schuift .stukkop{will-change:transform}
+#beeld{font-size:12px;color:#79694f}#beeld:empty{display:none}#vel{display:none}.schuift #vel{display:block;position:absolute;z-index:2;cursor:pointer}.schuift #maten{visibility:hidden}.strook .maat,.strook .rust{contain:layout style}
 .strook .rust{top:50px;height:110px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:17px}
 .strook .n{height:var(--nh);line-height:var(--nh);font-size:17px;border-radius:6px;min-width:20px}.strook .n.pm{line-height:calc(var(--nh) - 2px)}.strook .aan{height:24px}.strook .aan i{font-size:20px;line-height:24px}.strook .ak{font-size:15px;line-height:18px}.strook .tk{font-size:18px}
 .strook #streep{display:block;position:absolute;top:34px;bottom:12px;width:3px;margin-left:-1.5px;border-radius:2px;background:var(--vuur);z-index:3;pointer-events:none}
@@ -103,6 +103,7 @@ select,input[type=number]{display:block;width:100%;font:inherit;font-size:16px;c
   <p class="sub" id="sub"></p>
   <div id="stand" role="group" aria-label="Wat speel je" hidden><button id="stAkk">Akkoorden</button><button id="stTab">Echte partij</button></div>
   <div id="weerg"><span>Weergave</span><div role="group" aria-label="Weergave"><button id="wBlad">Klassiek</button><button id="wStrook">Schuif</button></div><span id="wRuimte" hidden><button id="wMin" aria-label="Maten smaller">−</button> ruimte <button id="wPlus" aria-label="Maten ruimer">+</button></span></div>
+  <div id="beeld"></div>
   <div class="keus">
     <label>Nummer<select id="kNummer"></select></label>
     <label class="alleentab">Partij<select id="kPartij"></select></label>
@@ -123,7 +124,7 @@ select,input[type=number]{display:block;width:100%;font:inherit;font-size:16px;c
   <div id="grepen" hidden></div>
   <div id="leerRij" role="group" aria-label="Leren per stuk" hidden></div>
   <div class="legenda"><span><b style="background:var(--I)">I</b>wijsvinger</span><span><b style="background:var(--M)">M</b>middelvinger</span><span><b style="background:var(--R)">R</b>ringvinger</span><span><b style="background:var(--P)">P</b>pink</span><span><b style="color:var(--inkt);box-shadow:inset 0 0 0 2px var(--dof)">0</b>losse snaar</span><span id="uitlegGp" hidden><span data-v="1"><b style="background:#8d8474">x</b>gedempte snaar, geen toon</span><span data-v="2"><b class="n pm" style="position:static;background:var(--dof);display:inline-block;height:22px;line-height:18px">5</b>dempen met je handpalm (streepjes onder het cijfer)</span><span data-v="16"><b style="background:var(--dof)">b</b>snaar opdrukken</span><span data-v="32"><b style="background:var(--dof)">~</b>vibrato</span><span data-v="8"><b style="background:var(--dof)">h</b>volgende noot niet aanslaan, met je vinger</span><span data-v="4"><b style="background:var(--dof)">/</b>doorschuiven</span></span></div>
-  <div class="blad" id="blad"><div id="baan"><div class="maten" id="maten"></div></div><div id="snaren" hidden></div><i id="streep"></i></div>
+  <div class="blad" id="blad"><div id="baan"><div class="maten" id="maten"></div></div><canvas id="vel"></canvas><div id="snaren" hidden></div><i id="streep"></i></div>
   <p style="font-size:13px;color:var(--dof)">Je nummers blijven op dit apparaat. Komt een nummer uit een MIDI, dan heeft de computer de greep uitgerekend: ligt iets niet lekker, dan kan het vaak ook ergens anders op de hals. Komt het uit een tabbestand, dan staan de snaren en frets er zoals de maker ze bedoelde. Klanken: FluidR3 GM van Frank Wen, CC BY 3.0.</p>
 </div>
 <div class="speler"><div id="nu" hidden><div id="nuAkk"><div id="nuG"></div><div id="straks"><small id="straksT"></small><div id="straksG"></div></div></div><div id="nuTekst"></div></div><div id="echt" hidden>

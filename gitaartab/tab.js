@@ -85,12 +85,12 @@ function teken(){const s=spoor(),akk=s.akk,M=D.maat,per=new Map(),vier=x=>Math.r
  $('maten').querySelectorAll('[data-m]').forEach(e=>e.onclick=()=>{if(leer){if(+e.dataset.m+1>=leer.van&&+e.dataset.m<leer.tot){spring(+e.dataset.m);return}leerUit()}$('sVan').value=+e.dataset.m+1;hervat=null;if(+$('sTot').value<=+e.dataset.m)$('sTot').value=aantal;lusKleur();if(speelt&&speelt.cd)cdStart(+e.dataset.m);else if(speelt)speel();else{stop();naarVan(1);lijnBij(begin())}});
  $('maten').querySelectorAll('.oefen,.leer').forEach(e=>e.onclick=()=>leerVan(+e.dataset.van));
  $('sub').textContent=`${akk?'Akkoorden om mee te spelen':s.naam||'Partij'}, ${aantal} maten, ${Math.round(60/((seconde(aantal*M)-seconde(0))/(aantal*M)))} tellen per minuut, ${M}/4`;
- melding(mist?`${mist} noten passen niet op deze hals en staan er niet bij. Probeer een andere stemming.`:'');lusKleur();plekken=null;legStrook();zetWoorden();if(strook){$('maten').style.height=Math.max(...[...$('maten').children].map(e=>e.offsetTop+e.offsetHeight))+'px';if(!speelt)naarVan()}lijnMaak()}
+ melding(mist?`${mist} noten passen niet op deze hals en staan er niet bij. Probeer een andere stemming.`:'');lusKleur();plekken=null;legStrook();zetWoorden();if(strook){$('maten').style.height=Math.max(...[...$('maten').children].map(e=>e.offsetTop+e.offsetHeight))+'px';if(!speelt){naarVan();strookRaam()}else if(document.body.classList.contains('schuift')){plek(0);for(const p of[...plekken,...koppen])toonMaat(p.e,false);schetsWeg();$('vel').width=0}}lijnMaak()}
 function lusKleur(){const a=+$('sVan').value,b=+$('sTot').value,aan=$('sLus').checked;$('maten').querySelectorAll('[data-m]').forEach(e=>{const m=+e.dataset.m+1;e.classList.toggle('lus',aan&&m+(+e.dataset.n||1)>a&&m<=b)})}
 
 // ---------- weergave Schuif: alle maten op één lange regel die onder een vaste streep door schuift ----------
 // Elke maat staat los op zijn plek; tijdens het spelen staan alleen de maten in beeld aan (elk een eigen laag), anders wordt de laag te groot voor een iPad.
-// Spelen = transform op #maten, stilstaan = gewoon met de vinger schuiven (scrollLeft van #baan).
+// Spelen = tekenvel #vel, stilstaan = gewoon met de vinger schuiven (scrollLeft van #baan).
 // nummers waarin de hand zo lang mogelijk blijft liggen (Marcel bij Popcorn: maat 3 en 9 met de pink)
 const LIGGEN=['Popcorn (Treble Spankers)'];
 const KOP=30,RUIMTE=[.6,.75,.9,1,1.2,1.45,1.75];let zelfWat=false,strook=false,hervat=null,kopX=0,baanX=0,koppen=[];
@@ -101,28 +101,44 @@ function legStrook(){const M=$('maten'),baan=$('baan');koppen=[];M.style.transfo
  for(const e of M.children){e.style.left=x+'px';if(e.dataset.m){const w=mb*(e.classList.contains('rust')?2:1);e.style.width=w+'px';x+=w}else koppen.push({e,x})}
  M.style.width=x+W-kopX+'px';$('streep').style.left=kopX+'px'}
 const toonMaat=(e,aan)=>{if(e._uit!==!aan){e._uit=!aan;e.style.display=aan?'':'none'}};
-function strookBij(q){const W=$('baan').clientWidth,l=q.x-kopX-40,r=q.x+q.w+W-kopX+Math.max(500,W*.6);for(const p of plekken)toonMaat(p.e,p.x<r&&p.x+p.w>l);for(const p of koppen)toonMaat(p.e,p.x<r&&p.x+400>l)}
-// Het schuiven zelf doet de browser als animatie (loopt op de grafische chip door, ook als het rekenwerk even hapert). Het plan: per maat waar en wanneer.
-// volg vergelijkt het plan met de klok van de muziek en laat het iets sneller of langzamer lopen; alleen bij een sprong komt er een nieuw plan.
-let plan=null;
-const planWeg=()=>{if(plan){plan.an.cancel();plan=null}};
-function strookKlaar(m){if(!strook)return;const q=plek(m);if(!q)return;if(!document.body.classList.contains('schuift')){baanX=$('baan').scrollLeft;document.body.classList.add('schuift');$('baan').scrollLeft=0;$('maten').style.transform=`translate3d(${-baanX}px,0,0)`}strookBij(q)}
-function planMaak(s,b){planWeg();const M=D.maat,tw=m=>s.echt?echtPlek(seconde(m*M))/echt.playbackRate:seconde(m*M)/s.snel,nu=b/M,t0=tw(nu),K=[{t:0,x:baanX}];
- for(const p of plekken){const e=p.m+p.n;if(e<=nu+.001)continue;const t=(tw(e)-t0)*1000;if(t>K.at(-1).t+1)K.push({t,x:p.x+p.w-kopX,m:e})}K[0].m=nu;const duur=K.at(-1).t;if(K.length<2||!$('maten').animate)return;
- const an=$('maten').animate(K.map(q=>({transform:`translate3d(${(-q.x).toFixed(2)}px,0,0)`,offset:q.t/duur})),{duration:duur,easing:'linear',fill:'forwards'});plan={an,K,s,i:0,d:0,r:1,snel:s.echt?echt.playbackRate:s.snel}}
-function strookLoopt(s,b,k,telt){const zet=()=>$('maten').style.transform=`translate3d(${(-baanX).toFixed(2)}px,0,0)`;
- // loopt de muziek echt? een speler die nog laadt of springt geeft steeds dezelfde tijd
- if(s.echt){const c=echt.currentTime;if(s.ct==null||Math.abs(c-s.ct)>.6)s.cl=0;else if(c!=s.ct)s.cl=k;s.ct=c;telt=telt&&s.cl&&k-s.cl<.4&&!echt.seeking}
- if(!telt){planWeg();zet();return}
- if(!plan||plan.s!=s||plan.snel!=(s.echt?echt.playbackRate:s.snel)){zet();planMaak(s,b);return}
- const K=plan.K,m=b/D.maat;if(m<K[plan.i].m)plan.i=0;while(plan.i<K.length-2&&m>=K[plan.i+1].m)plan.i++;const p=K[plan.i],q=K[plan.i+1],wil=p.t+(m-p.m)/(q.m-p.m)*(q.t-p.t),f=wil-(plan.an.currentTime||0);
- if(Math.abs(f)>200){zet();planMaak(s,b);return}plan.d+=(f-plan.d)*.08;const r=Math.abs(plan.d)>12?1+Math.max(-.06,Math.min(.06,plan.d/1200)):Math.abs(plan.d)<4?1:plan.r;
- if(Math.abs(r-plan.r)>.008||r==1&&plan.r!=1){plan.r=r;plan.an.updatePlaybackRate?plan.an.updatePlaybackRate(r):plan.an.playbackRate=r}}
-function strookLos(){if(!strook||!document.body.classList.contains('schuift'))return;planWeg();document.body.classList.remove('schuift');(plekken||[]).concat(koppen).forEach(p=>toonMaat(p.e,true));$('maten').style.transform='';$('baan').scrollLeft=baanX}
+// Geheugen: het hele nummer als één strook is op een oudere iPad te veel (haperen, pagina valt om). Daarom:
+//  - stilstaan: alleen de maten rond het beeld bestaan (strookRaam), de rest staat op display:none;
+//  - spelen: de maten worden één keer als plaatje getekend en per beeld op één vast tekenvel (#vel) gezet. Geen animatie, geen lagen.
+function strookRaam(){if(!strook||speelt)return;plek(0);if(!plekken)return;const b=$('baan'),W=b.clientWidth,l=b.scrollLeft-W*1.5,r=b.scrollLeft+W*2.5;for(const p of plekken)toonMaat(p.e,p.x<r&&p.x+p.w>l);for(const p of koppen)toonMaat(p.e,p.x<r&&p.x+400>l)}
+const schets=new Map(),RAND=70;let fijn=2,traagheid=[0,0]; // fijn = hoogstens zoveel beeldpunten per punt; op een traag apparaat vanzelf 1
+const schetsWeg=e=>{for(const[k,q]of e?[[e,schets.get(e)]]:[...schets]){if(q)q.c.width=q.c.height=0;schets.delete(k)}}; // breedte 0: iOS geeft het geheugen anders pas veel later vrij
+// plaatje per maat (of kop); RAND = ruimte ernaast voor woorden die uitsteken
+// een stukje html natekenen: vlakken, randen en tekst, meer zit er niet in een maat
+function schetsMaak(e,dpr){const had=e.style.display;e.style.display='';const R=e.getBoundingClientRect(),H=$('maten').clientHeight,y0=$('maten').getBoundingClientRect().top,c=document.createElement('canvas'),w=Math.max(R.width,1)+2*RAND+(e.dataset.m?0:160);c.width=Math.ceil(w*dpr);c.height=Math.ceil(H*dpr);const g=c.getContext('2d');g.scale(dpr,dpr);g.translate(RAND-R.left,-y0);
+ const knop=[],dicht=k=>!k||k=='transparent'||/, 0\)$/.test(k);
+ const doe=(el,op)=>{const s=getComputedStyle(el);if(s.display=='none')return;op*=+s.opacity;g.globalAlpha=op;const r=el.getBoundingClientRect(),rond=Math.min(parseFloat(s.borderTopLeftRadius)||0,r.width/2,r.height/2),vlak=(x,y,b,h,q)=>{g.beginPath();q=Math.max(0,q);g.moveTo(x+q,y);g.arcTo(x+b,y,x+b,y+h,q);g.arcTo(x+b,y+h,x,y+h,q);g.arcTo(x,y+h,x,y,q);g.arcTo(x,y,x+b,y,q);g.closePath()};
+  if(el.tagName=='BUTTON')knop.push({el,x:r.left-R.left,b:r.width,y:r.top-y0,h:r.height});
+  if(!dicht(s.backgroundColor)){g.fillStyle=s.backgroundColor;if(rond){vlak(r.left,r.top,r.width,r.height,rond);g.fill()}else g.fillRect(r.left,r.top,r.width,r.height)}
+  const sch=/^(rgba?\([^)]*\)) 0px 0px 0px ([\d.]+)px inset/.exec(s.boxShadow);if(sch){const d=+sch[2];g.strokeStyle=sch[1];g.lineWidth=d;vlak(r.left+d/2,r.top+d/2,r.width-d,r.height-d,rond-d/2);g.stroke()}
+  const rondom=rond&&parseFloat(s.borderBottomWidth);if(rondom){g.save();vlak(r.left,r.top,r.width,r.height,rond);g.clip()}
+  for(const[k,x,y,b,h]of[['Left',r.left,r.top,0,r.height],['Right',r.right,r.top,0,r.height],['Top',r.left,r.top,r.width,0],['Bottom',r.left,r.bottom,r.width,0]]){const d=parseFloat(s['border'+k+'Width']);if(!d||s['border'+k+'Style']=='none')continue;g.fillStyle=s['border'+k+'Color'];if(s['border'+k+'Style']=='double'){const e=Math.max(1,d/3);g.fillRect(x,y-d,b,e);g.fillRect(x,y-e,b,e);continue}const st=s['border'+k+'Style']=='dashed'?6:1e9,lang=b||h;for(let q=0;q<lang;q+=st*2){const v=Math.min(st,lang-q);b?g.fillRect(x+q,k=='Top'?y:y-d,v,d):g.fillRect(k=='Left'?x:x-d,y+q,d,v)}}
+  if(rondom)g.restore();
+  for(const n of el.childNodes)if(n.nodeType==1)doe(n,op);else if(n.nodeType==3&&n.data.trim()){const o=document.createRange();o.selectNodeContents(n);const t=o.getBoundingClientRect();if(!t.width)continue;g.globalAlpha=op;g.fillStyle=s.color;g.font=`${s.fontStyle} ${s.fontWeight} ${s.fontSize} ${s.fontFamily}`;g.textBaseline='alphabetic';const m=g.measureText(n.data.trim()),a=m.fontBoundingBoxAscent||parseFloat(s.fontSize)*.95;g.fillText(n.data.trim(),t.left,t.top+a);if(s.textDecorationLine=='underline')g.fillRect(t.left,t.top+a+2,t.width,1.5)}};
+ doe(e,1);e.style.display=had;return{c,w,knop,oud:false}}
+function strookTeken(alles){const vel=$('vel'),b=$('baan'),W=b.clientWidth,H=$('maten').clientHeight,dpr=Math.min(fijn,devicePixelRatio||1);if(vel.width!=Math.round(W*dpr)||vel.height!=Math.round(H*dpr)){vel.width=Math.round(W*dpr);vel.height=Math.round(H*dpr);vel.style.width=W+'px';vel.style.height=H+'px';const o=$('blad').getBoundingClientRect(),z=$('maten').getBoundingClientRect();vel.style.left=b.getBoundingClientRect().left-o.left-$('blad').clientLeft+'px';vel.style.top=z.top-o.top-$('blad').clientTop+'px';schetsWeg()}
+ const g=vel.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);let nieuw=0;
+ const zet=(p,br)=>{const x=p.x-baanX;if(x>W+W*.7||x+br<-RAND-40){if(schets.has(p.e))schetsWeg(p.e);return}let q=schets.get(p.e);const ziet=x<W+RAND;if(!q||q.oud){if(!alles&&nieuw&&!ziet)return;nieuw++;if(q)schetsWeg(p.e);q=schetsMaak(p.e,dpr);schets.set(p.e,q)}if(ziet)g.drawImage(q.c,x-RAND,0,q.c.width/dpr,H)}; // wat eraan komt alvast, één per beeld
+ for(const p of plekken)zet(p,p.w);for(const p of koppen)zet(p,400)}
+// beelden per seconde tijdens Schuif; te traag = grover tekenen. De uitslag komt klein onder de knoppen te staan (handig bij klachten, want een echte iPad hebben we niet om te testen)
+const M0={n:0,t:0,v:0,gat:0};function meet(k){if(M0.v&&k-M0.v<2){const d=k-M0.v;M0.n++;M0.t+=d;M0.gat=Math.max(M0.gat,d);if(fijn>1){traagheid[0]++;traagheid[1]+=d;if(traagheid[0]>=45){if(traagheid[1]/45>.03)fijn=1;traagheid=[0,0]}}}M0.v=k}
+function meetUit(){M0.v=0;if(M0.n>60)zet($('beeld'),`Schuif liep op ${Math.round(M0.n/M0.t)} beelden per seconde, langste hapering ${M0.gat.toFixed(1).replace('.',',')} s${fijn<2?', grof getekend':''}.`);M0.n=M0.t=M0.gat=0}
+// viel de pagina vorige keer om tijdens het spelen? (het vlaggetje gaat weg bij stoppen en bij netjes verlaten)
+const vlag=w=>{try{w?localStorage.setItem('gitaartab_bezig',w):localStorage.removeItem('gitaartab_bezig')}catch(e){}};if(bewaard('gitaartab_bezig')){$('beeld').textContent=`De pagina is de vorige keer omgevallen tijdens het spelen (${bewaard('gitaartab_bezig')}).`;vlag('')}addEventListener('pagehide',()=>vlag(''));
+// verandert er iets in een maat (woord dat gezongen wordt, akkoord van nu, aftellen in een rust), dan alleen die opnieuw tekenen
+const velKijk=new MutationObserver(l=>{for(const r of l){const n=r.target.nodeType==1?r.target:r.target.parentNode,e=n&&n.closest&&n.closest('#maten>*'),q=e&&schets.get(e);if(q)q.oud=true}});
+function strookKlaar(m){if(!strook)return;const q=plek(m);if(!q)return;if(!document.body.classList.contains('schuift')){baanX=$('baan').scrollLeft;document.body.classList.add('schuift');for(const p of[...plekken,...koppen])toonMaat(p.e,false);schetsWeg();$('vel').width=0;velKijk.observe($('maten'),{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['class']});strookTeken(true)}}
+function strookLos(){if(!strook||!document.body.classList.contains('schuift'))return;velKijk.disconnect();meetUit();schetsWeg();document.body.classList.remove('schuift');$('baan').scrollLeft=baanX;const s=speelt;speelt=null;strookRaam();speelt=s}
+$('vel').onclick=e=>{const r=$('vel').getBoundingClientRect(),x=e.clientX-r.left+baanX,y=e.clientY-r.top;for(const p of koppen){const q=schets.get(p.e),k=q&&q.knop.find(k=>x>=p.x+k.x&&x<=p.x+k.x+k.b&&y>=k.y&&y<=k.y+k.h);if(k){k.el.click();return}}const p=(plekken||[]).find(p=>x>=p.x&&x<p.x+p.w);if(p)p.e.click()};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)schetsWeg()});
 function naarVan(zacht){if(!strook||speelt)return;const q=plek(begin());if(q)$('baan').scrollTo({left:q.x-kopX,behavior:zacht&&Math.abs(q.x-kopX-$('baan').scrollLeft)<$('baan').clientWidth?'smooth':'instant'})}
 // zelf schuiven kiest de maat waar je begint
 {let hand=0,wacht=0;const baan=$('baan');for(const k of['pointerdown','wheel','touchmove'])baan.addEventListener(k,()=>hand=performance.now(),{passive:true});
- baan.addEventListener('scroll',()=>{if(!strook||speelt||performance.now()-hand>2500)return;clearTimeout(wacht);wacht=setTimeout(()=>{if(speelt||!strook)return;let k=null;plek(0);for(const p of plekken)if(p.x<=baan.scrollLeft+kopX+p.w*.5)k=p;if(k)spring(k.m,1)},180)},{passive:true})}
+ baan.addEventListener('scroll',strookRaam,{passive:true});baan.addEventListener('scroll',()=>{if(!strook||speelt||performance.now()-hand>2500)return;clearTimeout(wacht);wacht=setTimeout(()=>{if(speelt||!strook)return;let k=null;plek(0);for(const p of plekken)if(p.x<=baan.scrollLeft+kopX+p.w*.5)k=p;if(k)spring(k.m,1)},180)},{passive:true})}
 function zetWeergave(w){weergave=w;bewaar('gitaartab_weergave',w);strookLos();weergKnoppen();if(D)teken()}
 const weergKnoppen=()=>{$('wBlad').setAttribute('aria-pressed',weergave!='strook');$('wStrook').setAttribute('aria-pressed',weergave=='strook');$('wRuimte').hidden=weergave!='strook';$('wMin').disabled=ruimte<=RUIMTE[0];$('wPlus').disabled=ruimte>=RUIMTE.at(-1)};
 $('wBlad').onclick=()=>zetWeergave('blad');$('wStrook').onclick=()=>zetWeergave('strook');
@@ -166,7 +182,7 @@ $('leGoed').onclick=()=>{if(leer.af){const w=leerStraks();if(w){leerVan(w.van);r
 
 // ---------- meespelen ----------
 let ac=null,speelt=null,beurt=0,wijzer=null;
-function stop(){beurt++;strookLos();$('cd').hidden=$('sWat').value!='cd';echt.pause();echtKnoppen();document.querySelector('.speler').classList.toggle('cdaan',!$('cd').hidden);$('sSpeel').hidden=!$('cd').hidden;document.querySelector('.speler').classList.remove('loopt','echtloopt');$('cdLoopt').hidden=true;$('cdTik').textContent=`Tik op de eerste tel van maat ${begin()+1}`;$('cdStand').textContent='Zet je muziek op en tik mee.';slaap();if(speelt&&!speelt.cd&&!speelt.echt&&ac)Muziek.stop(ac,.15);speelt=null;$('sSpeel').textContent='Speel';if(wijzer)wijzer.remove();nuBij(null);document.querySelectorAll('.rust span').forEach(e=>e._t=e.textContent=e.parentNode.dataset.n+' maten rust')}
+function stop(){beurt++;strookLos();$('cd').hidden=$('sWat').value!='cd';echt.pause();echtKnoppen();document.querySelector('.speler').classList.toggle('cdaan',!$('cd').hidden);$('sSpeel').hidden=!$('cd').hidden;document.querySelector('.speler').classList.remove('loopt','echtloopt');$('cdLoopt').hidden=true;$('cdTik').textContent=`Tik op de eerste tel van maat ${begin()+1}`;$('cdStand').textContent='Zet je muziek op en tik mee.';slaap();vlag('');if(speelt&&!speelt.cd&&!speelt.echt&&ac)Muziek.stop(ac,.15);speelt=null;$('sSpeel').textContent='Speel';if(wijzer)wijzer.remove();nuBij(null);document.querySelectorAll('.rust span').forEach(e=>e._t=e.textContent=e.parentNode.dataset.n+' maten rust')}
 async function speel(verder){if($('sWat').value=='cd'){stop();$('cdTik').scrollIntoView({block:'nearest'});return}if($('sWat').value=='echt'){echtSpeel();return}wakker();const ik=++beurt;if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();if(ac.state!='running')ac.resume();
  if(speelt&&!verder)Muziek.stop(ac,.1);speelt=null;$('sSpeel').textContent='Pauze';
  const wat=$('sWat').value,snel=+$('sTempo').value,wie=n=>partij=='mijn'?wieIk(n[4]):partij,mee=(s,k,n)=>{if(wat=='solo')return wie(n)==k;if(s.bundel)return false;if(wat=='alles')return true;const w=wie(n),b=D.sporen[w]&&D.sporen[w].bundel;return w!=k&&!(b&&b.includes(s.naam))},sp=D.sporen.map((s,k)=>({...s,noten:s.noten.filter(n=>mee(s,k,n))})).filter(s=>s.noten.length);
@@ -182,7 +198,7 @@ async function speel(verder){if($('sWat').value=='cd'){stop();$('cdTik').scrollI
 // audiospeler verspringt op een iPad. Schrijf hier per beeldje alleen iets in de pagina als het echt verandert (zet).
 const zet=(e,t)=>{if(e&&e._t!==t){e._t=t;e.textContent=t}};
 let plekken=null,hier=null;
-const plek=m=>{if(!plekken)plekken=[...$('maten').children].filter(e=>e.dataset.m).map(e=>({e,m:+e.dataset.m,n:+e.dataset.n||1,x:e.offsetLeft,y:e.offsetTop,w:e.offsetWidth,h:e.offsetHeight,rust:e.classList.contains('rust')}));let k=null;for(const p of plekken)if(p.m<=m)k=p;else break;return k};
+const plek=m=>{if(!plekken&&strook)for(const e of $('maten').children)toonMaat(e,true);if(!plekken)plekken=[...$('maten').children].filter(e=>e.dataset.m).map(e=>({e,m:+e.dataset.m,n:+e.dataset.n||1,x:e.offsetLeft,y:e.offsetTop,w:e.offsetWidth,h:e.offsetHeight,rust:e.classList.contains('rust')}));let k=null;for(const p of plekken)if(p.m<=m)k=p;else break;return k};
 // ruw = gemeten tijd, k = tijd van dit beeldje, g = [vorige waarde, vorige k]: loop gelijkmatig door en trek langzaam bij; bij een echte sprong meteen
 const glad=(ruw,k,g,snel)=>{const d=k-g[1],v=g[0]+d*snel,f=ruw-v,w=d>0&&d<.5&&Math.abs(f)<.25?v+f*Math.min(1,d*3):ruw;g[0]=w;g[1]=k;return w};
 // het blad schuift zo dat de volgende regel al in beeld staat voordat je er bent; regels die geweest zijn blijven staan zolang er plek is
@@ -202,9 +218,9 @@ function volg(k){if(!speelt){return}k=(k||performance.now())/1000;const s=speelt
  if(q){const{e:el,n}=q;if(!wijzer){wijzer=document.createElement('i');wijzer.id='wijzer'}
   if(m!=s.maat||q!=hier||!strook&&!wijzer.isConnected){const terug=s.maat>m||!s.gezien;s.gezien=1;s.maat=m;hier=q;lijnBij(m);if(strook)strookKlaar(m);else{wijzer.style.height=(q.rust?q.h:q.h-16)+'px';if(!wijzer.isConnected)$('maten').append(wijzer)}schuifBlad(s,q,terug)}
   if(s.echt&&nu<0){zet($('eStand'),`Maat 1 begint over ${Math.ceil(-nu*tpm()/echtTijd.tempo/echt.playbackRate)}`);s.tik=-1}else if(s.cd||s.echt){const t=Math.min(D.maat-1,Math.floor(b-m*D.maat+1e-3));if(t!=s.tik||m!=s.tm){s.tik=t;s.tm=m;const st=$(s.cd?'cdStand':'eStand'),oud=m==s.sm&&st.querySelector('.aan1');s.sm=m;if(oud){oud.classList.remove('aan1');st.querySelectorAll('i')[t].classList.add('aan1')}else{st._t=null;st.innerHTML=`Maat ${m+1} <span>${Array.from({length:D.maat},(_,q)=>`<i class="${q==t?'aan1':''}">${q+1}</i>`).join('')}</span>${n>1?` nog ${q.m+n-m} maten rust`:''}`}}}
-  const p=Math.max(0,Math.min(1,(b/D.maat-q.m)/n));wijzer._p=p*100;if(strook){baanX=q.x+p*q.w-kopX;strookLoopt(s,b,k,nu>=0)}else wijzer.style.transform=`translate3d(${(q.x+p*q.w).toFixed(2)}px,${q.y+(q.rust?0:18)}px,0)`;
+  const p=Math.max(0,Math.min(1,(b/D.maat-q.m)/n));wijzer._p=p*100;if(strook){baanX=q.x+p*q.w-kopX;strookTeken();meet(k)}else wijzer.style.transform=`translate3d(${(q.x+p*q.w).toFixed(2)}px,${q.y+(q.rust?0:18)}px,0)`;
   if(n>1){const o=q.m+n-m;zet(el.querySelector('span'),o>1?`nog ${o} maten rust`:'let op, je mag zo')}}
- nuBij(s.echt&&nu<0?0:b);requestAnimationFrame(volg)}
+ nuBij(s.echt&&nu<0?0:b);if(s.vlag!==m){s.vlag=m;vlag((strook?'Schuif':'Klassiek')+', maat '+(m+1))}requestAnimationFrame(volg)}
 // ---------- tekst onder de tel: elk woord begint waar het gezongen wordt; past het niet, dan schuiven de woorden zo weinig mogelijk op ----------
 function zetWoorden(){if(druk||!gp||!gp.tekst)return;const W=$('maten').clientWidth,rijen=new Map(),alle=[...document.querySelectorAll('#maten .tk')];for(const t of alle){t.classList.remove('los');t.style.fontSize=''}
  for(const t of alle){const m=t.parentNode,y=m.offsetTop,l=rijen.get(y)||rijen.set(y,[]).get(y);for(const e of t.children){const[i,j]=e.dataset.w.split('.');l.push({t,e,x0:m.offsetLeft,wil:m.offsetLeft+2+(gp.tekst[i][2][j][0]/D.maat-+m.dataset.m)*m.offsetWidth,w:e.offsetWidth+3})}}
@@ -311,4 +327,4 @@ let breed=matchMedia('(max-width:760px)');breed.onchange=()=>D&&teken();
 $('kBestand').onchange=async()=>{const f=$('kBestand').files[0];$('kBestand').value='';if(!f)return;if(/^audio\/(?!mid|x-mid)/.test(f.type)||/\.(mp3|m4a|wav|aac|flac)$/i.test(f.name)){kiesEcht(f);return}let r;try{r=await Nummers.laad(f)}catch(e){melding(String(e));return}
  maakLijst();if(r.namen.length)open(nummers.findIndex(n=>n.naam==r.namen[0]));if(r.bladen.length)melding(r.bladen.join(', ')+' vind je in het muziekmenu.')};
 maakLijst();{let w=new URLSearchParams(location.search).get('n');try{w=w||localStorage.getItem('gitaartab_laatst')}catch(e){}open(Math.max(0,nummers.findIndex(n=>n.naam==w)))}
-window.__test={get hier(){return hier&&hier.e},get D(){return D},get greep(){return greep},get groepen(){return groepen},get speelt(){return speelt},get aantal(){return aantal},get mijn(){return mijn},echt,get echtTijd(){return echtTijd},get stem(){return stem},seconde,telVan};
+window.__test={get strookX(){return baanX+kopX},get plekken(){return plekken},get hier(){return hier&&hier.e},get D(){return D},get greep(){return greep},get groepen(){return groepen},get speelt(){return speelt},get aantal(){return aantal},get mijn(){return mijn},echt,get echtTijd(){return echtTijd},get stem(){return stem},seconde,telVan};
