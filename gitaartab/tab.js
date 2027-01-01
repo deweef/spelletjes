@@ -281,14 +281,27 @@ const maatPlek=x=>{const l=echtTijd.maten,i=Math.max(0,Math.min(l.length-2,Math.
 const plekMaat=p=>{const l=echtTijd.maten,q=p-echtTijd.begin+l[0];let i=0,j=l.length-1;while(i<j-1){const k=(i+j)>>1;if(l[k]<=q)i=k;else j=k}return i+(q-l[i])/(l[i+1]-l[i])};
 const echtPlek=s=>!echtTijd?0:echtTijd.maten?maatPlek(telVan(s)/D.maat):echtTijd.begin+s*tpm()/echtTijd.tempo;
 const echtGlad=[0,-9];
-function echtNu(k){const c=echt.currentTime,t=performance.now()/1000;if(c!=echtKlok[0])echtKlok=[c,t];let plek=c+(echt.paused||echt.seeking?0:Math.min(.3,t-echtKlok[1])*echt.playbackRate);if(k&&!echt.paused&&!echt.seeking)plek=glad(plek,k,echtGlad,echt.playbackRate);else echtGlad[1]=-9;return!echtTijd?0:echtTijd.maten?seconde(plekMaat(plek)*D.maat):(plek-echtTijd.begin)*echtTijd.tempo/tpm()}
+// Een iPad zet kort na het starten soms zijn klok een stukje terug terwijl het geluid gewoon doorloopt (gemeten in een video van Marcel: 0,27 s). Dat vangen we
+// hier op: valt de klok terug zonder dat wij springen, dan tellen we dat verschil erbij op; haalt hij het zelf weer in, dan vervalt het.
+let scheef=0,rauw=null;
+function echtKlokNu(t){const c=echt.currentTime;if(echt.paused||echt.seeking){rauw=null;return c+scheef}
+ if(rauw&&c!=rauw[0]){const wacht=rauw[0]+Math.min(1,t-rauw[1])*echt.playbackRate,d=wacht-c;if(c<rauw[0]-.04&&d<1.2)scheef+=d;else if(scheef&&d<-.1&&Math.abs(-d-scheef)<.1)scheef=0}
+ if(!rauw||c!=rauw[0])rauw=[c,t];return c+scheef}
+function echtNu(k){const t=performance.now()/1000,c=echtKlokNu(t);if(c!=echtKlok[0])echtKlok=[c,t];let plek=c+(echt.paused||echt.seeking?0:Math.min(.3,t-echtKlok[1])*echt.playbackRate);if(k&&!echt.paused&&!echt.seeking)plek=glad(plek,k,echtGlad,echt.playbackRate);else echtGlad[1]=-9;return!echtTijd?0:echtTijd.maten?seconde(plekMaat(plek)*D.maat):(plek-echtTijd.begin)*echtTijd.tempo/tpm()}
 function echtNaar(m){const s=seconde(m*D.maat);echtSpring(m?echtPlek(s):0)}
 // iPhone en iPad laden pas bij het afspelen: dan pas springen als het bestand bekend is
-function echtSpring(p){p=Math.max(0,p);echtKlok=[-1,0];echt.onloadedmetadata=echt.readyState<1?()=>{echt.onloadedmetadata=null;echt.currentTime=p}:null;echt.currentTime=p}
+function echtSpring(p){p=Math.max(0,p);echtKlok=[-1,0];scheef=0;rauw=null;echt.onloadedmetadata=echt.readyState<1?()=>{echt.onloadedmetadata=null;echt.currentTime=p}:null;echt.currentTime=p}
+// eerst springen, dan pas spelen: tegelijk brengt de klok van een iPad in de war. Staat hij al goed, dan niet springen.
+let magSpelen=false;
+function echtStart(p,ik){echtKlok=[-1,0];scheef=0;rauw=null;echt.onloadedmetadata=null;const ga=()=>{if(ik==beurt)echt.play().then(()=>magSpelen=true).catch(()=>{if(ik==beurt){stop();melding('Het nummer wil niet starten. Tik nog een keer op Speel.')}})};
+ if(Math.abs(echt.currentTime-p)<.02&&!echt.seeking&&!echt.ended){ga();return}
+ if(!magSpelen){echt.play().catch(()=>{});echt.pause()} // iPad: toestemming hoort bij de tik, en dit begint ook het laden
+ const spring=()=>{if(ik!=beurt)return;let al=false;const door=()=>{if(al)return;al=true;echt.removeEventListener('seeked',door);ga()};echt.addEventListener('seeked',door);echt.currentTime=p;setTimeout(door,1500)};
+ if(echt.readyState<1){echt.onloadedmetadata=()=>{echt.onloadedmetadata=null;spring()}}else spring()}
 function echtSpeel(){stop();if(!echtNaam){if(haalt)return;$('eBestand').click();return}wakker();if(!rekKlaar())return;
  const lusVan=Math.max(1,Math.min(aantal,Math.round(+$('sVan').value)||1)),van=begin()+1,tot=Math.max(van,Math.min(aantal,Math.round(+$('sTot').value)||aantal));hervat=null;
- echt.playbackRate=echt.defaultPlaybackRate=+$('sTempo').value;echtNaar(van-1);if(van>1&&echtTijd)echtSpring(echtPlek(seconde((van-2)*D.maat))); // één maat aanloop
- if(echtTijd)strookKlaar(Math.max(0,van-2));const ik=beurt;echt.play().catch(()=>{if(ik==beurt){stop();melding('Het nummer wil niet starten. Tik nog een keer op Speel.')}});$('sSpeel').textContent='Pauze';
+ echt.playbackRate=echt.defaultPlaybackRate=+$('sTempo').value;const vanaf=Math.max(0,van>1?echtPlek(seconde((van-(echtTijd?2:1))*D.maat)):0); // één maat aanloop
+ if(echtTijd)strookKlaar(Math.max(0,van-2));echtStart(vanaf,beurt);$('sSpeel').textContent='Pauze';
  if(!echtTijd)return;document.querySelector('.speler').classList.add('echtloopt');speelt={echt:1,nu:echtNu,t0:0,a:0,snel:1,z:seconde(tot*D.maat),eind:seconde(tot*D.maat),uit:tot==aantal,van:lusVan-1,maat:-1};requestAnimationFrame(volg)}
 echt.onended=()=>{if(!speelt&&$('sWat').value=='echt')klaar()};
 const zetEcht=v=>{echtTijd=v;Nummers.zetMaattijd(nummers[$('kNummer').value].naam,v)};
