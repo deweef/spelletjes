@@ -22,7 +22,7 @@ bedenk dat de site openbaar is.
   | Pixelpikkers | `uitleg/pixelpikkers.md` | |
   | Hobbelrace | `uitleg/hobbelrace.md` | |
   | Break the Wall | `uitleg/breakthewall.md` | (zelfde bestand) |
-  | Vat op je Kop | `uitleg/vatopjekop.md` | (zelfde bestand) |
+  | Vat op je Kop (niet meer op de startpagina, vervangen door Kortsluiting) | `uitleg/vatopjekop.md` | (zelfde bestand) |
   | Noppenschuif (`blokken.html`) | | `blokken/PLAN.md` |
   | Zoekplaatje | `zoek/CLAUDE.md` | `zoek/IDEEEN.md` |
   | Pizzabaas | `pizza/CLAUDE.md` | `pizza/PLAN.md` |
@@ -30,7 +30,7 @@ bedenk dat de site openbaar is.
   | Koekjesschuiver 3D | `koekjesschuiver3d/CLAUDE.md` | |
   | Orkenstorm 3D | `orkenstorm3d/CLAUDE.md` | `orkenstorm3d/PLAN.md` |
   | Voetbalbaas | `uitleg/voetbalbaas.md` | `voetbalbaas/PLAN.md` |
-  | Kortsluiting (graafpuzzel, nog niet op de startpagina; grote levels privé) | `uitleg/kortsluiting.md` | |
+  | Kortsluiting (graafpuzzel; grote levels privé) | `uitleg/kortsluiting.md` | |
   | Keukenplanner (geen spel, niet op de startpagina) | `keuken/LEESMIJ.md` | |
   Plaatjes maken met Gemini (opdrachten, uitknippen met `extra/knip_figuren.py`, bewaren): `uitleg/gemini-en-plaatjes.md`.
   De oude 2D-spellen (kasteelsprong, koekjesschuiver, kikkersprong, skirun, piratenbluf, orkenstorm) hebben geen uitlegbestand.

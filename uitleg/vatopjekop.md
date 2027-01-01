@@ -1,5 +1,7 @@
 # Vat op je Kop (`vatopjekop.html`, concept)
 
+Niet meer op de startpagina: Marcel koos Kortsluiting (`uitleg/kortsluiting.md`) in plaats hiervan. Het spel werkt nog via de link.
+
 Eigen spel in het genre van Supaplex (wens van Marcel: graven, vallende dingen, puzzelen), bewust met eigen naam, figuren,
 uiterlijk, levels en muziek. Niets uit het origineel overnemen. Truus de mol ruimt na het festival de muntjes op onder de wei.
 

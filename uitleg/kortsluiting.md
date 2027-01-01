@@ -1,6 +1,6 @@
 # Kortsluiting (`kortsluiting/`)
 
-Graafpuzzel naar het idee van Supaplex (wens van Marcel). Nog niet op de startpagina en `noindex`.
+Graafpuzzel naar het idee van Supaplex (wens van Marcel). Op de startpagina als concept (in plaats van Vat op je Kop, dat alleen nog via de link te vinden is); `noindex`.
 
 ## Wat is openbaar, wat is privé
 - **Openbaar:** eigen naam, eigen tekeningen (`teken.js`), eigen geluidjes, drie eigen oefenlevels (`oefen.js`) en de spelmotor (`motor/`).
