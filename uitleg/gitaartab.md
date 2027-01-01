@@ -47,12 +47,16 @@
   `zetWoorden` zet elk woord onder de tel waarop het gezongen wordt en schuift alleen op als het niet past (afdrukken: gewoon achter elkaar).
   Black Summer maat 99 is in het Guitar Pro-bestand leeg, maar in de opname gelijk aan maat 98 (gehoord door Marcel, nagemeten): ingevuld met het argument `gelijk` van `gp/omzetten.mjs`.
 - **Weergave Klassiek / Schuif** (1 jan, wens van Marcel: zoals Yousician): Klassiek is het blad (ook altijd voor de pdf), Schuif zet alle maten op één lange regel die onder een vaste streep door schuift, met grotere noten. Keuze in `gitaartab_weergave`, knoppen − en + voor de ruimte per maat in `gitaartab_ruimte`.
-  In `tab.js` het stuk "weergave Schuif": `legStrook` legt de maten op hun plek, tijdens het spelen schuift `#maten` met `transform` en staan alleen de maten in beeld aan (`strookBij`, goed voor het geheugen van een iPad); stilstaand is het gewoon schuiven met de vinger, en de maat onder de streep wordt dan de beginmaat (niet als Herhaal aan staat). Een blok rust is twee maten breed.
+  In `tab.js` het stuk "weergave Schuif": `legStrook` legt de maten op hun plek, tijdens het spelen schuift `#maten` met `transform` en staan alleen de maten in beeld aan (`strookBij`, goed voor het geheugen van een iPad); stilstaand is het gewoon schuiven met de vinger, en Speel gaat verder bij de maat onder de streep. Een blok rust is twee maten breed.
+- **Pauze en de balk van het nummer** (1 jan, wens van Marcel): Speel/Pauze, `↩ 2 maten` en onderin een balk met de stukken erbij; schuiven (`spring`) werkt tijdens het spelen en in rust, bij de band, de opname en de cd. `hervat` in `tab.js` = de maat waar Speel verdergaat (na pauze het begin van die maat, met aftellen of één maat aanloop);
+  het veld "Maat" blijft het begin van Herhaal. Is het nummer uit (`klaar`), dan begint het weer bij "Maat". Ander tempo of andere versie: blijft op de plek.
 - **Stemapparaat** (29 dec): `gitaartab/stemmen.html` (`?s=` midi's van laag naar hoog, `&n=` nummer voor de terugknop), ook vanuit het muziekmenu. Hoort de toon met YIN (`toon.js`, 8192 punten, om de 70 ms), goed = binnen 5 cent, na een halve seconde een vinkje; tik op een snaar = alleen die; voorbeeldtoon.
   De microfoon staat alleen op deze pagina aan (op iOS wordt ander geluid anders zacht) en gaat uit bij weggaan. Stemmingen en snaarnamen (Eb-stemming met Db en Gb) staan in `greep.js`. De tab zegt bovenaan welke stemming nodig is (`stemRegel`).
 - Het muziekmenu heeft op verzoek geen terugknop naar de spelletjes.
 - **PDF**: Afdrukken, `beforeprint` tekent altijd vier maten naast elkaar op A4.
 - **Niet in een MIDI** (wel in Guitar Pro): slides, hammer-ons, namen van couplet en refrein.
+
+Wenslijst nummers (Marcel zoekt de bestanden): Do You Wanna (The Kooks); een nummer van The Strokes met een ingewikkeld riedeltje over de hele hals (titel volgt).
 
 Open: greep zelf verbeteren (tik op een noot, andere snaar), akkoorden en tekst voor de andere nummers, stand Makkelijk.
 Plan: Black Summer vergelijken met een gedownloade versie (onze versie intact laten).
