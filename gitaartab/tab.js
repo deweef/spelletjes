@@ -98,8 +98,24 @@ function legStrook(){const M=$('maten'),baan=$('baan');koppen=[];M.style.transfo
  for(const e of M.children){e.style.left=x+'px';if(e.dataset.m){const w=mb*(e.classList.contains('rust')?2:1);e.style.width=w+'px';x+=w}else koppen.push({e,x})}
  M.style.width=x+W-kopX+'px';$('streep').style.left=kopX+'px'}
 const toonMaat=(e,aan)=>{if(e._uit!==!aan){e._uit=!aan;e.style.display=aan?'':'none'}};
-function strookBij(q){const W=$('baan').clientWidth,l=q.x-kopX-40,r=q.x+q.w+W-kopX+40;for(const p of plekken)toonMaat(p.e,p.x<r&&p.x+p.w>l);for(const p of koppen)toonMaat(p.e,p.x<r&&p.x+400>l)}
-function strookLos(){if(!strook||!document.body.classList.contains('schuift'))return;document.body.classList.remove('schuift');(plekken||[]).concat(koppen).forEach(p=>toonMaat(p.e,true));$('maten').style.transform='';$('baan').scrollLeft=baanX}
+function strookBij(q){const W=$('baan').clientWidth,l=q.x-kopX-40,r=q.x+q.w+W-kopX+Math.max(500,W*.6);for(const p of plekken)toonMaat(p.e,p.x<r&&p.x+p.w>l);for(const p of koppen)toonMaat(p.e,p.x<r&&p.x+400>l)}
+// Het schuiven zelf doet de browser als animatie (loopt op de grafische chip door, ook als het rekenwerk even hapert). Het plan: per maat waar en wanneer.
+// volg vergelijkt het plan met de klok van de muziek en laat het iets sneller of langzamer lopen; alleen bij een sprong komt er een nieuw plan.
+let plan=null;
+const planWeg=()=>{if(plan){plan.an.cancel();plan=null}};
+function strookKlaar(m){if(!strook)return;const q=plek(m);if(!q)return;if(!document.body.classList.contains('schuift')){baanX=$('baan').scrollLeft;document.body.classList.add('schuift');$('baan').scrollLeft=0;$('maten').style.transform=`translate3d(${-baanX}px,0,0)`}strookBij(q)}
+function planMaak(s,b){planWeg();const M=D.maat,tw=m=>s.echt?echtPlek(seconde(m*M))/echt.playbackRate:seconde(m*M)/s.snel,nu=b/M,t0=tw(nu),K=[{t:0,x:baanX}];
+ for(const p of plekken){const e=p.m+p.n;if(e<=nu+.001)continue;const t=(tw(e)-t0)*1000;if(t>K.at(-1).t+1)K.push({t,x:p.x+p.w-kopX,m:e})}K[0].m=nu;const duur=K.at(-1).t;if(K.length<2||!$('maten').animate)return;
+ const an=$('maten').animate(K.map(q=>({transform:`translate3d(${(-q.x).toFixed(2)}px,0,0)`,offset:q.t/duur})),{duration:duur,easing:'linear',fill:'forwards'});plan={an,K,s,i:0,d:0,r:1,snel:s.echt?echt.playbackRate:s.snel}}
+function strookLoopt(s,b,k,telt){const zet=()=>$('maten').style.transform=`translate3d(${(-baanX).toFixed(2)}px,0,0)`;
+ // loopt de muziek echt? een speler die nog laadt of springt geeft steeds dezelfde tijd
+ if(s.echt){const c=echt.currentTime;if(s.ct==null||Math.abs(c-s.ct)>.6)s.cl=0;else if(c!=s.ct)s.cl=k;s.ct=c;telt=telt&&s.cl&&k-s.cl<.4&&!echt.seeking}
+ if(!telt){planWeg();zet();return}
+ if(!plan||plan.s!=s||plan.snel!=(s.echt?echt.playbackRate:s.snel)){zet();planMaak(s,b);return}
+ const K=plan.K,m=b/D.maat;if(m<K[plan.i].m)plan.i=0;while(plan.i<K.length-2&&m>=K[plan.i+1].m)plan.i++;const p=K[plan.i],q=K[plan.i+1],wil=p.t+(m-p.m)/(q.m-p.m)*(q.t-p.t),f=wil-(plan.an.currentTime||0);
+ if(Math.abs(f)>200){zet();planMaak(s,b);return}plan.d+=(f-plan.d)*.08;const r=Math.abs(plan.d)>12?1+Math.max(-.06,Math.min(.06,plan.d/1200)):Math.abs(plan.d)<4?1:plan.r;
+ if(Math.abs(r-plan.r)>.008||r==1&&plan.r!=1){plan.r=r;plan.an.updatePlaybackRate?plan.an.updatePlaybackRate(r):plan.an.playbackRate=r}}
+function strookLos(){if(!strook||!document.body.classList.contains('schuift'))return;planWeg();document.body.classList.remove('schuift');(plekken||[]).concat(koppen).forEach(p=>toonMaat(p.e,true));$('maten').style.transform='';$('baan').scrollLeft=baanX}
 function naarVan(zacht){if(!strook||speelt)return;const q=plek(begin());if(q)$('baan').scrollTo({left:q.x-kopX,behavior:zacht&&Math.abs(q.x-kopX-$('baan').scrollLeft)<$('baan').clientWidth?'smooth':'instant'})}
 // zelf schuiven kiest de maat waar je begint
 {let hand=0,wacht=0;const baan=$('baan');for(const k of['pointerdown','wheel','touchmove'])baan.addEventListener(k,()=>hand=performance.now(),{passive:true});
@@ -173,9 +189,9 @@ function volg(k){if(!speelt){return}k=(k||performance.now())/1000;const s=speelt
  if(!s.echt&&nu>=s.eind+.2){klaar();return}
  const b=telVan(s.a+Math.max(0,nu-s.t0)*s.snel),m=Math.min(aantal-1,Math.floor(b/D.maat+1e-4)),q=plek(m);
  if(q){const{e:el,n}=q;if(!wijzer){wijzer=document.createElement('i');wijzer.id='wijzer'}
-  if(m!=s.maat||q!=hier||!strook&&!wijzer.isConnected){const terug=s.maat>m||!s.gezien;s.gezien=1;s.maat=m;hier=q;lijnBij(m);if(strook){if(!document.body.classList.contains('schuift')){document.body.classList.add('schuift');$('baan').scrollLeft=0}strookBij(q)}else{wijzer.style.height=(q.rust?q.h:q.h-16)+'px';if(!wijzer.isConnected)$('maten').append(wijzer)}const r=(strook?$('blad'):el).getBoundingClientRect();if(r.top<20||r.bottom>document.querySelector('.speler').getBoundingClientRect().top-10)scrollBy({top:r.top-(strook?54:90),behavior:terug?'instant':'smooth'})}
-  if(s.echt&&nu<0){zet($('eStand'),`Maat 1 begint over ${Math.ceil(-nu*tpm()/echtTijd.tempo/echt.playbackRate)}`);s.tik=-1}else if(s.cd||s.echt){const t=Math.min(D.maat-1,Math.floor(b-m*D.maat+1e-3));if(t!=s.tik||m!=s.tm){s.tik=t;s.tm=m;const st=$(s.cd?'cdStand':'eStand');st._t=null;st.innerHTML=`Maat ${m+1} <span>${Array.from({length:D.maat},(_,q)=>`<i class="${q==t?'aan1':''}">${q+1}</i>`).join('')}</span>${n>1?` nog ${q.m+n-m} maten rust`:''}`}}
-  const p=Math.max(0,Math.min(1,(b/D.maat-q.m)/n));wijzer._p=p*100;if(strook){baanX=q.x+p*q.w-kopX;$('maten').style.transform=`translate3d(${(-baanX).toFixed(2)}px,0,0)`}else wijzer.style.transform=`translate3d(${(q.x+p*q.w).toFixed(2)}px,${q.y+(q.rust?0:18)}px,0)`;
+  if(m!=s.maat||q!=hier||!strook&&!wijzer.isConnected){const terug=s.maat>m||!s.gezien;s.gezien=1;s.maat=m;hier=q;lijnBij(m);if(strook)strookKlaar(m);else{wijzer.style.height=(q.rust?q.h:q.h-16)+'px';if(!wijzer.isConnected)$('maten').append(wijzer)}const r=(strook?$('blad'):el).getBoundingClientRect();if(r.top<20||r.bottom>document.querySelector('.speler').getBoundingClientRect().top-10)scrollBy({top:r.top-(strook?54:90),behavior:terug?'instant':'smooth'})}
+  if(s.echt&&nu<0){zet($('eStand'),`Maat 1 begint over ${Math.ceil(-nu*tpm()/echtTijd.tempo/echt.playbackRate)}`);s.tik=-1}else if(s.cd||s.echt){const t=Math.min(D.maat-1,Math.floor(b-m*D.maat+1e-3));if(t!=s.tik||m!=s.tm){s.tik=t;s.tm=m;const st=$(s.cd?'cdStand':'eStand'),oud=m==s.sm&&st.querySelector('.aan1');s.sm=m;if(oud){oud.classList.remove('aan1');st.querySelectorAll('i')[t].classList.add('aan1')}else{st._t=null;st.innerHTML=`Maat ${m+1} <span>${Array.from({length:D.maat},(_,q)=>`<i class="${q==t?'aan1':''}">${q+1}</i>`).join('')}</span>${n>1?` nog ${q.m+n-m} maten rust`:''}`}}}
+  const p=Math.max(0,Math.min(1,(b/D.maat-q.m)/n));wijzer._p=p*100;if(strook){baanX=q.x+p*q.w-kopX;strookLoopt(s,b,k,nu>=0)}else wijzer.style.transform=`translate3d(${(q.x+p*q.w).toFixed(2)}px,${q.y+(q.rust?0:18)}px,0)`;
   if(n>1){const o=q.m+n-m;zet(el.querySelector('span'),o>1?`nog ${o} maten rust`:'let op, je mag zo')}}
  nuBij(s.echt&&nu<0?0:b);requestAnimationFrame(volg)}
 // ---------- tekst onder de tel: elk woord begint waar het gezongen wordt; past het niet, dan schuiven de woorden zo weinig mogelijk op ----------
@@ -231,7 +247,7 @@ function echtSpring(p){p=Math.max(0,p);echtKlok=[-1,0];echt.onloadedmetadata=ech
 function echtSpeel(){stop();if(!echtNaam){if(haalt)return;$('eBestand').click();return}wakker();
  const lusVan=Math.max(1,Math.min(aantal,Math.round(+$('sVan').value)||1)),van=begin()+1,tot=Math.max(van,Math.min(aantal,Math.round(+$('sTot').value)||aantal));hervat=null;
  echt.playbackRate=echt.defaultPlaybackRate=+$('sTempo').value;echtNaar(van-1);if(van>1&&echtTijd)echtSpring(echtPlek(seconde((van-2)*D.maat))); // één maat aanloop
- const ik=beurt;echt.play().catch(()=>{if(ik==beurt){stop();melding('Het nummer wil niet starten. Tik nog een keer op Speel.')}});$('sSpeel').textContent='Pauze';
+ if(echtTijd)strookKlaar(Math.max(0,van-2));const ik=beurt;echt.play().catch(()=>{if(ik==beurt){stop();melding('Het nummer wil niet starten. Tik nog een keer op Speel.')}});$('sSpeel').textContent='Pauze';
  if(!echtTijd)return;document.querySelector('.speler').classList.add('echtloopt');speelt={echt:1,nu:echtNu,t0:0,a:0,snel:1,z:seconde(tot*D.maat),eind:seconde(tot*D.maat),uit:tot==aantal,van:lusVan-1,maat:-1};requestAnimationFrame(volg)}
 echt.onended=()=>{if(!speelt&&$('sWat').value=='echt')klaar()};
 const zetEcht=v=>{echtTijd=v;Nummers.zetMaattijd(nummers[$('kNummer').value].naam,v)};
