@@ -5,9 +5,9 @@
 - **Nummers** komen uit localStorage: `breakthewall_eigen` (wat in Break the Wall geladen is) en `gitaartab_nummers` (wat hier geladen is, .mid of muziekpakket). Er gaat niets naar internet.
   In de repo staat alleen het voorbeeld Slopen! (eigen nummer). Zet hier nooit beschermde nummers neer: die staan in de privé-repository `deweef/Muziek`.
 - **`greep.js`**: per aanslag alle manieren om de noten te pakken (max. 5 frets breed, tot fret 19), daarna de goedkoopste route door het hele nummer (weinig verschuiven, laag op de hals,
+  bij akkoorden de wijsvinger op de laagste fret). Vinger volgt uit de positie. Akkoordnaam uit de noten (`akkoord`).
   Het riedeltje waar een partij mee begint (`RIEDEL` = 6 aanslagen) krijgt overal de vingers die het de meeste keren heeft (1 jan, Marcel bij Popcorn: maat 1 en 2 beginnen nu ook met middelvinger 7, pink 9).
   Breder toepassen (elk riedeltje gelijk) is geprobeerd: meer verschuiven, dus niet gedaan.
-  bij akkoorden de wijsvinger op de laagste fret). Vinger volgt uit de positie. Akkoordnaam uit de noten (`akkoord`).
 - **`tab.js`**: MIDI lezen met `js/midistijl.js`, tekenen, meespelen met `js/muziek.js` (aftellen, tempo 50-100%, zonder jouw partij, stukje herhalen). Lege maten worden één regel "maten rust".
   Partij die vooraf gekozen is: slaggitaar, anders gitaar, anders bas. Stemming: de eerste waarin de laagste noot past.
 - **Muziekmenu** (`muziek/`, eigen manifest en icoon "Muziek" voor op het beginscherm): alle nummers op dit apparaat, laden van pakket of MIDI. Op iOS heeft een app op het beginscherm een eigen opslag, los van Safari.
