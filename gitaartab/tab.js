@@ -62,7 +62,7 @@ function teken(){const s=spoor(),akk=s.akk,M=D.maat,per=new Map(),vier=x=>Math.r
    for(let q=nr;q<maten.length&&q*M<e-.05;q++){const van=Math.max(g.b,q*M),tot=Math.min(e,(q+1)*M);maten[q].h+=`<span class="n ${vl&1?'X':n.v}${vl&2?' pm':''}${q>nr?' door':''}" style="left:${(van/M-q)*100}%;width:calc(${(tot-van)/M*100}% - 1px);top:${20+Y(n.s)-hn}px">${q>nr?'':cijfer}</span>`}
    aan||=1;maten[nr].sl.push(Math.round((g.b-nr*M)*48)+':'+n.s+':'+cijfer+(vl&2?'m':''))}
   if(aan&&hoe!='geen'){const op=hoe=='omenom'&&Math.round(g.b*(zestien.has(nr)?4:2))%2;maten[nr].aan=(maten[nr].aan||'')+`<i class="${op?'op':'neer'}" style="left:${(g.b/M-nr)*100}%">${op?'↑':'↓'}</i>`}});
- if(akk){const eerst=new Set();for(const[b,n]of gp.akkoorden){const nr=Math.floor(b/M+1e-6);if(maten[nr]){maten[nr].h+=`<b class="ga" data-ga="${b}" style="left:${(b/M-nr)*100}%">${n}</b>`;if(b==nr*M)eerst.add(nr)}}
+ if(akk){const eerst=new Set();for(const[q,[b,n]]of gp.akkoorden.entries()){const nr=Math.floor(b/M+1e-6),kort=gp.akkoorden[q+1]&&gp.akkoorden[q+1][0]-b<.9?' kort':'';if(maten[nr]){maten[nr].h+=`<b class="ga${kort}" data-ga="${b}" style="left:${(b/M-nr)*100}%">${n}</b>`;if(b==nr*M)eerst.add(nr)}}
   let l='';maten.forEach((m,i)=>{for(const[b,n]of gp.akkoorden)if(b<=i*M+.01)l=n;if(l&&!eerst.has(i))m.h=`<b class="ga nog" style="left:0">${l}</b>`+m.h});
   if(hoe!='geen')for(const q of s.slagen){const nr=Math.floor(q.b/M+1e-6);if(maten[nr])maten[nr].aan=(maten[nr].aan||'')+`<i class="${q.op?'op':'neer'}" style="left:${(q.b/M-nr)*100}%">${q.op?'↑':'↓'}</i>`}}
  const zang=gp&&gp.tekst;if(zang)zang.forEach((r,i)=>r[2].forEach(([b,w],j)=>{const q=maten[Math.floor(b/M+1e-6)];if(q)q.t=(q.t||'')+`<span${!j&&b%M>=2?' class="op"':''} data-w="${i}.${j}">${esc(w)}</span> `}));
