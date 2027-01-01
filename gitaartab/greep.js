@@ -28,9 +28,9 @@ function bereken(groepen,st,los){const r=reken(groepen,st,los),n=r.length,plek=[
  const t=Object.entries(stem).sort((a,b)=>b[1].length-a[1].length);if(t.length<2||t[0][1].length==t[1][1].length)return r;const goed=t[0][1][0];
  for(const[j,k]of plek){if(k==t[0][0])continue;let l=0;while(l<RIEDEL&&r[j+l].p!=r[goed+l].p)l++;if(l<RIEDEL)for(let i=0;i<l;i++)r[j+i]={...r[j+i],p:r[goed+i].p,n:r[goed+i].n}} // alleen tot ze weer gelijk lopen
  return r}
-// dezelfde vinger meteen op een andere snaar (rollen), of ook nog op een ander vak (springen), zonder rust ertussen: dat is waar je in de knoop raakt
-function sprong(a,b){if(a.g.length!=1||b.g.length!=1)return 0;const x=a.g[0],y=b.g[0];if(!x.f||!y.f||x.s==y.s||Math.min(3,x.f-a.p)!=Math.min(3,y.f-b.p))return 0;return x.f==y.f?ROL:SPRING}
-const ROL=.3,SPRING=.8;
+// dezelfde vinger meteen op een andere snaar én een ander vak (springen), zonder rust ertussen: daar raak je in de knoop. Zelfde vak (rollen) is prima.
+function sprong(a,b){if(a.g.length!=1||b.g.length!=1)return 0;const x=a.g[0],y=b.g[0];if(!x.f||!y.f||x.s==y.s||Math.min(3,x.f-a.p)!=Math.min(3,y.f-b.p))return 0;return x.f==y.f?0:SPRING}
+const SPRING=.3;
 function reken(groepen,st,los){let vorig=null;const lagen=[];
  for(const gr of groepen){let m=[...new Set(gr.m)].sort((a,b)=>a-b),r=standen(m,st,gr.vast,los);const past=x=>x>=st[0]&&x<=st[st.length-1]+MAXFRET;
   if(!r.length){m=m.filter(past);while(m.length&&!(r=standen(m,st,null,los)).length)m=m.slice(1)} // te veel tegelijk of buiten de hals: laat de laagste weg
