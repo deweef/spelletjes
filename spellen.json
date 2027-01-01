@@ -134,5 +134,13 @@
     "plaatje": "breakthewall.jpg",
     "stand": "staand",
     "concept": true
+  },
+  {
+    "naam": "Vat op je Kop",
+    "omschrijving": "Graaf als Truus de mol onder het festivalterrein naar verloren muntjes. Pas op voor rollende biervaten, beveiligingskevers en gasflessen, en plas het vuur uit. 12 puzzellevels, en als het misgaat spoel je gewoon terug.",
+    "bestand": "vatopjekop.html",
+    "plaatje": "vatopjekop.jpg",
+    "stand": "liggend",
+    "concept": true
   }
 ]

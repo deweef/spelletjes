@@ -13,7 +13,7 @@ bedenk dat de site openbaar is.
   uit `spellen.json`; alle andere bestanden (zoals de JS en modellen van Orkenstorm 3D) worden bewaard
   zodra ze een keer met internet geladen zijn. Niet aanpassen tenzij nodig.
 - Elk 2D-spel is één los HTML-bestand in de hoofdmap (kasteelsprong, koekjesschuiver, kikkersprong,
-  skirun, piratenbluf, orkenstorm, fladderfeest, pixelpikkers, hobbelrace, blokken, breakthewall). Laat die ongemoeid tenzij erom gevraagd wordt.
+  skirun, piratenbluf, orkenstorm, fladderfeest, pixelpikkers, hobbelrace, blokken, breakthewall, vatopjekop). Laat die ongemoeid tenzij erom gevraagd wordt.
 - Elk spel heeft een eigen uitlegbestand met de details. **Lees dat eerst als je aan dat spel werkt** (en werk het bij):
   | Spel | Uitleg | Plan / open punten |
   |---|---|---|
@@ -22,6 +22,7 @@ bedenk dat de site openbaar is.
   | Pixelpikkers | `uitleg/pixelpikkers.md` | |
   | Hobbelrace | `uitleg/hobbelrace.md` | |
   | Break the Wall | `uitleg/breakthewall.md` | (zelfde bestand) |
+  | Vat op je Kop | `uitleg/vatopjekop.md` | (zelfde bestand) |
   | Noppenschuif (`blokken.html`) | | `blokken/PLAN.md` |
   | Zoekplaatje | `zoek/CLAUDE.md` | `zoek/IDEEEN.md` |
   | Pizzabaas | `pizza/CLAUDE.md` | `pizza/PLAN.md` |
