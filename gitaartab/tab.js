@@ -56,9 +56,16 @@ function teken(){const s=spoor(),akk=s.akk,M=D.maat,per=new Map(),vier=x=>Math.r
  groepen=[...per].sort((p,q)=>p[0]-q[0]).map(([b,l])=>({b,m:l.filter(a=>!(a[8]&1)).map(a=>a[2]),l,vast:l.every(a=>a[9]&&a[9].join()==stem.join())?l.map(a=>({s:a[6],f:a[8]&1?0:a[7],x:a[8]&1})).sort((p,q)=>p.s-q.s):null})).filter(g=>g.vast||g.m.length);greep=Greep.bereken(groepen,stem,LIGGEN.includes(nummers[$('kNummer').value].naam)&&stem.length==6?.06:undefined);
  strook=weergave=='strook'&&!druk;const smal=matchMedia('(max-width:760px)').matches,ns=stem.length,rij=strook?smal?26:31:ns==6?18:19,hn=strook?smal?11:13:8,Y=q=>(ns-1-q)*rij+(strook?rij>>1:9),maten=Array.from({length:aantal},()=>({h:'',sl:[]}));let mist=0,ak='';
  const zestien=new Set(groepen.filter(g=>Math.abs(g.b*4-Math.round(g.b*4))<.02&&Math.round(g.b*4)%2).map(g=>Math.floor(g.b/M+1e-6))),hoe=ns==6?$('kAanslag').value:'geen';
+ blok=weergave=='blok'&&ns==6&&!akk;blokLijst=[];const bl=blok?blokken():[],mpx=$('maten').clientWidth/(!druk&&smal?2:4);
  groepen.forEach((g,i)=>{const r=greep[i];let aan=0;mist+=r.mist;const volg=groepen[i+1]?groepen[i+1].b:1e9,nr=Math.floor(g.b/M+1e-6);if(!maten[nr])return;
-  const naam=g.m.length>1?Greep.akkoord(g.m):'';if(naam&&(naam!=ak||Math.abs(g.b-nr*M)<.01&&!maten[nr].ak)){maten[nr].h+=`<span class="ak" style="left:${(g.b/M-nr)*100}%">${naam}</span>`;maten[nr].ak=1;maten[nr].vol=g.b/M-nr>.7}if(naam)ak=naam;
-  for(const n of r.n){const a=g.vast?g.l.find(a=>a[6]==n.s):g.l.find(a=>a[2]==stem[n.s]+n.f),vl=a[8]||0,cijfer=vl&1?'x':n.f+(vl&16?'b':'')+(vl&32?'~':'')+(vl&8?'h':'')+(vl&4?'/':'');let e=Math.min(g.b+Math.max(.2,a[5]),Math.max(g.b+.2,volg)); // tot de volgende aanslag
+  const naam=g.m.length>1&&!blok?Greep.akkoord(g.m):'';if(naam&&(naam!=ak||Math.abs(g.b-nr*M)<.01&&!maten[nr].ak)){maten[nr].h+=`<span class="ak" style="left:${(g.b/M-nr)*100}%">${naam}</span>`;maten[nr].ak=1;maten[nr].vol=g.b/M-nr>.7}if(naam)ak=naam;
+  if(bl[i]){const k=bl[i],e=Math.min(g.b+Math.max(.2,...g.l.map(a=>a[5])),Math.max(g.b+.2,volg)),S=k.S||r.n.map(n=>n.s),y=Y(Math.max(...S))-hn,hg=Y(Math.min(...S))+hn+1-y,eind=Math.min(e,(nr+1)*M),vorig=bl[i-1]&&bl[i-1].naam==k.naam&&groepen[i-1].b>=nr*M;
+   let over='';if(!vorig&&k.naam){let j=i;while(bl[j+1]&&bl[j+1].naam==k.naam&&groepen[j+1].b<(nr+1)*M)j++;const br=(j>i?Math.min(groepen[j].b+Math.max(.2,...groepen[j].l.map(a=>a[5])),(nr+1)*M,groepen[j+1]?groepen[j+1].b:1e9):eind)-g.b;
+    over=`<b class="bn"${k.eerst?` data-ga="${g.b}"`:''} style="left:${(g.b/M-nr)*100}%;width:calc(${br/M*100}% - 1px);top:${20+y}px;height:${hg}px;font-size:${Math.max(9,Math.min(20,br/M*mpx/(k.naam.length*.66))).toFixed(1)}px">${k.naam}</b>`}
+   maten[nr].h+=`<span class="bk ${k.naam?'k'+k.naam[0]:'X'}" style="left:${(g.b/M-nr)*100}%;width:calc(${(eind-g.b)/M*100}% - 1px);top:${20+y}px;height:${hg}px">${k.naam?'':'×'}</span>`+over;
+   if(e>(nr+1)*M+.05&&maten[nr+1])maten[nr+1].h+=`<span class="bk door ${k.naam?'k'+k.naam[0]:'X'}" style="left:0;width:calc(${Math.min(1,e/M-nr-1)*100}% - 1px);top:${20+y}px;height:${hg}px"></span>`;
+   aan=1;maten[nr].sl.push(Math.round((g.b-nr*M)*48)+':'+r.n.map(n=>n.s+'.'+n.f).join()+(k.naam||'x'))}
+  else for(const n of r.n){const a=g.vast?g.l.find(a=>a[6]==n.s):g.l.find(a=>a[2]==stem[n.s]+n.f),vl=a[8]||0,cijfer=vl&1?'x':n.f+(vl&16?'b':'')+(vl&32?'~':'')+(vl&8?'h':'')+(vl&4?'/':'');let e=Math.min(g.b+Math.max(.2,a[5]),Math.max(g.b+.2,volg)); // tot de volgende aanslag
    for(let q=nr;q<maten.length&&q*M<e-.05;q++){const van=Math.max(g.b,q*M),tot=Math.min(e,(q+1)*M);maten[q].h+=`<span class="n ${vl&1?'X':n.v}${vl&2?' pm':''}${q>nr?' door':''}" style="left:${(van/M-q)*100}%;width:calc(${(tot-van)/M*100}% - 1px);top:${20+Y(n.s)-hn}px">${q>nr?'':cijfer}</span>`}
    aan||=1;maten[nr].sl.push(Math.round((g.b-nr*M)*48)+':'+n.s+':'+cijfer+(vl&2?'m':''))}
   if(aan&&hoe!='geen'){const op=hoe=='omenom'&&Math.round(g.b*(zestien.has(nr)?4:2))%2;maten[nr].aan=(maten[nr].aan||'')+`<i class="${op?'op':'neer'}" style="left:${(g.b/M-nr)*100}%">${op?'↑':'↓'}</i>`}});
@@ -66,7 +73,7 @@ function teken(){const s=spoor(),akk=s.akk,M=D.maat,per=new Map(),vier=x=>Math.r
   let l='';maten.forEach((m,i)=>{for(const[b,n]of gp.akkoorden)if(b<=i*M+.01)l=n;if(l&&!eerst.has(i))m.h=`<b class="ga nog" style="left:0">${l}</b>`+m.h});
   if(hoe!='geen')for(const q of s.slagen){const nr=Math.floor(q.b/M+1e-6);if(maten[nr])maten[nr].aan=(maten[nr].aan||'')+`<i class="${q.op?'op':'neer'}" style="left:${(q.b/M-nr)*100}%">${q.op?'↑':'↓'}</i>`}}
  const zang=gp&&gp.tekst;if(zang)zang.forEach((r,i)=>r[2].forEach(([b,w],j)=>{const q=maten[Math.floor(b/M+1e-6)];if(q)q.t=(q.t||'')+`<span${!j&&b%M>=2?' class="op"':''} data-w="${i}.${j}">${esc(w)}</span> `}));
- $('grepen').hidden=!akk;if(akk)$('grepen').innerHTML='<div class="rijg">'+[...new Set(gp.akkoorden.map(a=>a[1]))].map(n=>`<figure>${Akkoord.plaat(n,74)}<figcaption>${n}</figcaption></figure>`).join('')+'</div>'+(stem[0]==39?'<p>De namen zijn de grepen zoals je ze pakt. Je gitaar staat een halve toon lager, dus Em klinkt als Ebm.</p>':'');
+ $('grepen').hidden=!akk&&!blokLijst.length;if(blok){const zien=new Map();for(const[,n,p]of blokLijst)if(p)zien.set(n+p[0],[n,p]);$('grepen').innerHTML='<b>De grepen in dit nummer</b><div class="rijg">'+[...zien.values()].map(([n,p])=>`<figure>${Akkoord.plaat(p,74)}<figcaption>${n}</figcaption></figure>`).join('')+'</div>'+(stem[0]==39?'<p>De namen zijn de grepen zoals je ze pakt. Je gitaar staat een halve toon lager, dus Em klinkt als Ebm.</p>':'')}if(akk)$('grepen').innerHTML='<div class="rijg">'+[...new Set(gp.akkoorden.map(a=>a[1]))].map(n=>`<figure>${Akkoord.plaat(n,74)}<figcaption>${n}</figcaption></figure>`).join('')+'</div>'+(stem[0]==39?'<p>De namen zijn de grepen zoals je ze pakt. Je gitaar staat een halve toon lager, dus Em klinkt als Ebm.</p>':'');
  if(partij=='mijn'&&mijn.length>1)for(const q of mijn)maten[q.van-1].stuk=`Vanaf maat ${q.van}: ${spoorNaam(q.k)}`;
  if(gp)gp.stukken.forEach(([m,naam],i)=>{const q=maten[m-1];if(q){q.stuk=naam+(q.stuk?' · '+q.stuk.replace(/^Vanaf maat \d+: /,''):'');q.tot=(gp.stukken[i+1]||[aantal+1])[0]-1}});{const gewoon=[GIT,BAS].some(L=>Object.values(L)[0].join()==stem.join()),d=stem.map(x=>x-Object.values(stem.length==6?GIT:BAS)[0][stem.indexOf(x)]);$('stemRegel').hidden=!!nummers[$('kNummer').value].url;$('stemTekst').innerHTML=gewoon?`Stemming: <b>${stem.map(x=>Greep.snaar(x,stem)).join(' ')}</b> (gewoon)`:`<b>Stem je ${stem.length==6?'gitaar':'bas'} eerst anders: ${stem.map(x=>Greep.snaar(x,stem)).join(' ')}</b><br>${d.every(x=>x==-1)?'Alle snaren een halve toon lager dan gewoon.':d.every(x=>x==-2)?'Alle snaren een hele toon lager dan gewoon.':'Van dik naar dun.'}`;$('stemRegel').classList.toggle('let',!gewoon);$('stemKnop').href='stemmen.html?s='+stem.join()+'&n='+encodeURIComponent(nummers[$('kNummer').value].naam)}
  {const v=(s.blad||[]).reduce((q,a)=>q|a[8],0);$('uitlegGp').hidden=!v;$('uitlegGp').querySelectorAll('[data-v]').forEach(e=>e.hidden=!(v&e.dataset.v))}
@@ -88,6 +95,16 @@ function teken(){const s=spoor(),akk=s.akk,M=D.maat,per=new Map(),vier=x=>Math.r
  melding(mist?`${mist} noten passen niet op deze hals en staan er niet bij. Probeer een andere stemming.`:'');lusKleur();plekken=null;legStrook();zetWoorden();if(strook){$('maten').style.height=Math.max(...[...$('maten').children].map(e=>e.offsetTop+e.offsetHeight))+'px';if(!speelt){naarVan();strookRaam()}else if(document.body.classList.contains('schuift')){plek(0);for(const p of[...plekken,...koppen])toonMaat(p.e,false);schetsWeg();$('vel').width=0}}lijnMaak()}
 function lusKleur(){const a=+$('sVan').value,b=+$('sTot').value,aan=$('sLus').checked;$('maten').querySelectorAll('[data-m]').forEach(e=>{const m=+e.dataset.m+1;e.classList.toggle('lus',aan&&m+(+e.dataset.n||1)>a&&m<=b)})}
 
+// ---------- weergave Blokken: een greep is één gekleurd blok met de naam erin, losse noten blijven cijfers (zoals Marcels eigen tabblad van Black Summer) ----------
+// per groep {naam, eerst} of niets (losse noten); '' = gedempte slag. Een kleinere aanslag uit een greep van dezelfde maat hoort bij die greep.
+let blok=false,blokLijst=[];
+function blokken(){const M=D.maat,gedempt=(i,q)=>{const g=groepen[i];return!!g.vast&&!g.vast.every(v=>v.x)&&g.vast.some(v=>v.s==q&&v.x)},vorm=greep.map((r,i)=>new Map(r.n.filter(n=>!gedempt(i,n.s)).map(n=>[n.s,n]))),maatVan=groepen.map(g=>Math.floor(g.b/M+1e-6)),std=Object.values(GIT)[0],dof=groepen.map(g=>!!g.vast&&g.vast.every(v=>v.x));
+ const noem=v=>Greep.akkoord([...v.values()].map(n=>std[n.s]+n.f)),past=(a,b)=>[...a].every(([s,n])=>b.has(s)&&b.get(s).f==n.f);let laatst='',alleen=0;
+ return groepen.map((g,i)=>{const v=vorm[i];if(dof[i])return v.size>1?{naam:''}:null;
+  if(v.size<2){const b=j=>vorm[j]&&vorm[j].size>1&&!dof[j]&&Math.abs(groepen[j].b-g.b)<=M;if(!b(i-1)&&!b(i+1)&&!b(i+2)&&!b(i-2)&&laatst!='los'&&!groepen.some((q,j)=>b(j))){laatst='los';blokLijst.push([g.b,'losse noten',null])}return null}
+  let best=v;for(let j=i;j>=0&&maatVan[j]==maatVan[i];j--)if(!dof[j]&&vorm[j].size>best.size&&past(v,vorm[j])&&noem(vorm[j]))best=vorm[j];for(let j=i+1;j<groepen.length&&maatVan[j]==maatVan[i];j++)if(!dof[j]&&vorm[j].size>best.size&&past(v,vorm[j])&&noem(vorm[j]))best=vorm[j];
+  const naam=noem(best);if(!naam)return null;const F=[0,1,2,3,4,5].map(s=>best.has(s)?best.get(s).f:'x'),k=naam+F,eerst=k!=laatst;if(eerst){laatst=k;blokLijst.push([g.b,naam,[F,[0,1,2,3,4,5].map(s=>best.has(s)?best.get(s).v:'-')]])}return{naam,eerst,S:[...best.keys()]}})}
+
 // ---------- weergave Schuif: alle maten op één lange regel die onder een vaste streep door schuift ----------
 // Elke maat staat los op zijn plek; tijdens het spelen staan alleen de maten in beeld aan (elk een eigen laag), anders wordt de laag te groot voor een iPad.
 // Spelen = tekenvel #vel, stilstaan = gewoon met de vinger schuiven (scrollLeft van #baan).
@@ -95,7 +112,7 @@ function lusKleur(){const a=+$('sVan').value,b=+$('sTot').value,aan=$('sLus').ch
 const LIGGEN=['Popcorn (Treble Spankers)'];
 const KOP=30,RUIMTE=[.6,.75,.9,1,1.2,1.45,1.75];let zelfWat=false,strook=false,hervat=null,kopX=0,baanX=0,koppen=[];
 const bewaard=k=>{try{return localStorage.getItem(k)||''}catch(e){return''}},bewaar=(k,w)=>{try{localStorage.setItem(k,w)}catch(e){}};
-let weergave=bewaard('gitaartab_weergave')=='strook'?'strook':'blad',ruimte=+bewaard('gitaartab_ruimte')||1;
+let weergave=['strook','blok'].find(w=>w==bewaard('gitaartab_weergave'))||'blad',ruimte=+bewaard('gitaartab_ruimte')||1;
 function legStrook(){const M=$('maten'),baan=$('baan');koppen=[];M.style.transform='';if(!strook){M.style.width=M.style.height='';return}
  const W=baan.clientWidth,tel=Math.max(58,Math.min(125,W/9.5))*ruimte,mb=tel*D.maat;kopX=Math.round(Math.max(60,W*(W<760?.24:.28)));let x=kopX;
  for(const e of M.children){e.style.left=x+'px';if(e.dataset.m){const w=mb*(e.classList.contains('rust')?2:1);e.style.width=w+'px';x+=w}else koppen.push({e,x})}
@@ -139,9 +156,9 @@ function naarVan(zacht){if(!strook||speelt)return;const q=plek(begin());if(q)$('
 // zelf schuiven kiest de maat waar je begint
 {let hand=0,wacht=0;const baan=$('baan');for(const k of['pointerdown','wheel','touchmove'])baan.addEventListener(k,()=>hand=performance.now(),{passive:true});
  baan.addEventListener('scroll',strookRaam,{passive:true});baan.addEventListener('scroll',()=>{if(!strook||speelt||performance.now()-hand>2500)return;clearTimeout(wacht);wacht=setTimeout(()=>{if(speelt||!strook)return;let k=null;plek(0);for(const p of plekken)if(p.x<=baan.scrollLeft+kopX+p.w*.5)k=p;if(k)spring(k.m,1)},180)},{passive:true})}
-function zetWeergave(w){weergave=w;bewaar('gitaartab_weergave',w);strookLos();weergKnoppen();if(D)teken()}
-const weergKnoppen=()=>{$('wBlad').setAttribute('aria-pressed',weergave!='strook');$('wStrook').setAttribute('aria-pressed',weergave=='strook');$('wRuimte').hidden=weergave!='strook';$('wMin').disabled=ruimte<=RUIMTE[0];$('wPlus').disabled=ruimte>=RUIMTE.at(-1)};
-$('wBlad').onclick=()=>zetWeergave('blad');$('wStrook').onclick=()=>zetWeergave('strook');
+function zetWeergave(w){weergave=w;bewaar('gitaartab_weergave',w);strookLos();weergKnoppen();$('nu').hidden=true;nuAk=nuR=nuW=null;if(D)teken()}
+const weergKnoppen=()=>{$('wBlad').setAttribute('aria-pressed',weergave=='blad');$('wBlok').setAttribute('aria-pressed',weergave=='blok');$('wStrook').setAttribute('aria-pressed',weergave=='strook');$('wRuimte').hidden=weergave!='strook';$('wMin').disabled=ruimte<=RUIMTE[0];$('wPlus').disabled=ruimte>=RUIMTE.at(-1)};
+$('wBlad').onclick=()=>zetWeergave('blad');$('wBlok').onclick=()=>zetWeergave('blok');$('wStrook').onclick=()=>zetWeergave('strook');
 const zetRuimte=d=>{let i=RUIMTE.findIndex(r=>r>=ruimte-.01);i=Math.max(0,Math.min(RUIMTE.length-1,i+d));ruimte=RUIMTE[i];bewaar('gitaartab_ruimte',ruimte);weergKnoppen();if(D)teken()};$('wMin').onclick=()=>zetRuimte(-1);$('wPlus').onclick=()=>zetRuimte(1);weergKnoppen();
 
 // ---------- pauze en de balk van het nummer: schuiven = daar verder spelen ----------
@@ -230,10 +247,10 @@ function zetWoorden(){if(druk||!gp||!gp.tekst)return;const W=$('maten').clientWi
 let breedte=0;addEventListener('resize',()=>{plekken=null;if(D&&innerWidth!=breedte){breedte=innerWidth;if(strook)teken();else zetWoorden()}});
 // strook boven de knoppen tijdens het spelen: greep van nu en de volgende, en de regel die gezongen wordt
 let nuAk=null,nuR=null,nuW=null;
-function nuBij(b){const el=$('nu'),akk=D&&spoor()&&spoor().akk,zang=gp&&gp.tekst;if(b==null||!akk&&!zang){if(!el.hidden||nuW!=null){el.hidden=true;nuAk=nuR=nuW=null;document.querySelectorAll('.zing,.ganu').forEach(e=>e.classList.remove('zing','ganu'))}return}
- if(el.hidden){el.hidden=false;$('nuAkk').hidden=!akk;$('nuTekst').hidden=!zang;$('nuTekst').innerHTML=''}
- if(akk){const A=gp.akkoorden;let i=A.length-1;while(i>0&&A[i][0]>b+.02)i--;if(i!==nuAk){nuAk=i;$('nuG').innerHTML=Akkoord.plaat(A[i][1],62)+`<b>${A[i][1]}</b>`;$('straksG').innerHTML=A[i+1]?Akkoord.plaat(A[i+1][1],46)+`<b>${A[i+1][1]}</b>`:'';document.querySelectorAll('.ganu').forEach(e=>e.classList.remove('ganu'));const g=document.querySelector(`[data-ga="${A[i][0]}"]`);if(g)g.classList.add('ganu')}
-  const over=A[i+1]?Math.ceil(A[i+1][0]-b-.02):0;zet($('straksT'),over?`over ${over} ${over==1?'tel':'tellen'}`:'')}
+function nuBij(b){const el=$('nu'),akk=D&&spoor()&&spoor().akk,zang=gp&&gp.tekst,A=akk?gp.akkoorden:blok&&blokLijst.length?blokLijst:null;if(b==null||!A&&!zang){if(!el.hidden||nuW!=null){el.hidden=true;nuAk=nuR=nuW=null;document.querySelectorAll('.zing,.ganu').forEach(e=>e.classList.remove('zing','ganu'))}return}
+ if(el.hidden){el.hidden=false;$('nuAkk').hidden=!A;$('nuTekst').hidden=!zang;$('nuTekst').innerHTML=''}
+ if(A){const P=(q,w)=>q[2]===null?'':Akkoord.plaat(q[2]||q[1],w);let i=A.length-1;while(i>0&&A[i][0]>b+.02)i--;if(i!==nuAk){nuAk=i;$('nuG').innerHTML=P(A[i],62)+`<b>${A[i][1]}</b>`;$('straksG').innerHTML=A[i+1]?P(A[i+1],46)+`<b>${A[i+1][1]}</b>`:'';document.querySelectorAll('.ganu').forEach(e=>e.classList.remove('ganu'));const g=document.querySelector(`[data-ga="${A[i][0]}"]`);if(g)g.classList.add('ganu')}
+  const over=A[i+1]?Math.ceil(A[i+1][0]-b-.02):0;const mt=Math.round(over/D.maat);zet($('straksT'),over>8?`over ${mt} maten`:over?`over ${over} ${over==1?'tel':'tellen'}`:'')}
  if(zang){let r=zang.findIndex(q=>q[1]+.5>b);if(r<0)r=zang.length;const q=zang[r],pauze=q&&q[0]-b>6,k=r+(pauze?'p':'');
   if(k!==nuR){nuR=k;const regel=(q,i)=>q?q[2].map(([,w],j)=>`<span data-n="${i}.${j}">${esc(w)}</span>`).join(' '):'';$('nuTekst').innerHTML=pauze?`<div class="rg wacht">♪</div><div class="rg straks">${regel(q,r)}</div>`:`<div class="rg">${regel(q,r)}</div><div class="rg straks">${regel(zang[r+1],r+1)}</div>`}
   if(pauze){const m=Math.ceil((q[0]-b)/D.maat);zet($('nuTekst').firstChild,`♪ over ${m} ${m==1?'maat':'maten'} zang`)}
