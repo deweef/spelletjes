@@ -298,8 +298,7 @@ function tikMee(){if(!speelt||!speelt.cd){cdStart(begin());return}
  cdZet(plek,snel)}
 const schuif=n=>{if(speelt&&speelt.cd){const d=n*60/tpm();speelt.anker[1]+=d;cdZet(cdPlek()+d)}};$('cdTerug').onclick=()=>schuif(-.5);$('cdVooruit').onclick=()=>schuif(.5);
 $('cdTpm').onchange=()=>{const v=cdTempo();$('cdTpm').value=Math.round(v*10)/10;Nummers.zetCd(nummers[$('kNummer').value].naam,v);if(speelt&&speelt.cd){const p=cdPlek();speelt.anker=[klokNu(),p];cdZet(p,v/tpm())}};
-let slot=null;async function wakker(){try{if(!slot&&navigator.wakeLock){slot=await navigator.wakeLock.request('screen');slot.onrelease=()=>slot=null}}catch(e){}}
-function slaap(){if(slot){slot.release();slot=null}}
+const wakker=()=>Wakker.aan($('sWat').value!='cd',()=>{if(speelt&&speelt.echt&&echt.paused){echt.play().catch(()=>{});return true}return false}),slaap=()=>Wakker.af();
 
 // ---------- knoppen ----------
 $('sSpeel').onclick=()=>speelt||$('sSpeel').textContent=='Pauze'?pauze():speel();
