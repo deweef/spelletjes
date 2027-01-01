@@ -75,7 +75,6 @@
 - **PDF**: Afdrukken, `beforeprint` tekent altijd vier maten naast elkaar op A4.
 - **Niet in een MIDI** (wel in Guitar Pro): slides, hammer-ons, namen van couplet en refrein.
 
-Wenslijst nummers (Marcel zoekt de bestanden): Do You Wanna (The Kooks); een nummer van The Strokes met een ingewikkeld riedeltje over de hele hals (titel volgt).
 
 Open: greep zelf verbeteren (tik op een noot, andere snaar), akkoorden en tekst voor de andere nummers, stand Makkelijk.
 Plan: Black Summer vergelijken met een gedownloade versie (onze versie intact laten).
