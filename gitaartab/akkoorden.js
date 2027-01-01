@@ -3,6 +3,7 @@ const Akkoord=(()=>{
 'use strict';
 // fret per snaar van dik naar dun (x = niet raken), vinger per snaar (I wijs, M middel, R ring, P pink, - geen)
 const GREEP={Em:['022000','-MR---'],E:['022100','-MRI--'],Am:['x02210','--MRI-'],A:['x02220','--IMR-'],Dm:['xx0231','---MRI'],D:['xx0232','---IRM'],G:['320003','MI---R'],C:['x32010','-RM-I-'],
+ Bm:['x24432','-IRPMI'],'D/F#':['200232','M--IRP'],'C/D':['xx0010','----I-'],
  'E5':['022xxx','-MR---'],'F#5':['244xxx','IRP---'],'A5':['x022xx','--MR--'],'B5':['x244xx','-IRP--'],'C#5':['x466xx','-IRP--'],'D5':['xx023x','---IR-'],
  // kleine grepen op de D-, G- en B-snaar (Heart in a Cage): van de ene naar de andere gaat maar één of twee vingers
  Cm:[['x','x','10','8','8','x'],'--RII-'],Ab:[['x','x','10','8','9','x'],'--RIM-'],Eb:['xx888x','--III-'],Fm:[['x','x','10','10','9','x'],'--MRI-'],Gm:['xx533x','--RII-'],'Cm/A':['xx754x','--RMI-'],F:['xx3211','--RMII']}; // powerchords: de andere snaren niet raken
