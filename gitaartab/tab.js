@@ -53,7 +53,7 @@ function kiesPartij(k){partij=k=='mijn'?k:+k;const akk=partij===akkSpoor;if(!akk
 // ---------- het blad ----------
 function teken(){const s=spoor(),akk=s.akk,M=D.maat,per=new Map(),vier=x=>Math.round(x*48)/48;
  for(const a of akk?[]:blad(s)){const b=vier(a[4]);if(!per.has(b))per.set(b,[]);per.get(b).push(a)}
- groepen=[...per].sort((p,q)=>p[0]-q[0]).map(([b,l])=>({b,m:l.filter(a=>!(a[8]&1)).map(a=>a[2]),l,vast:l.every(a=>a[9]&&a[9].join()==stem.join())?l.map(a=>({s:a[6],f:a[8]&1?0:a[7],x:a[8]&1})).sort((p,q)=>p.s-q.s):null})).filter(g=>g.vast||g.m.length);greep=Greep.bereken(groepen,stem);
+ groepen=[...per].sort((p,q)=>p[0]-q[0]).map(([b,l])=>({b,m:l.filter(a=>!(a[8]&1)).map(a=>a[2]),l,vast:l.every(a=>a[9]&&a[9].join()==stem.join())?l.map(a=>({s:a[6],f:a[8]&1?0:a[7],x:a[8]&1})).sort((p,q)=>p.s-q.s):null})).filter(g=>g.vast||g.m.length);greep=Greep.bereken(groepen,stem,LIGGEN.includes(nummers[$('kNummer').value].naam)&&stem.length==6?.08:undefined);
  strook=weergave=='strook'&&!druk;const smal=matchMedia('(max-width:760px)').matches,ns=stem.length,rij=strook?smal?26:31:ns==6?18:19,hn=strook?smal?11:13:8,Y=q=>(ns-1-q)*rij+(strook?rij>>1:9),maten=Array.from({length:aantal},()=>({h:'',sl:[]}));let mist=0,ak='';
  const zestien=new Set(groepen.filter(g=>Math.abs(g.b*4-Math.round(g.b*4))<.02&&Math.round(g.b*4)%2).map(g=>Math.floor(g.b/M+1e-6))),hoe=ns==6?$('kAanslag').value:'geen';
  groepen.forEach((g,i)=>{const r=greep[i];let aan=0;mist+=r.mist;const volg=groepen[i+1]?groepen[i+1].b:1e9,nr=Math.floor(g.b/M+1e-6);if(!maten[nr])return;
@@ -90,6 +90,8 @@ function lusKleur(){const a=+$('sVan').value,b=+$('sTot').value,aan=$('sLus').ch
 // ---------- weergave Schuif: alle maten op één lange regel die onder een vaste streep door schuift ----------
 // Elke maat staat los op zijn plek; tijdens het spelen staan alleen de maten in beeld aan (elk een eigen laag), anders wordt de laag te groot voor een iPad.
 // Spelen = transform op #maten, stilstaan = gewoon met de vinger schuiven (scrollLeft van #baan).
+// nummers waarin de hand zo lang mogelijk blijft liggen (Marcel bij Popcorn: maat 3 en 9 met de pink)
+const LIGGEN=['Popcorn (Treble Spankers)'];
 const KOP=30,RUIMTE=[.6,.75,.9,1,1.2,1.45,1.75];let zelfWat=false,strook=false,hervat=null,kopX=0,baanX=0,koppen=[];
 const bewaard=k=>{try{return localStorage.getItem(k)||''}catch(e){return''}},bewaar=(k,w)=>{try{localStorage.setItem(k,w)}catch(e){}};
 let weergave=bewaard('gitaartab_weergave')=='strook'?'strook':'blad',ruimte=+bewaard('gitaartab_ruimte')||1;

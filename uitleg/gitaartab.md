@@ -7,6 +7,7 @@
 - **`greep.js`**: per aanslag alle manieren om de noten te pakken (max. 5 frets breed, tot fret 19), daarna de goedkoopste route door het hele nummer (weinig verschuiven, laag op de hals,
   bij akkoorden de wijsvinger op de laagste fret). Vinger volgt uit de positie. Akkoordnaam uit de noten (`akkoord`).
   Het riedeltje waar een partij mee begint (`RIEDEL` = 6 aanslagen) krijgt overal de vingers die het de meeste keren heeft (1 jan, Marcel bij Popcorn: maat 1 en 2 beginnen nu ook met middelvinger 7, pink 9).
+  Nummers in `LIGGEN` (`tab.js`, nu alleen de gitaarpartijen van Popcorn) laten de hand zo lang mogelijk liggen en gebruiken de pink (`los` = .08 in `Greep.bereken`; Marcel: maat 3 A-snaar 9 met de pink, maat 9 ringvinger 9 en pink 10). Andere nummers zijn bewust niet veranderd.
   Breder toepassen (elk riedeltje gelijk) is geprobeerd: meer verschuiven, dus niet gedaan.
 - **`tab.js`**: MIDI lezen met `js/midistijl.js`, tekenen, meespelen met `js/muziek.js` (aftellen, tempo 50-100%, zonder jouw partij, stukje herhalen). Lege maten worden één regel "maten rust".
   Partij die vooraf gekozen is: slaggitaar, anders gitaar, anders bas. Stemming: de eerste waarin de laagste noot past.
