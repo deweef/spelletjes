@@ -25,15 +25,16 @@ h2{font-size:19px;margin:24px 0 8px}h2 small{font-weight:400;color:#9aa5c0;font-
 <a class="terug" href="../" aria-label="Terug">‹</a>
 <main id="menu"><h1>Kortsluiting</h1><p>Stekkertje heeft stroom nodig. Graaf je door de printplaat, pak alle stroompjes en plug jezelf in het stopcontact. Pas op voor alles wat los hangt.</p>
 <h2>Oefenen</h2><div class="rij" id="oefen"></div>
+<h2>Eigen levels <small id="standE"></small></h2><div class="rij" id="eigen"></div>
 <section id="prive"><h2>De grote levels <small id="stand"></small></h2><div class="kaart" id="slot"><span id="slottekst"></span><form id="sForm"><input id="sVeld" type="password" autocomplete="off" placeholder="Plak hier de sleutel" aria-label="Sleutel"><button class="hoofd">Haal op</button></form></div><p id="melding" role="status"></p><div class="rij" id="groot"></div></section>
 <h2>Wie is wie</h2><div id="uitleg"></div>
 <p class="klein">Pc: pijltjes = lopen, spatie + pijltje = pakken zonder te lopen, spatie lang vasthouden = rode bom neerleggen, Z = 3 tellen terug, R = opnieuw, P = pauze, Esc = menu. Telefoon en iPad: zet je vinger neer en schuif; rechtsonder zit de pak-knop.</p>
-<p class="klein">Spelmotor: <a href="https://github.com/zeybek/supaplex">Ahmet Zeybek</a> en Cillié Malan (<a href="motor/LICENSE">MIT-licentie</a>). Tekeningen en oefenlevels zijn eigen werk. <button id="wis" hidden>Grote levels van dit apparaat halen</button></p></main>
+<p class="klein">Spelmotor: <a href="https://github.com/zeybek/supaplex">Ahmet Zeybek</a> en Cillié Malan (<a href="motor/LICENSE">MIT-licentie</a>). Tekeningen, oefenlevels en eigen levels zijn eigen werk. <button id="wis" hidden>Grote levels van dit apparaat halen</button></p></main>
 <div id="spel" hidden><canvas id="veld"></canvas><div id="balk"><span id="titel"></span><span id="nog"></span><span id="rood"></span><span id="klok"></span><button id="bTerug" aria-label="3 tellen terug">⏪</button><button id="bPauze" aria-label="Pauze">⏸</button></div><div id="tip" hidden></div><button id="pak">✋<br>pak</button><div id="bord" hidden><div><h3></h3><p></p><div class="kn"></div></div></div></div>
 <script type="module">
 import { Engine } from './motor/engine/engine.js';
 import { Kind as K, Flag, Phase, Action, Status, Cause, Event as EV, Dir, input, WIDTH as W, HEIGHT as H, STEP, SLIDE } from './motor/engine/constants.js';
-import { oefen } from './oefen.js';
+import { oefen, eigen } from './oefen.js';
 import { beeld, stekker, tang } from './teken.js';
 const $ = i => document.getElementById(i), lees = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }, rauw = k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }, zet = (k, v) => { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } };
 const wie = rauw('speler'), SL = 'kortsluiting' + (wie ? ':' + wie : ''), OPSLAG = 'kortsluiting_levels', BRON = 'https://api.github.com/repos/deweef/Muziek/contents/spellen/klassiek/levels.dat';
@@ -42,14 +43,15 @@ const titel = b => String.fromCharCode(...b.subarray(1446, 1469)).replace(/^[\s-
 let groot = [];
 const splits = u => Array.from({ length: u.length / 1536 }, (_, i) => u.slice(i * 1536, i * 1536 + 1536));
 try { const s = rauw(OPSLAG); if (s) groot = splits(Uint8Array.from(atob(s), c => c.charCodeAt(0))); } catch (e) {}
-const lijst = { o: oefen, get g() { return groot; } };
+const lijst = { o: oefen, e: eigen, get g() { return groot; } };
 
 // ---------- menu ----------
 function toon() {
-  for (const [s, el] of [['o', 'oefen'], ['g', 'groot']]) $(el).replaceChildren(...lijst[s].map((b, i) => {
+  for (const [s, el] of [['o', 'oefen'], ['e', 'eigen'], ['g', 'groot']]) $(el).replaceChildren(...lijst[s].map((b, i) => {
     const k = s + (i + 1), n = document.createElement('button'), t = document.createElement('span'), c = document.createElement('b'); c.textContent = i + 1; t.textContent = titel(b);
     if (stand[k]) { n.className = 'af'; const x = document.createElement('i'); x.textContent = '✓ ' + tijd(stand[k]); t.append(x); } if (stand.laatst == k) n.classList.add('nu'); n.append(c, t); n.onclick = () => start(s, i); return n;
   }));
+  $('standE').textContent = eigen.filter((_, i) => stand['e' + (i + 1)]).length + ' van ' + eigen.length + ' gehaald';
   $('stand').textContent = groot.length ? groot.filter((_, i) => stand['g' + (i + 1)]).length + ' van ' + groot.length + ' gehaald' : ''; $('slot').hidden = !!groot.length; $('wis').hidden = !groot.length;
   $('slottekst').textContent = rauw('muziek_sleutel') ? 'De sleutel staat al op dit apparaat.' : 'Deze levels zijn privé. Heb je de sleutel van de muziekapp? Plak hem hier, dan worden ze opgehaald en op dit apparaat bewaard.'; $('sVeld').hidden = !!rauw('muziek_sleutel');
 }
@@ -73,9 +75,9 @@ for (const [k, t] of [[K.Infotron, 'Stroompje: pak ze allemaal'], [K.Exit, 'Stop
 // ---------- spel ----------
 const tikVan = new WeakMap(); // momentopname -> tik
 const e = await Engine.load(), cv = $('veld'), c = cv.getContext('2d');
-const G = { aan: false, pauze: false, s: 'o', i: 0, spoor: [], hulp: false, wacht: true, cx: 0, cy: 0, T: 40, klaar: 0, schud: 0 };
-const TIPS = { o1: 'Loop met de pijltjes, of schuif met je vinger. Pak alle stroompjes en ga naar het stopcontact.', o2: 'Kogels vallen en rollen. Graaf ze niet boven je eigen hoofd los.', o3: 'Pak de rode bom. Sta even stil en houd spatie of ✋ twee tellen vast: dan leg je hem neer. Wegwezen! De schakelkast laat de gele bom knallen.' };
-function start(s, i) { G.s = s; G.i = i; e.start(lijst[s][i], 1 + Math.random() * 65535 | 0); Object.assign(G, { aan: true, pauze: false, hulp: false, wacht: true, spoor: [e.save()], klaar: 0, schud: 0 }); stand.laatst = s + (i + 1); zet(SL, JSON.stringify(stand)); $('menu').hidden = true; $('spel').hidden = false; $('bord').hidden = true; $('titel').textContent = (s == 'o' ? 'Oefenen ' : '') + (i + 1) + '. ' + titel(lijst[s][i]); const tip = TIPS[s + (i + 1)]; $('tip').hidden = !tip; $('tip').textContent = tip || ''; los(); maat(); mik(1); toonBalk(); }
+const G = { aan: false, pauze: false, s: 'o', i: 0, spoor: [], hulp: false, wacht: true, cx: 0, cy: 0, v: [0, 0, W, H], T: 40, klaar: 0, schud: 0 };
+const TIPS = { o1: 'Loop met de pijltjes, of schuif met je vinger. Pak alle stroompjes en ga naar het stopcontact.', o2: 'Kogels vallen en rollen. Graaf ze niet boven je eigen hoofd los.', o3: 'Pak de rode bom. Sta even stil en houd spatie of ✋ twee tellen vast: dan leg je hem neer. Wegwezen! De schakelkast laat de gele bom knallen.', e1: 'Je hoeft niet alles te pakken. Zijn er genoeg stroompjes, dan gaat het stopcontact knipperen.', e2: 'Een kogel kun je opzij duwen als er een leeg vakje achter zit.', e3: 'Kniptangen lopen langs de muur. Een kogel op hun kop geeft een knal.', e4: 'Chips zitten in de weg. Leg er een rode bom naast, en dan wegwezen.', e5: 'Een oranje bom knalt als hij valt. Graaf hem los en zorg dat je ver genoeg weg bent.', e6: 'Door een buis kun je alleen de kant van de pijl op, en erachter moet het leeg zijn.', e7: 'Kijk eerst hoe ze lopen. Haast is voor mensen met een verzekering.', e8: 'Twee rode bommen, twee versperringen. En een oranje bom boven de chips.', e9: 'Kogels rollen van elkaar af. Denk na voordat je eronderuit stapt.', e10: 'De rode bom ligt ver weg. Goed onthouden waar je hem nodig had.', e11: 'Kniptangen, kogels en een bom. Gezellig.', e12: 'Alles door elkaar. Neem er gerust iets sterkers dan limonade bij.' };
+function start(s, i) { G.s = s; G.i = i; e.start(lijst[s][i], 1 + Math.random() * 65535 | 0); Object.assign(G, { aan: true, pauze: false, hulp: false, wacht: true, spoor: [e.save()], klaar: 0, schud: 0, v: s == 'g' ? [0, 0, W, H] : vak(lijst[s][i]) }); stand.laatst = s + (i + 1); zet(SL, JSON.stringify(stand)); $('menu').hidden = true; $('spel').hidden = false; $('bord').hidden = true; $('titel').textContent = (s == 'o' ? 'Oefenen ' : '') + (i + 1) + '. ' + titel(lijst[s][i]); const tip = TIPS[s + (i + 1)]; $('tip').hidden = !tip; $('tip').textContent = tip || ''; los(); maat(); mik(1); toonBalk(); }
 function menu() { G.aan = false; $('spel').hidden = true; $('menu').hidden = false; toon(); document.querySelector('.nu')?.scrollIntoView({ block: 'center' }); }
 function bord(kop, tekst, knoppen) { $('bord').hidden = false; $('bord').querySelector('h3').textContent = kop; $('bord').querySelector('p').textContent = tekst; $('bord').querySelector('.kn').replaceChildren(...knoppen.map(([t, f], i) => { const b = document.createElement('button'); b.textContent = t; if (!i) b.className = 'hoofd'; b.onclick = f; return b; })); }
 const opnieuw = () => start(G.s, G.i);
@@ -115,7 +117,7 @@ function klink(v) { if (v & EV.Explosion) { ruis(.7, .5, 1800); G.schud = 12; } 
 // ---------- tikken en tekenen ----------
 function tik() {
   const d = raak && raak.d !== null ? raak.d : pijlen.length ? pijlen.at(-1) : null, ruimte = spatie || pak;
-  if (G.wacht) { if (d === null && !ruimte) return; G.wacht = false; if (G.s == 'g') $('tip').hidden = true; }
+  if (G.wacht) { if (d === null && !ruimte) return; G.wacht = false; if (G.s != 'o') $('tip').hidden = true; }
   const v = e.step(input(d, ruimte)); klink(v); if (G.schud) G.schud--;
   if (e.status == Status.Playing) { if (e.tick % 35 == 0) { const s = e.save(); G.spoor.push(s); tikVan.set(s, e.tick); if (G.spoor.length > 120) G.spoor.splice(1, 1); } } else if (e.status != Status.Dying || ++G.klaar > 45) { if (G.klaar < 999) { G.klaar = 999; einde(); } }
 }
@@ -123,7 +125,9 @@ function maat() { const q = Math.min(devicePixelRatio || 1, 2), b = innerWidth, 
 addEventListener('resize', () => { if (G.aan) { maat(); mik(1); } });
 const TERUG = [[0, 1], [1, 0], [0, -1], [-1, 0]];
 function stek() { const m = e.murphy; let x = m.x, y = m.y; if (m.length && [Action.Walk, Action.Pushing, Action.ThroughPort].includes(m.action)) { const r = (1 - m.tick / m.length) * (m.action == Action.ThroughPort ? 2 : 1); x += TERUG[m.dir][0] * r; y += TERUG[m.dir][1] * r; } return [x, y, m]; }
-function mik(meteen) { const [x, y] = stek(), b = cv.width / G.T, h = (cv.height - G.top) / G.T, kl = (v, n, m) => n >= m ? (m - n) / 2 : Math.max(0, Math.min(m - n, v)), tx = kl(x + .5 - b / 2, b, W), ty = kl(y + .5 - h / 2, h, H), s = meteen ? 1 : .18; G.cx += (tx - G.cx) * s; G.cy += (ty - G.cy) * s; }
+// het stuk waar iets te doen is, met één rand muur eromheen: daar blijft het beeld bij (eigen levels zijn kleiner dan het bord)
+function vak(b) { let x0 = W, x1 = 0, y0 = H, y1 = 0; for (let i = 0; i < W * H; i++) if (b[i] != K.Hardware) { const x = i % W, y = i / W | 0; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } return [x0 - 1, y0 - 1, x1 - x0 + 3, y1 - y0 + 3]; }
+function mik(meteen) { const [x, y] = stek(), b = cv.width / G.T, h = (cv.height - G.top) / G.T, kl = (v, n, m) => n >= m ? (m - n) / 2 : Math.max(0, Math.min(m - n, v)), [vx, vy, vb, vh] = G.v, tx = vx + kl(x - vx + .5 - b / 2, b, vb), ty = vy + kl(y - vy + .5 - h / 2, h, vh), s = meteen ? 1 : .18; G.cx += (tx - G.cx) * s; G.cy += (ty - G.cy) * s; }
 function teken() {
   const T = G.T, { kinds, looks, dirs, progs, flags, phases, timers } = e, sx = G.schud ? Math.sin(G.schud * 2) * G.schud * T / 160 : 0, ox = Math.round(-G.cx * T + sx), oy = Math.round(G.top - G.cy * T);
   c.fillStyle = '#0a0d15'; c.fillRect(0, 0, cv.width, cv.height);
