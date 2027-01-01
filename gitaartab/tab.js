@@ -54,12 +54,12 @@ function kiesPartij(k){partij=k=='mijn'?k:+k;const akk=partij===akkSpoor;if(!akk
 function teken(){const s=spoor(),akk=s.akk,M=D.maat,per=new Map(),vier=x=>Math.round(x*48)/48;
  for(const a of akk?[]:blad(s)){const b=vier(a[4]);if(!per.has(b))per.set(b,[]);per.get(b).push(a)}
  groepen=[...per].sort((p,q)=>p[0]-q[0]).map(([b,l])=>({b,m:l.filter(a=>!(a[8]&1)).map(a=>a[2]),l,vast:l.every(a=>a[9]&&a[9].join()==stem.join())?l.map(a=>({s:a[6],f:a[8]&1?0:a[7],x:a[8]&1})).sort((p,q)=>p.s-q.s):null})).filter(g=>g.vast||g.m.length);greep=Greep.bereken(groepen,stem);
- const ns=stem.length,rij=ns==6?18:19,Y=q=>(ns-1-q)*rij+9,maten=Array.from({length:aantal},()=>({h:'',sl:[]}));let mist=0,ak='';
+ strook=weergave=='strook'&&!druk;const smal=matchMedia('(max-width:760px)').matches,ns=stem.length,rij=strook?smal?26:31:ns==6?18:19,hn=strook?smal?11:13:8,Y=q=>(ns-1-q)*rij+(strook?rij>>1:9),maten=Array.from({length:aantal},()=>({h:'',sl:[]}));let mist=0,ak='';
  const zestien=new Set(groepen.filter(g=>Math.abs(g.b*4-Math.round(g.b*4))<.02&&Math.round(g.b*4)%2).map(g=>Math.floor(g.b/M+1e-6))),hoe=ns==6?$('kAanslag').value:'geen';
  groepen.forEach((g,i)=>{const r=greep[i];let aan=0;mist+=r.mist;const volg=groepen[i+1]?groepen[i+1].b:1e9,nr=Math.floor(g.b/M+1e-6);if(!maten[nr])return;
   const naam=g.m.length>1?Greep.akkoord(g.m):'';if(naam&&(naam!=ak||Math.abs(g.b-nr*M)<.01&&!maten[nr].ak)){maten[nr].h+=`<span class="ak" style="left:${(g.b/M-nr)*100}%">${naam}</span>`;maten[nr].ak=1;maten[nr].vol=g.b/M-nr>.7}if(naam)ak=naam;
   for(const n of r.n){const a=g.vast?g.l.find(a=>a[6]==n.s):g.l.find(a=>a[2]==stem[n.s]+n.f),vl=a[8]||0,cijfer=vl&1?'x':n.f+(vl&16?'b':'')+(vl&32?'~':'')+(vl&8?'h':'')+(vl&4?'/':'');let e=Math.min(g.b+Math.max(.2,a[5]),Math.max(g.b+.2,volg)); // tot de volgende aanslag
-   for(let q=nr;q<maten.length&&q*M<e-.05;q++){const van=Math.max(g.b,q*M),tot=Math.min(e,(q+1)*M);maten[q].h+=`<span class="n ${vl&1?'X':n.v}${vl&2?' pm':''}${q>nr?' door':''}" style="left:${(van/M-q)*100}%;width:calc(${(tot-van)/M*100}% - 1px);top:${20+Y(n.s)-8}px">${q>nr?'':cijfer}</span>`}
+   for(let q=nr;q<maten.length&&q*M<e-.05;q++){const van=Math.max(g.b,q*M),tot=Math.min(e,(q+1)*M);maten[q].h+=`<span class="n ${vl&1?'X':n.v}${vl&2?' pm':''}${q>nr?' door':''}" style="left:${(van/M-q)*100}%;width:calc(${(tot-van)/M*100}% - 1px);top:${20+Y(n.s)-hn}px">${q>nr?'':cijfer}</span>`}
    aan||=1;maten[nr].sl.push(Math.round((g.b-nr*M)*48)+':'+n.s+':'+cijfer+(vl&2?'m':''))}
   if(aan&&hoe!='geen'){const op=hoe=='omenom'&&Math.round(g.b*(zestien.has(nr)?4:2))%2;maten[nr].aan=(maten[nr].aan||'')+`<i class="${op?'op':'neer'}" style="left:${(g.b/M-nr)*100}%">${op?'↑':'↓'}</i>`}});
  if(akk){const eerst=new Set();for(const[b,n]of gp.akkoorden){const nr=Math.floor(b/M+1e-6);if(maten[nr]){maten[nr].h+=`<b class="ga" data-ga="${b}" style="left:${(b/M-nr)*100}%">${n}</b>`;if(b==nr*M)eerst.add(nr)}}
@@ -70,25 +70,48 @@ function teken(){const s=spoor(),akk=s.akk,M=D.maat,per=new Map(),vier=x=>Math.r
  if(partij=='mijn'&&mijn.length>1)for(const q of mijn)maten[q.van-1].stuk=`Vanaf maat ${q.van}: ${spoorNaam(q.k)}`;
  if(gp)gp.stukken.forEach(([m,naam],i)=>{const q=maten[m-1];if(q){q.stuk=naam+(q.stuk?' · '+q.stuk.replace(/^Vanaf maat \d+: /,''):'');q.tot=(gp.stukken[i+1]||[aantal+1])[0]-1}});{const gewoon=[GIT,BAS].some(L=>Object.values(L)[0].join()==stem.join()),d=stem.map(x=>x-Object.values(stem.length==6?GIT:BAS)[0][stem.indexOf(x)]);$('stemRegel').hidden=!!nummers[$('kNummer').value].url;$('stemTekst').innerHTML=gewoon?`Stemming: <b>${stem.map(x=>Greep.snaar(x,stem)).join(' ')}</b> (gewoon)`:`<b>Stem je ${stem.length==6?'gitaar':'bas'} eerst anders: ${stem.map(x=>Greep.snaar(x,stem)).join(' ')}</b><br>${d.every(x=>x==-1)?'Alle snaren een halve toon lager dan gewoon.':d.every(x=>x==-2)?'Alle snaren een hele toon lager dan gewoon.':'Van dik naar dun.'}`;$('stemRegel').classList.toggle('let',!gewoon);$('stemKnop').href='stemmen.html?s='+stem.join()+'&n='+encodeURIComponent(nummers[$('kNummer').value].naam)}
  {const v=(s.blad||[]).reduce((q,a)=>q|a[8],0);$('uitlegGp').hidden=!v;$('uitlegGp').querySelectorAll('[data-v]').forEach(e=>e.hidden=!(v&e.dataset.v))}
- const eerder={};$('blad').className='blad'+(ns<6?' bas':'');const kol=!druk&&matchMedia('(max-width:760px)').matches?2:4;$('blad').style.setProperty('--kol',kol);
+ const namen=d=>stem.map((x,q)=>`<span class="snaar" style="top:${Y(q)+d}px">${Greep.snaar(x,stem)}</span>`).join('');$('snaren').innerHTML=strook&&!akk?namen(KOP+14):'';$('snaren').hidden=!strook||akk;
+ const eerder={};$('blad').className='blad'+(ns<6?' bas':'');document.body.classList.toggle('strook',strook);$('blad').style.setProperty('--nh',2*hn+'px');const kol=strook?1e9:!druk&&smal?2:4;$('blad').style.setProperty('--kol',kol);
  let lijnen='';for(let q=0;q<ns;q++)lijnen+=`<i class="sn" style="top:${Y(q)}px"></i>`;for(let t=1;t<M;t++)lijnen+=`<i class="tl" style="left:${t/M*100}%"></i>`;
  let kolom=0,over=0;$('maten').innerHTML=maten.map((m,i)=>{if(over){over--;return''}
   const kop=m.stuk?`<div class="stukkop">${esc(m.stuk)}${m.tot?` <button class="oefen" data-van="${i+1}" data-tot="${m.tot}">Oefen dit stuk</button>`:''}</div>`:'';if(kop)kolom=0;
   let r=0;while(maten[i+r]&&!maten[i+r].h&&!maten[i+r].t&&!(r&&maten[i+r].stuk))r++;if(r>1){over=r-1;kolom=0;return kop+`<div class="rust" data-m="${i}" data-n="${r}">Maat ${i+1} t/m ${i+r}: <span>${r} maten rust</span></div>`}
   const c=kolom++%kol;const k=m.sl.sort().join(),z=k&&eerder[k];if(k&&!z)eerder[k]=i+1;
-  const sn=c==0&&!akk?stem.map((x,q)=>`<span class="snaar" style="top:${Y(q)+14}px">${Greep.snaar(x,stem)}</span>`).join(''):'';
+  const sn=c==0&&!akk&&!strook?namen(14):'';
   return kop+`<div class="maat${c==kol-1||i==aantal-1||maten[i+1].stuk||maten[i+1]&&maten[i+2]&&!maten[i+1].h&&!maten[i+2].h?' eind':''}" data-m="${i}" style="${ns==6||m.t?'':'min-height:115px'}"><span class="nr">${i+1}</span>${sn}${z&&!m.vol?`<span class="net">als ${z}</span>`:''}<div class="balk" style="height:${akk?44:ns*rij}px">${akk?lijnen.replace(/<i class="sn".*?<\/i>/g,'')+m.h:lijnen}</div>${akk?'':m.h}${hoe=='geen'?'':`<div class="aan">${m.aan||''}</div>`}${m.t?`<div class="tk">${m.t}</div>`:''}</div>`}).join('');
  // akkoordnaam en "als maat" naast het maatnummer
  $('maten').querySelectorAll('.ak').forEach(e=>{if(parseFloat(e.style.left)<8)e.style.left='26px'});
- $('maten').querySelectorAll('[data-m]').forEach(e=>e.onclick=()=>{$('sVan').value=+e.dataset.m+1;if(+$('sTot').value<=+e.dataset.m)$('sTot').value=aantal;lusKleur();if(speelt&&speelt.cd)cdStart(+e.dataset.m);else if(speelt)speel();else stop()});
+ $('maten').querySelectorAll('[data-m]').forEach(e=>e.onclick=()=>{$('sVan').value=+e.dataset.m+1;if(+$('sTot').value<=+e.dataset.m)$('sTot').value=aantal;lusKleur();if(speelt&&speelt.cd)cdStart(+e.dataset.m);else if(speelt)speel();else{stop();naarVan(1)}});
  $('maten').querySelectorAll('.oefen').forEach(e=>e.onclick=()=>{$('sVan').value=e.dataset.van;$('sTot').value=e.dataset.tot;$('sLus').checked=true;lusKleur();if($('sWat').value!='cd')speel()});
  $('sub').textContent=`${akk?'Akkoorden om mee te spelen':s.naam||'Partij'}, ${aantal} maten, ${Math.round(60/((seconde(aantal*M)-seconde(0))/(aantal*M)))} tellen per minuut, ${M}/4`;
- melding(mist?`${mist} noten passen niet op deze hals en staan er niet bij. Probeer een andere stemming.`:'');lusKleur();plekken=null;zetWoorden()}
+ melding(mist?`${mist} noten passen niet op deze hals en staan er niet bij. Probeer een andere stemming.`:'');lusKleur();plekken=null;legStrook();zetWoorden();if(strook){$('maten').style.height=Math.max(...[...$('maten').children].map(e=>e.offsetTop+e.offsetHeight))+'px';if(!speelt)naarVan()}}
 function lusKleur(){const a=+$('sVan').value,b=+$('sTot').value,aan=$('sLus').checked;$('maten').querySelectorAll('[data-m]').forEach(e=>{const m=+e.dataset.m+1;e.classList.toggle('lus',aan&&m+(+e.dataset.n||1)>a&&m<=b)})}
+
+// ---------- weergave Schuif: alle maten op één lange regel die onder een vaste streep door schuift ----------
+// Elke maat staat los op zijn plek; tijdens het spelen staan alleen de maten in beeld aan (elk een eigen laag), anders wordt de laag te groot voor een iPad.
+// Spelen = transform op #maten, stilstaan = gewoon met de vinger schuiven (scrollLeft van #baan).
+const KOP=30,RUIMTE=[.6,.75,.9,1,1.2,1.45,1.75];let strook=false,kopX=0,baanX=0,koppen=[];
+const bewaard=k=>{try{return localStorage.getItem(k)||''}catch(e){return''}},bewaar=(k,w)=>{try{localStorage.setItem(k,w)}catch(e){}};
+let weergave=bewaard('gitaartab_weergave')=='strook'?'strook':'blad',ruimte=+bewaard('gitaartab_ruimte')||1;
+function legStrook(){const M=$('maten'),baan=$('baan');koppen=[];M.style.transform='';if(!strook){M.style.width=M.style.height='';return}
+ const W=baan.clientWidth,tel=Math.max(58,Math.min(125,W/9.5))*ruimte,mb=tel*D.maat;kopX=Math.round(Math.max(60,W*(W<760?.24:.28)));let x=kopX;
+ for(const e of M.children){e.style.left=x+'px';if(e.dataset.m){const w=mb*(e.classList.contains('rust')?2:1);e.style.width=w+'px';x+=w}else koppen.push({e,x})}
+ M.style.width=x+W-kopX+'px';$('streep').style.left=kopX+'px'}
+const toonMaat=(e,aan)=>{if(e._uit!==!aan){e._uit=!aan;e.style.display=aan?'':'none'}};
+function strookBij(q){const W=$('baan').clientWidth,l=q.x-kopX-40,r=q.x+q.w+W-kopX+40;for(const p of plekken)toonMaat(p.e,p.x<r&&p.x+p.w>l);for(const p of koppen)toonMaat(p.e,p.x<r&&p.x+400>l)}
+function strookLos(){if(!strook||!document.body.classList.contains('schuift'))return;document.body.classList.remove('schuift');(plekken||[]).concat(koppen).forEach(p=>toonMaat(p.e,true));$('maten').style.transform='';$('baan').scrollLeft=baanX}
+function naarVan(zacht){if(!strook||speelt)return;const q=plek((+$('sVan').value||1)-1);if(q)$('baan').scrollTo({left:q.x-kopX,behavior:zacht&&Math.abs(q.x-kopX-$('baan').scrollLeft)<$('baan').clientWidth?'smooth':'instant'})}
+// zelf schuiven kiest de maat waar je begint
+{let hand=0,wacht=0;const baan=$('baan');for(const k of['pointerdown','wheel','touchmove'])baan.addEventListener(k,()=>hand=performance.now(),{passive:true});
+ baan.addEventListener('scroll',()=>{if(!strook||speelt||$('sLus').checked||performance.now()-hand>2500)return;clearTimeout(wacht);wacht=setTimeout(()=>{if(speelt||!strook)return;let k=null;plek(0);for(const p of plekken)if(p.x<=baan.scrollLeft+kopX+p.w*.5)k=p;if(k){$('sVan').value=k.m+1;if(+$('sTot').value<k.m+1)$('sTot').value=aantal;stop()}},180)},{passive:true})}
+function zetWeergave(w){weergave=w;bewaar('gitaartab_weergave',w);strookLos();weergKnoppen();if(D)teken()}
+const weergKnoppen=()=>{$('wBlad').setAttribute('aria-pressed',weergave!='strook');$('wStrook').setAttribute('aria-pressed',weergave=='strook');$('wRuimte').hidden=weergave!='strook';$('wMin').disabled=ruimte<=RUIMTE[0];$('wPlus').disabled=ruimte>=RUIMTE.at(-1)};
+$('wBlad').onclick=()=>zetWeergave('blad');$('wStrook').onclick=()=>zetWeergave('strook');
+const zetRuimte=d=>{let i=RUIMTE.findIndex(r=>r>=ruimte-.01);i=Math.max(0,Math.min(RUIMTE.length-1,i+d));ruimte=RUIMTE[i];bewaar('gitaartab_ruimte',ruimte);weergKnoppen();if(D)teken()};$('wMin').onclick=()=>zetRuimte(-1);$('wPlus').onclick=()=>zetRuimte(1);weergKnoppen();
 
 // ---------- meespelen ----------
 let ac=null,speelt=null,beurt=0,wijzer=null;
-function stop(){beurt++;$('cd').hidden=$('sWat').value!='cd';echt.pause();echtKnoppen();document.querySelector('.speler').classList.toggle('cdaan',!$('cd').hidden);$('sSpeel').hidden=!$('cd').hidden;document.querySelector('.speler').classList.remove('loopt','echtloopt');$('cdLoopt').hidden=true;$('cdTik').textContent=`Tik op de eerste tel van maat ${$('sVan').value}`;$('cdStand').textContent='Zet je muziek op en tik mee.';slaap();if(speelt&&!speelt.cd&&!speelt.echt&&ac)Muziek.stop(ac,.15);speelt=null;$('sSpeel').textContent='Speel';if(wijzer)wijzer.remove();nuBij(null);document.querySelectorAll('.rust span').forEach(e=>e._t=e.textContent=e.parentNode.dataset.n+' maten rust')}
+function stop(){beurt++;strookLos();$('cd').hidden=$('sWat').value!='cd';echt.pause();echtKnoppen();document.querySelector('.speler').classList.toggle('cdaan',!$('cd').hidden);$('sSpeel').hidden=!$('cd').hidden;document.querySelector('.speler').classList.remove('loopt','echtloopt');$('cdLoopt').hidden=true;$('cdTik').textContent=`Tik op de eerste tel van maat ${$('sVan').value}`;$('cdStand').textContent='Zet je muziek op en tik mee.';slaap();if(speelt&&!speelt.cd&&!speelt.echt&&ac)Muziek.stop(ac,.15);speelt=null;$('sSpeel').textContent='Speel';if(wijzer)wijzer.remove();nuBij(null);document.querySelectorAll('.rust span').forEach(e=>e._t=e.textContent=e.parentNode.dataset.n+' maten rust')}
 async function speel(verder){if($('sWat').value=='cd'){stop();$('cdTik').scrollIntoView({block:'nearest'});return}if($('sWat').value=='echt'){echtSpeel();return}wakker();const ik=++beurt;if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();if(ac.state!='running')ac.resume();
  if(speelt&&!verder)Muziek.stop(ac,.1);speelt=null;$('sSpeel').textContent='Stop';
  const wat=$('sWat').value,snel=+$('sTempo').value,wie=n=>partij=='mijn'?wieIk(n[4]):partij,mee=(s,k,n)=>{if(wat=='solo')return wie(n)==k;if(s.bundel)return false;if(wat=='alles')return true;const w=wie(n),b=D.sporen[w]&&D.sporen[w].bundel;return w!=k&&!(b&&b.includes(s.naam))},sp=D.sporen.map((s,k)=>({...s,noten:s.noten.filter(n=>mee(s,k,n))})).filter(s=>s.noten.length);
@@ -113,9 +136,9 @@ function volg(k){if(!speelt){return}k=(k||performance.now())/1000;const s=speelt
  if(!s.echt&&nu>=s.eind+.2){stop();return}
  const b=telVan(s.a+Math.max(0,nu-s.t0)*s.snel),m=Math.min(aantal-1,Math.floor(b/D.maat+1e-4)),q=plek(m);
  if(q){const{e:el,n}=q;if(!wijzer){wijzer=document.createElement('i');wijzer.id='wijzer'}
-  if(m!=s.maat||q!=hier||!wijzer.isConnected){s.maat=m;hier=q;wijzer.style.height=(q.rust?q.h:q.h-16)+'px';if(!wijzer.isConnected)$('maten').append(wijzer);const r=el.getBoundingClientRect();if(r.top<20||r.bottom>document.querySelector('.speler').getBoundingClientRect().top-10)scrollBy({top:r.top-90,behavior:'smooth'})}
+  if(m!=s.maat||q!=hier||!strook&&!wijzer.isConnected){s.maat=m;hier=q;if(strook){if(!document.body.classList.contains('schuift')){document.body.classList.add('schuift');$('baan').scrollLeft=0}strookBij(q)}else{wijzer.style.height=(q.rust?q.h:q.h-16)+'px';if(!wijzer.isConnected)$('maten').append(wijzer)}const r=(strook?$('blad'):el).getBoundingClientRect();if(r.top<20||r.bottom>document.querySelector('.speler').getBoundingClientRect().top-10)scrollBy({top:r.top-90,behavior:'smooth'})}
   if(s.echt&&nu<0){zet($('eStand'),`Maat 1 begint over ${Math.ceil(-nu*tpm()/echtTijd.tempo/echt.playbackRate)}`);s.tik=-1}else if(s.cd||s.echt){const t=Math.min(D.maat-1,Math.floor(b-m*D.maat+1e-3));if(t!=s.tik||m!=s.tm){s.tik=t;s.tm=m;const st=$(s.cd?'cdStand':'eStand');st._t=null;st.innerHTML=`Maat ${m+1} <span>${Array.from({length:D.maat},(_,q)=>`<i class="${q==t?'aan1':''}">${q+1}</i>`).join('')}</span>${n>1?` nog ${q.m+n-m} maten rust`:''}`}}
-  const p=Math.max(0,Math.min(1,(b/D.maat-q.m)/n));wijzer._p=p*100;wijzer.style.transform=`translate3d(${(q.x+p*q.w).toFixed(2)}px,${q.y+(q.rust?0:18)}px,0)`;
+  const p=Math.max(0,Math.min(1,(b/D.maat-q.m)/n));wijzer._p=p*100;if(strook){baanX=q.x+p*q.w-kopX;$('maten').style.transform=`translate3d(${(-baanX).toFixed(2)}px,0,0)`}else wijzer.style.transform=`translate3d(${(q.x+p*q.w).toFixed(2)}px,${q.y+(q.rust?0:18)}px,0)`;
   if(n>1){const o=q.m+n-m;zet(el.querySelector('span'),o>1?`nog ${o} maten rust`:'let op, je mag zo')}}
  nuBij(s.echt&&nu<0?0:b);requestAnimationFrame(volg)}
 // ---------- tekst onder de tel: elk woord begint waar het gezongen wordt; past het niet, dan schuiven de woorden zo weinig mogelijk op ----------
@@ -124,7 +147,7 @@ function zetWoorden(){if(druk||!gp||!gp.tekst)return;const W=$('maten').clientWi
  for(const l of rijen.values()){l.sort((a,b)=>a.wil-b.wil);const som=l.reduce((s,q)=>s+q.w,0),k=Math.min(1,(W-4)/som);if(k<.8)continue; // te vol: gewoon achter elkaar laten staan
   const B=[];for(const q of l){q.w*=k;let c={l:[q],len:q.w,som:q.wil};const px=c=>Math.max(0,Math.min(W-c.len,c.som/c.l.length));while(B.length&&px(B.at(-1))+B.at(-1).len>px(c)){const v=B.pop();c={l:[...v.l,...c.l],len:v.len+c.len,som:v.som+c.som-c.l.length*v.len}}c.x=px(c);B.push(c)}
   for(const c of B){let x=c.x;for(const q of c.l){q.t.classList.add('los');if(k<1)q.t.style.fontSize=13*k+'px';q.e.style.left=(x-q.x0).toFixed(1)+'px';x+=q.w}}}}
-let breedte=0;addEventListener('resize',()=>{plekken=null;if(D&&innerWidth!=breedte){breedte=innerWidth;zetWoorden()}});
+let breedte=0;addEventListener('resize',()=>{plekken=null;if(D&&innerWidth!=breedte){breedte=innerWidth;if(strook)teken();else zetWoorden()}});
 // strook boven de knoppen tijdens het spelen: greep van nu en de volgende, en de regel die gezongen wordt
 let nuAk=null,nuR=null,nuW=null;
 function nuBij(b){const el=$('nu'),akk=D&&spoor()&&spoor().akk,zang=gp&&gp.tekst;if(b==null||!akk&&!zang){if(!el.hidden||nuW!=null){el.hidden=true;nuAk=nuR=nuW=null;document.querySelectorAll('.zing,.ganu').forEach(e=>e.classList.remove('zing','ganu'))}return}
@@ -202,7 +225,7 @@ function slaap(){if(slot){slot.release();slot=null}}
 
 // ---------- knoppen ----------
 $('sSpeel').onclick=()=>speelt||$('sSpeel').textContent=='Stop'?stop():speel();
-for(const k of['sTempo','sWat','sVan','sTot'])$(k).onchange=()=>{lusKleur();if(speelt&&speelt.cd){if(k=='sWat')stop();if($('sWat').value=='echt')haalEcht();return}if(k=='sWat'&&$('sWat').value=='echt'&&!echtNaam){stop();haalEcht();return}if(speelt&&$('sWat').value!='cd')speel();else stop()};$('sLus').onchange=lusKleur;
+for(const k of['sTempo','sWat','sVan','sTot'])$(k).onchange=()=>{lusKleur();if(speelt&&speelt.cd){if(k=='sWat')stop();if($('sWat').value=='echt')haalEcht();return}if(k=='sWat'&&$('sWat').value=='echt'&&!echtNaam){stop();haalEcht();return}if(speelt&&$('sWat').value!='cd')speel();else{stop();if(k=='sVan')naarVan(1)}};$('sLus').onchange=lusKleur;
 $('kNummer').onchange=()=>open(+$('kNummer').value);$('kPartij').onchange=()=>{stop();kiesPartij($('kPartij').value)};
 $('kStem').onchange=()=>{stem=hals[$('kStem').value];teken()};
 $('kSpotify').onclick=()=>{$('sWat').value='cd';stop()};$('kPrint').onclick=()=>print();$('kAanslag').onchange=()=>{if(akkSpoor>=0){zetSlagen();if(spoor().akk&&speelt&&!speelt.cd&&!speelt.echt)stop()}teken()};

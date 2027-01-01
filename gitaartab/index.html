@@ -69,8 +69,20 @@ select,input[type=number]{display:block;width:100%;font:inherit;font-size:16px;c
 #nuAkk{display:flex;align-items:center;gap:10px;flex:none;--papier:#241c14;--inkt:#fff;--dof:#d9ccb0;--lijn2:#8f8067}#nuG,#straksG{display:flex;align-items:center;gap:4px}#nuG b{font-size:30px;min-width:48px}#straks{opacity:.72}#straks b{font-size:19px;min-width:30px}#straks small{display:block;font-size:12px;height:16px;white-space:nowrap}
 #nuTekst{flex:1;min-width:0}.rg{font-size:21px;line-height:1.25;font-weight:700;min-height:26px;color:#cfc1a3}.rg .zing{color:#fff}.rg.straks,.rg.wacht{font-size:15px;font-weight:400;color:#a99b80;min-height:19px}
 @media(max-width:760px){.speler #nu{flex-wrap:wrap;gap:4px 14px}#nuTekst{flex:1 1 100%}.rg{font-size:18px}.ga{font-size:23px}.tk{font-size:13px}#stand{margin-left:0}.echtloopt #eTijd .knop{font-size:13px;padding:8px}.echtloopt #eVersie{max-width:112px;font-size:14px}.echtloopt #echt{gap:6px}}
+#weerg{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:0 0 14px 44px}#weerg div{display:inline-flex;border:2px solid var(--inkt);border-radius:10px;overflow:hidden}#weerg div button{font:700 16px/1 system-ui,sans-serif;border:0;background:var(--papier);color:var(--inkt);padding:13px 18px;min-height:44px;cursor:pointer}#weerg [aria-pressed=true]{background:var(--inkt);color:#fff}
+#weerg>span{color:var(--dof);font-size:15px}#wRuimte[hidden]{display:none}#wRuimte button{width:44px;height:44px;border:0;border-radius:10px;background:#dccfae;color:var(--inkt);font:700 22px/1 system-ui,sans-serif;cursor:pointer}#wRuimte button:disabled{opacity:.4}
+#streep,#snaren{display:none}
+.strook .vel{max-width:none;padding-bottom:440px}.strook .blad{position:relative;margin:0 -16px;padding:10px 0 12px;border-width:1px 0;border-radius:0;overflow:hidden}
+.strook #baan{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}.schuift #baan{overflow:hidden}
+.strook .maten{display:block}.strook .maat,.strook .rust{position:absolute;top:30px;margin:0;border-radius:0}.strook .stukkop{position:absolute;top:0;margin:0;white-space:nowrap;padding-left:4px;z-index:2;line-height:28px}.strook .stukkop .oefen{padding:6px 10px}
+.schuift #maten{will-change:transform}.schuift .maat,.schuift .rust,.schuift .stukkop{will-change:transform}
+.strook .rust{top:50px;height:110px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:17px}
+.strook .n{height:var(--nh);line-height:var(--nh);font-size:17px;border-radius:6px;min-width:20px}.strook .n.pm{line-height:calc(var(--nh) - 2px)}.strook .aan{height:24px}.strook .aan i{font-size:20px;line-height:24px}.strook .ak{font-size:15px;line-height:18px}.strook .tk{font-size:18px}
+.strook #streep{display:block;position:absolute;top:34px;bottom:12px;width:3px;margin-left:-1.5px;border-radius:2px;background:var(--vuur);z-index:3;pointer-events:none}
+.strook #snaren:not([hidden]){display:block;position:absolute;top:10px;bottom:0;left:0;width:30px;background:linear-gradient(90deg,var(--papier) 75%,transparent);z-index:4;pointer-events:none}.strook #snaren .snaar{left:8px;font-size:13px}
+@media(max-width:760px){#weerg{margin-left:0}.strook .n{font-size:14px;min-width:16px}.strook .tk{font-size:15px}.strook #snaren:not([hidden]){width:24px}.strook #snaren .snaar{left:5px;font-size:11px}}
 @page{size:A4;margin:12mm 10mm}
-@media print{#stand{display:none!important}#stemKnop{display:none}.oefen{display:none}.stukkop{break-after:avoid}#mPaneel{display:none!important}.keus,.speler,.terug,.melding,#wijzer{display:none!important}body{background:#fff}.maat{break-inside:avoid}.n,.legenda b{-webkit-print-color-adjust:exact;print-color-adjust:exact}.vel{padding:0!important;max-width:none}.vel>p:last-child{display:none}.blad{border:0!important;background:#fff!important;padding:0 0 0 24px!important}.n.O{background:#fff}h1,.sub{margin-left:0}}
+@media print{#weerg{display:none!important}#stand{display:none!important}#stemKnop{display:none}.oefen{display:none}.stukkop{break-after:avoid}#mPaneel{display:none!important}.keus,.speler,.terug,.melding,#wijzer{display:none!important}body{background:#fff}.maat{break-inside:avoid}.n,.legenda b{-webkit-print-color-adjust:exact;print-color-adjust:exact}.vel{padding:0!important;max-width:none}.vel>p:last-child{display:none}.blad{border:0!important;background:#fff!important;padding:0 0 0 24px!important}.n.O{background:#fff}h1,.sub{margin-left:0}}
 </style>
 </head>
 <body>
@@ -79,6 +91,7 @@ select,input[type=number]{display:block;width:100%;font:inherit;font-size:16px;c
   <h1 id="titel">Gitaartab</h1>
   <p class="sub" id="sub"></p>
   <div id="stand" role="group" aria-label="Wat speel je" hidden><button id="stAkk">Akkoorden</button><button id="stTab">Echte partij</button></div>
+  <div id="weerg"><span>Weergave</span><div role="group" aria-label="Weergave"><button id="wBlad">Klassiek</button><button id="wStrook">Schuif</button></div><span id="wRuimte" hidden><button id="wMin" aria-label="Maten smaller">−</button> ruimte <button id="wPlus" aria-label="Maten ruimer">+</button></span></div>
   <div class="keus">
     <label>Nummer<select id="kNummer"></select></label>
     <label class="alleentab">Partij<select id="kPartij"></select></label>
@@ -98,7 +111,7 @@ select,input[type=number]{display:block;width:100%;font:inherit;font-size:16px;c
   <div class="melding" id="melding" role="status"></div>
   <div id="grepen" hidden></div>
   <div class="legenda"><span><b style="background:var(--I)">I</b>wijsvinger</span><span><b style="background:var(--M)">M</b>middelvinger</span><span><b style="background:var(--R)">R</b>ringvinger</span><span><b style="background:var(--P)">P</b>pink</span><span><b style="color:var(--inkt);box-shadow:inset 0 0 0 2px var(--dof)">0</b>losse snaar</span><span id="uitlegGp" hidden><span data-v="1"><b style="background:#8d8474">x</b>gedempte snaar, geen toon</span><span data-v="2"><b class="n pm" style="position:static;background:var(--dof);display:inline-block;height:22px;line-height:18px">5</b>dempen met je handpalm (streepjes onder het cijfer)</span><span data-v="16"><b style="background:var(--dof)">b</b>snaar opdrukken</span><span data-v="32"><b style="background:var(--dof)">~</b>vibrato</span><span data-v="8"><b style="background:var(--dof)">h</b>volgende noot niet aanslaan, met je vinger</span><span data-v="4"><b style="background:var(--dof)">/</b>doorschuiven</span></span></div>
-  <div class="blad" id="blad"><div class="maten" id="maten"></div></div>
+  <div class="blad" id="blad"><div id="baan"><div class="maten" id="maten"></div></div><div id="snaren" hidden></div><i id="streep"></i></div>
   <p style="font-size:13px;color:var(--dof)">Je nummers blijven op dit apparaat. Komt een nummer uit een MIDI, dan heeft de computer de greep uitgerekend: ligt iets niet lekker, dan kan het vaak ook ergens anders op de hals. Komt het uit een tabbestand, dan staan de snaren en frets er zoals de maker ze bedoelde. Klanken: FluidR3 GM van Frank Wen, CC BY 3.0.</p>
 </div>
 <div class="speler"><div id="nu" hidden><div id="nuAkk"><div id="nuG"></div><div id="straks"><small id="straksT"></small><div id="straksG"></div></div></div><div id="nuTekst"></div></div><div id="echt" hidden>
