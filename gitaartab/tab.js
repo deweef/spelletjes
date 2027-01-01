@@ -330,7 +330,7 @@ function tikMee(){if(!speelt||!speelt.cd){cdStart(begin());return}
  cdZet(plek,snel)}
 const schuif=n=>{if(speelt&&speelt.cd){const d=n*60/tpm();speelt.anker[1]+=d;cdZet(cdPlek()+d)}};$('cdTerug').onclick=()=>schuif(-.5);$('cdVooruit').onclick=()=>schuif(.5);
 $('cdTpm').onchange=()=>{const v=cdTempo();$('cdTpm').value=Math.round(v*10)/10;Nummers.zetCd(nummers[$('kNummer').value].naam,v);if(speelt&&speelt.cd){const p=cdPlek();speelt.anker=[klokNu(),p];cdZet(p,v/tpm())}};
-const wakker=()=>Wakker.aan($('sWat').value!='cd',()=>{if(speelt&&speelt.echt&&echt.paused){echt.play().catch(()=>{});return true}return false}),slaap=()=>Wakker.af();
+const wakker=()=>Wakker.aan($('sWat').value!='cd',()=>{if(speelt&&speelt.echt&&echtLiep==beurt&&echt.paused&&!echt.seeking){echt.play().catch(()=>{});return true}return false}),slaap=()=>Wakker.af($('sWat').value=='cd');let echtLiep=-1;echt.addEventListener('playing',()=>{echtLiep=beurt});addEventListener('click',()=>setTimeout(()=>{if(!speelt)zet($('wak'),Wakker.zin())},1500));Wakker.blad(()=>$('sWat').value!='cd'&&!(speelt&&speelt.cd)); // echtLiep: de opname liep al echt (op een trage iPad duurt het zoeken langer dan een halve seconde)
 
 // ---------- knoppen ----------
 $('sSpeel').onclick=()=>speelt||$('sSpeel').textContent=='Pauze'?pauze():speel();

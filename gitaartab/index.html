@@ -75,7 +75,7 @@ select,input[type=number]{display:block;width:100%;font:inherit;font-size:16px;c
 .strook .vel{max-width:none;padding-bottom:440px}.strook .blad{position:relative;margin:0 -16px;padding:10px 0 12px;border-width:1px 0;border-radius:0;overflow:hidden}
 .strook #baan{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}.schuift #baan{overflow:hidden}
 .strook .maten{display:block}.strook .maat,.strook .rust{position:absolute;top:30px;margin:0;border-radius:0}.strook .stukkop{position:absolute;top:0;margin:0;white-space:nowrap;padding-left:4px;z-index:2;line-height:28px}.strook .stukkop .oefen{padding:6px 10px}
-#beeld{font-size:12px;color:#79694f}#beeld:empty{display:none}#vel{display:none}.schuift #vel{display:block;position:absolute;z-index:2;cursor:pointer}.schuift #maten{visibility:hidden}.strook .maat,.strook .rust{contain:layout style}
+#beeld,#wak{font-size:12px;color:#79694f}#beeld:empty,#wak:empty{display:none}#vel{display:none}.schuift #vel{display:block;position:absolute;z-index:2;cursor:pointer}.schuift #maten{visibility:hidden}.strook .maat,.strook .rust{contain:layout style}
 .strook .rust{top:50px;height:110px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:17px}
 .strook .n{height:var(--nh);line-height:var(--nh);font-size:17px;border-radius:6px;min-width:20px}.strook .n.pm{line-height:calc(var(--nh) - 2px)}.strook .aan{height:24px}.strook .aan i{font-size:20px;line-height:24px}.strook .ak{font-size:15px;line-height:18px}.strook .tk{font-size:18px}
 .strook #streep{display:block;position:absolute;top:34px;bottom:12px;width:3px;margin-left:-1.5px;border-radius:2px;background:var(--vuur);z-index:3;pointer-events:none}
@@ -103,7 +103,7 @@ select,input[type=number]{display:block;width:100%;font:inherit;font-size:16px;c
   <p class="sub" id="sub"></p>
   <div id="stand" role="group" aria-label="Wat speel je" hidden><button id="stAkk">Akkoorden</button><button id="stTab">Echte partij</button></div>
   <div id="weerg"><span>Weergave</span><div role="group" aria-label="Weergave"><button id="wBlad">Klassiek</button><button id="wStrook">Schuif</button></div><span id="wRuimte" hidden><button id="wMin" aria-label="Maten smaller">−</button> ruimte <button id="wPlus" aria-label="Maten ruimer">+</button></span></div>
-  <div id="beeld"></div>
+  <div id="beeld"></div><div id="wak"></div>
   <div class="keus">
     <label>Nummer<select id="kNummer"></select></label>
     <label class="alleentab">Partij<select id="kPartij"></select></label>

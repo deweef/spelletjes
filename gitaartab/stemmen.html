@@ -65,6 +65,7 @@ p{color:var(--dof);font-size:15px}
 </main>
 <script src="greep.js"></script>
 <script src="toon.js"></script>
+<script src="wakker.js"></script><script>Wakker.blad(()=>false)</script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id),q=new URLSearchParams(location.search),nummer=q.get('n');if(nummer)$('terug').href='./?n='+encodeURIComponent(nummer);
