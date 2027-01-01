@@ -5,6 +5,8 @@ const Akkoord=(()=>{
 const GREEP={Em:['022000','-MR---'],E:['022100','-MRI--'],Am:['x02210','--MRI-'],A:['x02220','--IMR-'],Dm:['xx0231','---MRI'],D:['xx0232','---IRM'],G:['320003','MI---R'],C:['x32010','-RM-I-'],
  Bm:['x24432','-IRPMI'],'D/F#':['200232','M--IRP'],'C/D':['xx0010','----I-'],
  'E5':['022xxx','-MR---'],'F#5':['244xxx','IRP---'],'A5':['x022xx','--MR--'],'B5':['x244xx','-IRP--'],'C#5':['x466xx','-IRP--'],'D5':['xx023x','---IR-'],
+ // powerchords vanaf de dikke E-snaar: één vorm die over de hals schuift (I Sat by the Ocean). \u200b = onzichtbaar teken, want A5 en B5 bestaan al op een andere plek
+ 'G#5':['466xxx','IRP---'],'A#5':['688xxx','IRP---'],'B5\u200b':['799xxx','IRP---'],'A5\u200b':['577xxx','IRP---'],
  // kleine grepen op de D-, G- en B-snaar (Heart in a Cage): van de ene naar de andere gaat maar één of twee vingers
  Cm:[['x','x','10','8','8','x'],'--RII-'],Ab:[['x','x','10','8','9','x'],'--RIM-'],Eb:['xx888x','--III-'],Fm:[['x','x','10','10','9','x'],'--MRI-'],Gm:['xx533x','--RII-'],'Cm/A':['xx754x','--RMI-'],F:['xx3211','--RMII']}; // powerchords: de andere snaren niet raken
 // aanslagen in achtsten van een maat van vier: [achtste, omhoog]

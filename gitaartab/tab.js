@@ -56,11 +56,13 @@ function teken(){const s=spoor(),akk=s.akk,M=D.maat,per=new Map(),vier=x=>Math.r
  groepen=[...per].sort((p,q)=>p[0]-q[0]).map(([b,l])=>({b,m:l.filter(a=>!(a[8]&1)).map(a=>a[2]),l,vast:l.every(a=>a[9]&&a[9].join()==stem.join())?l.map(a=>({s:a[6],f:a[8]&1?0:a[7],x:a[8]&1})).sort((p,q)=>p.s-q.s):null})).filter(g=>g.vast||g.m.length);greep=Greep.bereken(groepen,stem,LIGGEN.includes(nummers[$('kNummer').value].naam)&&stem.length==6?.06:undefined);
  // vaste vingers uit het pakket voor een riedel van losse noten, zodat elke herhaling gelijk is
  if(gp&&gp.vingers&&stem.length==6)for(const w of gp.vingers)groepen.forEach((g,i)=>{const m=Math.floor(g.b/D.maat+1e-6)+1,n=greep[i].n;if(m<w.van||m>w.tot||n.length!=1)return;const v=w.v[n[0].s+'.'+n[0].f];if(v)greep[i]={...greep[i],n:[{...n[0],v}]}});
- strook=schuiven()&&!druk;const smal=matchMedia('(max-width:760px)').matches,ns=stem.length,rij=strook?smal?26:31:ns==6?18:19,hn=strook?smal?11:13:8,Y=q=>(ns-1-q)*rij+(strook?rij>>1:9),maten=Array.from({length:aantal},()=>({h:'',sl:[]}));let mist=0,ak='',slag=null; // slag = vorige aanslag; bij triolen (swing) om en om
+ strook=schuiven()&&!druk;const smal=matchMedia('(max-width:760px)').matches,ns=stem.length,rij=strook?smal?26:31:ns==6?18:19,hn=strook?smal?11:13:8,Y=q=>(ns-1-q)*rij+(strook?rij>>1:9),maten=Array.from({length:aantal},()=>({h:'',sl:[]}));let mist=0,ak='',akB=-9,slag=null; // slag = vorige aanslag; bij triolen (swing) om en om
  const zestien=new Set(groepen.filter(g=>Math.abs(g.b*4-Math.round(g.b*4))<.02&&Math.round(g.b*4)%2).map(g=>Math.floor(g.b/M+1e-6))),hoe=ns==6?$('kAanslag').value:'geen';
  blok=/blok/.test(weergave)&&ns==6&&!akk;blokLijst=[];const bl=blok?blokken():[],mpx=strook?telBreed()*M:$('maten').clientWidth/(!druk&&smal?2:4);
  groepen.forEach((g,i)=>{const r=greep[i];let aan=0;mist+=r.mist;const volg=groepen[i+1]?groepen[i+1].b:1e9,nr=Math.floor(g.b/M+1e-6);if(!maten[nr])return;
-  const naam=g.m.length>1&&!blok?Greep.akkoord(g.m):'';if(naam&&(naam!=ak||Math.abs(g.b-nr*M)<.01&&!maten[nr].ak)){maten[nr].h+=`<span class="ak" style="left:${(g.b/M-nr)*100}%">${naam}</span>`;maten[nr].ak=1;maten[nr].vol=g.b/M-nr>.7}if(naam)ak=naam;
+  let naam=g.m.length>1&&!blok?noemAkk(g.m):'';if(naam==ak+'5')naam=ak; // zelfde greep, alleen de dikke snaren
+  if(naam&&naam+'5'==ak&&g.b-akB<1.1&&nr==Math.floor(akB/M+1e-6)&&maten[nr].h.includes(`>${ak}</span>`)){const q=maten[nr].h.lastIndexOf(`>${ak}</span>`);maten[nr].h=maten[nr].h.slice(0,q)+`>${naam}</span>`+maten[nr].h.slice(q+ak.length+8);ak=naam}
+  if(naam&&(naam!=ak||Math.abs(g.b-nr*M)<.01&&!maten[nr].ak)){maten[nr].h+=`<span class="ak" style="left:${(g.b/M-nr)*100}%">${naam}</span>`;maten[nr].ak=1;maten[nr].vol=g.b/M-nr>.7;akB=g.b}if(naam)ak=naam;
   if(bl[i]){const k=bl[i],e=Math.min(g.b+Math.max(.2,...g.l.map(a=>a[5])),Math.max(g.b+.2,volg)),S=k.S||r.n.map(n=>n.s),y=Y(Math.max(...S))-hn,hg=Y(Math.min(...S))+hn+1-y,eind=Math.min(e,(nr+1)*M),vorig=bl[i-1]&&bl[i-1].naam==k.naam&&groepen[i-1].b>=nr*M;
    if(!vorig&&k.naam){let j=i,los=false;const eindVan=q=>Math.min(groepen[q].b+Math.max(.2,...groepen[q].l.map(a=>a[5])),(nr+1)*M,groepen[q+1]?groepen[q+1].b:1e9);while(bl[j+1]&&bl[j+1].naam==k.naam&&groepen[j+1].b<(nr+1)*M){if(groepen[j+1].b-eindVan(j)>.15)los=true;j++}
     // naam over het hele rijtje; zit er stilte tussen de aanslagen (ska), dan in elk blokje
@@ -73,7 +75,7 @@ function teken(){const s=spoor(),akk=s.akk,M=D.maat,per=new Map(),vier=x=>Math.r
    aan||=1;maten[nr].sl.push(Math.round((g.b-nr*M)*48)+':'+n.s+':'+cijfer+(vl&2?'m':''))}
   if(aan&&hoe!='geen'){const op=hoe=='omenom'&&(gp&&gp.swing?g.b%M>.01&&slag&&g.b-slag.b<.4?!slag.op:g.b%1>.5:Math.round(g.b*(zestien.has(nr)?4:2))%2);slag={b:g.b,op};maten[nr].aan=(maten[nr].aan||'')+`<i class="${op?'op':'neer'}" style="left:${(g.b/M-nr)*100}%">${op?'↑':'↓'}</i>`}});
  for(const m of maten)if(m.na)m.h+=m.na; // namen als laatste: het tekenvel van Schuif tekent op volgorde
- if(akk){const eerst=new Set();for(const[q,[b,n]]of gp.akkoorden.entries()){const nr=Math.floor(b/M+1e-6),kort=gp.akkoorden[q+1]&&gp.akkoorden[q+1][0]-b<.9?' kort':'',laat=b%M>M-.6;if(maten[nr]){maten[nr].h+=`<b class="ga${laat?' kort':kort}" data-ga="${b}" style="${laat?'right:2px;padding:0':`left:${(b/M-nr)*100}%`}">${n}</b>`;if(b==nr*M)eerst.add(nr)}}
+ if(akk){const eerst=new Set();for(const[q,[b,n]]of gp.akkoorden.entries()){const nr=Math.floor(b/M+1e-6),kort=gp.akkoorden[q+1]&&gp.akkoorden[q+1][0]-b<.9?' kort':'',laat=b%M>M-.6,na=gp.akkoorden[q+1],voor=!laat&&na&&na[0]-b<.6&&na[0]%M>M-.6;if(maten[nr]){maten[nr].h+=`<b class="ga${laat?' kort':kort}" data-ga="${b}" style="${laat?'right:2px;padding:0':voor?'right:46px;padding:0':`left:${(b/M-nr)*100}%`}">${n}</b>`;if(b==nr*M)eerst.add(nr)}}
   let l='';maten.forEach((m,i)=>{for(const[b,n]of gp.akkoorden)if(b<=i*M+.01)l=n;if(l&&!eerst.has(i))m.h=`<b class="ga nog" style="left:0">${l}</b>`+m.h});
   if(hoe!='geen')for(const q of s.slagen){const nr=Math.floor(q.b/M+1e-6);if(maten[nr])maten[nr].aan=(maten[nr].aan||'')+`<i class="${q.op?'op':'neer'}" style="left:${(q.b/M-nr)*100}%">${q.op?'↑':'↓'}</i>`}}
  const zang=gp&&gp.tekst;if(zang)zang.forEach((r,i)=>r[2].forEach(([b,w],j)=>{const q=maten[Math.floor(b/M+1e-6)];if(q)q.t=(q.t||'')+`<span${!j&&b%M>=2?' class="op"':''} data-w="${i}.${j}">${esc(w)}</span> `}));
@@ -102,8 +104,10 @@ function lusKleur(){const a=+$('sVan').value,b=+$('sTot').value,aan=$('sLus').ch
 // ---------- weergave Blokken: een greep is één gekleurd blok met de naam erin, losse noten blijven cijfers (zoals Marcels eigen tabblad van Black Summer) ----------
 // per groep {naam, eerst} of niets (losse noten); '' = gedempte slag. Een kleinere aanslag uit een greep van dezelfde maat hoort bij die greep.
 let blok=false,blokLijst=[];
+// staan de akkoorden van het nummer met kruisen (G#), noem ze dan overal zo en niet Ab
+function noemAkk(m){const n=Greep.akkoord(m);return gp&&gp.akkoorden&&gp.akkoorden.some(a=>/^[GDA]#/.test(a[1]))?n.replace(/^Ab/,'G#').replace(/^Eb/,'D#').replace(/^Bb/,'A#'):n}
 function blokken(){const M=D.maat,gedempt=(i,q)=>{const g=groepen[i];return!!g.vast&&!g.vast.every(v=>v.x)&&g.vast.some(v=>v.s==q&&v.x)},vorm=greep.map((r,i)=>new Map(r.n.filter(n=>!gedempt(i,n.s)).map(n=>[n.s,n]))),maatVan=groepen.map(g=>Math.floor(g.b/M+1e-6)),std=Object.values(GIT)[0],dof=groepen.map(g=>!!g.vast&&g.vast.every(v=>v.x));
- const noem=v=>Greep.akkoord([...v.values()].map(n=>std[n.s]+n.f)),past=(a,b)=>[...a].every(([s,n])=>b.has(s)&&b.get(s).f==n.f);let laatst='',alleen=0;
+ const noem=v=>noemAkk([...v.values()].map(n=>std[n.s]+n.f)),past=(a,b)=>[...a].every(([s,n])=>b.has(s)&&b.get(s).f==n.f);let laatst='',alleen=0;
  return groepen.map((g,i)=>{const v=vorm[i];if(dof[i])return v.size>1?{naam:''}:null;
   if(v.size<2){const b=j=>vorm[j]&&vorm[j].size>1&&!dof[j]&&Math.abs(groepen[j].b-g.b)<=M;if(!b(i-1)&&!b(i+1)&&!b(i+2)&&!b(i-2)&&laatst!='los'&&!groepen.some((q,j)=>b(j))){laatst='los';blokLijst.push([g.b,'losse noten',null])}return null}
   let best=v;for(let j=i;j>=0&&maatVan[j]==maatVan[i];j--)if(!dof[j]&&vorm[j].size>best.size&&past(v,vorm[j])&&noem(vorm[j]))best=vorm[j];for(let j=i+1;j<groepen.length&&maatVan[j]==maatVan[i];j++)if(!dof[j]&&vorm[j].size>best.size&&past(v,vorm[j])&&noem(vorm[j]))best=vorm[j];
