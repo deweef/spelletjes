@@ -9,7 +9,7 @@ const blad=s=>s.blad||s.noten; // blad = noten uit een Guitar Pro-bestand: [,, m
 const spoor=()=>partij=='mijn'?mijnSpoor:D.sporen[partij],spoorNaam=k=>D.sporen[k].naam||'Spoor '+(k+1);
 
 // ---------- nummers: wat je in Break the Wall geladen hebt, plus wat je hier laadt ----------
-function maakLijst(){nummers=Nummers.midi();$('kNummer').innerHTML=nummers.map((n,i)=>`<option value="${i}">${esc(n.naam)}</option>`).join('')}
+function maakLijst(){nummers=Nummers.midi();$('kNummer').innerHTML=Nummers.perStemming(nummers).map(([kop,snaren,l])=>`<optgroup label="${esc(kop)}">${l.map(n=>`<option value="${nummers.indexOf(n)}">${esc(n.naam)}</option>`).join('')}</optgroup>`).join('')}
 async function open(i){stop();const n=nummers[i];$('kNummer').value=i;let u;try{u=n.url?new Uint8Array(await(await fetch(n.url)).arrayBuffer()):Nummers.b64in(n.data);gp=n.gp||null;if(gp&&gp.stukken&&gp.stukken.length&&gp.stukken[0][0]==2)gp={...gp,opmaat:1,stukken:[[1,gp.stukken[0][1]],...gp.stukken.slice(1)]};if(gp)u=Nummers.b64in(gp.data);D=MidiStijl.lees(u)}catch(e){melding('Dit nummer kan ik niet openen.');return}
  try{localStorage.setItem('gitaartab_laatst',n.naam)}catch(e){}
  $('titel').textContent=n.naam;$('kSpotify').hidden=!!n.url;$('kSpotify').href=Nummers.spotify(n.naam);$('kSpotify').target=$('kSpotify').href.startsWith('https')?'spotify':'';document.title=n.naam+' · gitaartab';

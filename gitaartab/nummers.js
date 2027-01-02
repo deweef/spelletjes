@@ -7,6 +7,11 @@ const VOORBEELD={naam:'Slopen! (voorbeeld)',url:'../midi/slopen-eigen-nummer.mid
 const midi=()=>{const g=new Set();return[...lees('gitaartab_nummers',[]),...lees('breakthewall_eigen',[]).filter(e=>e&&e.data)].filter(e=>!g.has(e.naam)&&g.add(e.naam)).concat(VOORBEELD)};
 const bladen=()=>lees('muziek_bladen',[]); // kant-en-klare tabpagina's uit een pakket: {naam, html}
 const cd=n=>lees('gitaartab_cd',{})[n],zetCd=(n,v)=>{const a=lees('gitaartab_cd',{});a[n]=v;zet('gitaartab_cd',a)};
+// hoe moet de gitaar staan voor dit nummer: {kop, snaren, rang} (rang = volgorde in de lijsten: gewoon, capo, lager gestemd); null als het niet in het nummer staat
+function stemming(n){const g=n&&n.gp,G=g?g.sporen.filter(s=>s.stem.length==6):[];if(!G.length)return null;const mp=(mijn(n.naam)||g.mijn||[])[0],s=G.find(s=>mp&&s.naam==mp.p)||G[0],d=s.stem.map((x,i)=>x-[40,45,50,55,59,64][i]),N=d[0]==-1?['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B']:['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'],snaren=s.stem.map((x,i)=>i==5?N[x%12].toLowerCase():N[x%12]).join(' '),al=k=>d.every(x=>x==k);
+ const kop=al(0)?'Gewone stemming':al(-1)?'Halve toon lager':al(-2)?'Hele toon lager':d[0]==-2&&d.slice(1).every(x=>!x)?'Drop D':'Andere stemming',c=g.capo||0;return{kop:kop+(c?`, capo op vakje ${c}`:''),snaren,rang:(al(0)?0:100-d.reduce((a,x)=>a+x,0))+c}}
+// lijst in groepjes per stemming: [[kop, snaren, nummers], ..]; zonder stemming achteraan
+function perStemming(l){const m=new Map();for(const n of l){const t=stemming(n)||{kop:'Overige nummers',snaren:'',rang:999},k=t.kop+t.snaren;if(!m.has(k))m.set(k,{...t,l:[]});m.get(k).l.push(n)}return[...m.values()].sort((a,b)=>a.rang-b.rang).map(g=>[g.kop,g.snaren,g.l])}
 // mijn partij: [{van: maat, p: naam van het spoor}], per nummer
 const mijn=n=>lees('gitaartab_mijn',{})[n]||null,zetMijn=(n,v)=>{const a=lees('gitaartab_mijn',{});if(v)a[n]=v;else delete a[n];zet('gitaartab_mijn',a)};
 // het echte nummer (mp3 of m4a) blijft op dit apparaat, in IndexedDB; de maattijden {begin: seconde van maat 1, tempo} staan in localStorage
@@ -51,4 +56,4 @@ async function haal(k){const t=await haalTekst(k);let r;try{r=await laad({name:'
  const nu=[...r.namen,...r.bladen];for(const n of lees('muziek_gehaald',[]))if(!nu.includes(n)){weg(n);weg(n,1)} // uit de privémap gehaald: hier ook weg
  zet('muziek_gehaald',nu);return r}
 function weg(naam,blad){if(!blad)for(const v of['','|zonder','|gitaar']){zetGeluid(naam+v).catch(()=>{});zetBron(naam+v)}const k=blad?'muziek_bladen':'gitaartab_nummers';zet(k,lees(k,[]).filter(q=>q.naam!=naam))}
-return{midi,bladen,laad,weg,haal,haalTekst,sleutel,zetSleutel,spotify,bron,haalGeluid,geluid,zetGeluid,maattijd,zetMaattijd,mijn,zetMijn,gehaald:n=>!!sleutel()&&lees('muziek_gehaald',[]).includes(n),b64in,cd,zetCd,vanHier:n=>lees('gitaartab_nummers',[]).some(q=>q.naam==n)}})();
+return{midi,bladen,stemming,perStemming,laad,weg,haal,haalTekst,sleutel,zetSleutel,spotify,bron,haalGeluid,geluid,zetGeluid,maattijd,zetMaattijd,mijn,zetMijn,gehaald:n=>!!sleutel()&&lees('muziek_gehaald',[]).includes(n),b64in,cd,zetCd,vanHier:n=>lees('gitaartab_nummers',[]).some(q=>q.naam==n)}})();

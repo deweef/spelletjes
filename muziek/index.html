@@ -17,6 +17,7 @@ body{margin:0;background:var(--grond);color:var(--inkt);font:17px/1.45 system-ui
 main{max-width:860px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom))}
 h1{margin:0 0 4px;font-size:clamp(38px,8vw,60px);line-height:1;font-weight:900;letter-spacing:-1px}
 main>p{margin:0 0 20px;color:var(--dof)}
+h2{margin:26px 0 10px;font-size:19px;line-height:1.25;font-weight:800}h2:first-child{margin-top:0}h2 span{margin-left:8px;color:var(--dof);font-size:15px;font-weight:400;white-space:nowrap}
 .rij{display:flex;background:var(--papier);border:1px solid var(--lijn2);border-radius:10px;margin-bottom:12px;overflow:hidden}
 .rij a{flex:1;min-width:0;padding:16px 18px 18px;color:inherit;text-decoration:none;background:repeating-linear-gradient(transparent 0 10px,rgba(205,187,146,.45) 10px 11px)}
 .rij a:active{background-color:#fbe9d2}
@@ -55,8 +56,8 @@ small{display:block;margin-top:18px;color:var(--dof);font-size:14px}
 <script>
 'use strict';
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),klok=s=>{s=Math.round(s);return(s/60|0)+':'+String(s%60).padStart(2,'0')};
-function toon(){const l=[...Nummers.midi().map(n=>{let uit='Tab met meespelen';if(n.data)try{const d=MidiStijl.lees(Nummers.b64in(n.gp?n.gp.data:n.data));uit=`${d.sporen.length} partijen, ${klok(d.duur)} minuten`}catch(e){}return{naam:n.naam,uit,url:'../gitaartab/?n='+encodeURIComponent(n.naam),weg:Nummers.vanHier(n.naam)&&!Nummers.gehaald(n.naam),eind:!n.data}}),...Nummers.bladen().map(b=>({naam:b.naam,uit:'Je eigen tabblad, nog in de maak',url:'blad.html?n='+encodeURIComponent(b.naam),weg:!Nummers.gehaald(b.naam),blad:1}))].sort((a,b)=>!!a.eind-!!b.eind||a.naam.localeCompare(b.naam,'nl'));
- $('lijst').innerHTML=l.map((n,i)=>`<div class="rij"><a href="${esc(n.url)}"><b>${esc(n.naam)}</b><span>${esc(n.uit)}</span></a>${n.weg?`<button data-i="${i}" aria-label="${esc(n.naam)} verwijderen">Verwijder</button>`:''}</div>`).join('');
+function toon(){const l=[...Nummers.midi().map(n=>{let uit='Tab met meespelen';if(n.data)try{const d=MidiStijl.lees(Nummers.b64in(n.gp?n.gp.data:n.data));uit=`${d.sporen.length} partijen, ${klok(d.duur)} minuten`}catch(e){}return{naam:n.naam,gp:n.gp,uit,url:'../gitaartab/?n='+encodeURIComponent(n.naam),weg:Nummers.vanHier(n.naam)&&!Nummers.gehaald(n.naam),eind:!n.data}}),...Nummers.bladen().map(b=>({naam:b.naam,gp:(Nummers.midi().find(n=>n.naam==b.naam)||{}).gp,uit:'Je eigen tabblad, nog in de maak',url:'blad.html?n='+encodeURIComponent(b.naam),weg:!Nummers.gehaald(b.naam),blad:1}))].sort((a,b)=>!!a.eind-!!b.eind||a.naam.localeCompare(b.naam,'nl'));
+ $('lijst').innerHTML=Nummers.perStemming(l).map(([kop,snaren,g])=>`<h2>${esc(kop)}${snaren?` <span>${esc(snaren)}</span>`:''}</h2>`+g.map(n=>[n,l.indexOf(n)]).map(([n,i])=>`<div class="rij"><a href="${esc(n.url)}"><b>${esc(n.naam)}</b><span>${esc(n.uit)}</span></a>${n.weg?`<button data-i="${i}" aria-label="${esc(n.naam)} verwijderen">Verwijder</button>`:''}</div>`).join('')).join('');
  $('lijst').querySelectorAll('button').forEach(k=>k.onclick=()=>{const n=l[k.dataset.i];if(confirm(n.naam+' van dit apparaat verwijderen?')){Nummers.weg(n.naam,n.blad);toon()}})}
 $('bestand').onchange=async()=>{const f=$('bestand').files[0];$('bestand').value='';if(!f)return;try{const r=await Nummers.laad(f),n=[...r.namen,...r.bladen];$('melding').textContent=(n.length==1?'Staat klaar: ':'Staan klaar: ')+n.join(', ')}catch(e){$('melding').textContent=String(e)}toon()};
 // ophalen uit de privémap: met een nieuwe sleutel, en daarna stil bij elk openen
