@@ -106,3 +106,10 @@ Knop in `muziek/`, naast het stemapparaat. Zelfde pagina en speelscherm als de n
 - **Jammen**: lege tab met een akkoordenschema (`schema`): mineur i-VI-III-VII, majeur I-V-vi-IV, blues 12 maten. Eén toonladder past bij het hele schema.
 - "Akkoorden uit": akkoorden van een eigen nummer, een tik zet het arpeggio klaar (`Oefen.akkoord`).
 - Herhaal staat aan; leren, Blokken en 'met de opname' zijn hier verborgen (`body.oefen`).
+
+## Oefenmix (levels)
+Eén doorlopende opname per level: stukjes uit Marcels eigen mp3's (beatmatched, eerst 85%, dan gewoon tempo) met drums, bas en gitaar ertussen waarin een nieuw akkoord of een wisseling wordt voorgedaan. Vooraf gemengd, dus in de app een gewoon nummer met `gp.maten`, akkoorden en tekst.
+- Maken: in deweef/Muziek `mix/maak_mix.py <level>` (lijst `LEVEL`), `mix/band.js` voor de tussenstukken, `mix/controle.py <level>` meet volume, akkoorden en de tel; daarna `maak_pakket.py`. Alles blijft privé; op de openbare site staat alleen de speler.
+- Nummers die een halve toon lager of met capo staan, worden in de mix verschoven naar gewone stemming (`toon` in `BRON`).
+- App: `gp.level` en `gp.over` (regel in het menu), groep Oefenmix bovenaan, na afloop het venster `#mixKlaar` (speler tikt zelf aan of het gehaald is, `localStorage muziek_level`).
+- Plan: 3 eerste riff, 4 barré (F, Bm), 5 tokkelen, 6 snellere riffs, 7 loopjes, 8 makkelijke solo, 9 echte solo langzaam, 10 Hendrix. Marcel zoekt: Knockin' on Heaven's Door, Smoke on the Water, Hey Joe, Stairway to Heaven, Child in Time, Do I Wanna Know? (studio-mp3 en Guitar Pro).

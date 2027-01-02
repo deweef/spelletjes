@@ -13,7 +13,7 @@ let oef=new URLSearchParams(location.search).has('oef')&&Oefen.lees(); // toonla
 function maakLijst(){nummers=oef?[{naam:Oefen.naam(oef),oef}]:Nummers.midi();$('kNummer').innerHTML=Nummers.perStemming(nummers).map(([kop,snaren,l])=>`<optgroup label="${esc(kop)}">${l.map(n=>`<option value="${nummers.indexOf(n)}">${esc(n.naam)}</option>`).join('')}</optgroup>`).join('')}
 async function open(i){stop();const n=nummers[i];$('kNummer').value=i;let u;try{if(n.oef){gp=null;D=Oefen.maak(n.oef)}else{u=n.url?new Uint8Array(await(await fetch(n.url)).arrayBuffer()):Nummers.b64in(n.data);gp=n.gp||null;if(gp&&gp.stukken&&gp.stukken.length&&gp.stukken[0][0]==2)gp={...gp,opmaat:1,stukken:[[1,gp.stukken[0][1]],...gp.stukken.slice(1)]};if(gp)u=Nummers.b64in(gp.data);D=MidiStijl.lees(u)}}catch(e){melding('Dit nummer kan ik niet openen.');return}
  if(!n.oef)try{localStorage.setItem('gitaartab_laatst',n.naam)}catch(e){}
- $('titel').textContent=n.naam;$('kSpotify').hidden=!!n.url||!!n.oef;$('kSpotify').href=Nummers.spotify(n.naam);$('kSpotify').target=$('kSpotify').href.startsWith('https')?'spotify':'';document.title=n.naam+' · gitaartab';
+ $('titel').textContent=n.naam;$('kSpotify').hidden=!!n.url||!!n.oef||!!(gp&&gp.level);$('sWat').querySelectorAll('[value=echt]').forEach(e=>e.textContent=gp&&gp.level?'de dj-mix':'het echte nummer (mp3)');$('kSpotify').href=Nummers.spotify(n.naam);$('kSpotify').target=$('kSpotify').href.startsWith('https')?'spotify':'';document.title=n.naam+' · gitaartab';
  // tel -> seconde, uit alle noten samen (werkt ook als het tempo wisselt)
  const m=new Map();for(const s of D.sporen)for(const a of s.noten)m.set(a[4],a[0]);tijden=[...m].sort((a,b)=>a[0]-b[0]);
  {const nul=seconde(0);for(const s of D.sporen)for(const a of s.noten)a[0]-=nul;for(const q of tijden)q[1]-=nul} // seconde 0 = maat 1, ook als het nummer met rust begint
@@ -194,7 +194,7 @@ const zetRuimte=d=>{let i=RUIMTE.findIndex(r=>r>=ruimte-.01);i=Math.max(0,Math.m
 function begin(){return hervat!=null?Math.min(hervat,aantal-1):Math.max(1,Math.min(aantal,Math.round(+$('sVan').value)||1))-1}
 const maatNu=()=>speelt&&speelt.maat>=0?speelt.maat:begin();
 function pauze(){const m=maatNu();stop();hervat=m;lijnBij(m);$('cdTik').textContent=`Tik op de eerste tel van maat ${m+1}`}
-function klaar(){stop();hervat=null;naarVan();lijnBij(begin())} // het nummer of het stuk is uit
+function klaar(){const eind=speelt&&speelt.uit&&!leer&&gp&&gp.level;stop();hervat=null;naarVan();lijnBij(begin());if(eind)mixKlaar()} // het nummer of het stuk is uit
 function spring(m,zelf){m=Math.max(0,Math.min(aantal-1,m));if(leer){if(m<leer.van-1&&m>=leer.van-3)m=leer.van-1;if(m<leer.van-1||m>=leer.tot)leerUit()}if(m>=(+$('sTot').value||aantal)){$('sTot').value=aantal;lusKleur()}hervat=m;const s=speelt;
  if(s&&s.cd)cdStart(m);else if(s&&s.echt){echtNaar(m);s.maat=-1;hervat=null}else if(s)speel();else{stop();if(!zelf)naarVan();lijnBij(m)}}
 const stukVan=m=>{const l=gp&&gp.stukken||[];let n='';for(const[b,t]of l)if(b<=m+1)n=t;return n};
@@ -398,6 +398,11 @@ window.addEventListener('beforeprint',()=>{druk=true;teken()});window.addEventLi
 let breed=matchMedia('(max-width:760px)');breed.onchange=()=>D&&teken();
 $('kBestand').onchange=async()=>{const f=$('kBestand').files[0];$('kBestand').value='';if(!f)return;if(/^audio\/(?!mid|x-mid)/.test(f.type)||/\.(mp3|m4a|wav|aac|flac)$/i.test(f.name)){kiesEcht(f);return}let r;try{r=await Nummers.laad(f)}catch(e){melding(String(e));return}
  maakLijst();if(r.namen.length)open(nummers.findIndex(n=>n.naam==r.namen[0]));if(r.bladen.length)melding(r.bladen.join(', ')+' vind je in het muziekmenu.')};
+// ---------- oefenmix: na het laatste akkoord zelf aantikken of het level gehaald is ----------
+const mixNa=()=>nummers.findIndex(n=>n.gp&&n.gp.level==gp.level+1);
+function mixKlaar(){const na=mixNa();$('mixKop').textContent=`Level ${gp.level} uit. Hoe ging het?`;$('mixGoed').textContent=na<0?'Gehaald!':`Gehaald, door naar level ${gp.level+1}`;$('mixUit').textContent='';$('mixKnoppen').hidden=false;$('mixKlaar').showModal()}
+$('mixWeer').onclick=()=>{$('mixKlaar').close();speel()};$('mixDicht').onclick=()=>$('mixKlaar').close();
+$('mixGoed').onclick=()=>{Nummers.zetLevel(gp.level);const na=mixNa();if(na<0){$('mixUit').textContent=`Lekker gespeeld! Level ${gp.level+1} is nog in de maak.`;$('mixKnoppen').hidden=true;return}$('mixKlaar').close();open(na).then(naarTab)};
 // ---------- toonladders en arpeggio's (?oef): eigen keuzes op het voorscherm, verder hetzelfde speelscherm ----------
 function oefToon(){const q=oef,S=Oefen.SOORT,jam=q.v=='jam';const op=(l,w)=>l.map(([k,t])=>`<option value="${k}"${k==w?' selected':''}>${t}</option>`).join('');
  $('oSoort').innerHTML=`<optgroup label="Toonladder">${op(Object.entries(S).filter(([,x])=>x.arp==null).map(([k,x])=>[k,x.naam[0].toUpperCase()+x.naam.slice(1)]),q.s)}</optgroup><optgroup label="Arpeggio (losse tonen van een akkoord)">${op(Object.entries(S).filter(([,x])=>x.arp!=null).map(([k,x])=>[k,x.naam[0].toUpperCase()+x.naam.slice(1)+' ('+Oefen.grond(k,q.r)+x.arp+')']),q.s)}</optgroup>`;
