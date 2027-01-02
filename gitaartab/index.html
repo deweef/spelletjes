@@ -70,7 +70,7 @@ select,input[type=number]{display:block;width:100%;font:inherit;font-size:16px;c
 @media(max-width:760px){.speler #nu{flex-wrap:wrap;gap:4px 14px}#nuTekst{flex:1 1 100%}.rg{font-size:18px}.ga{font-size:23px}.tk{font-size:13px}#stand{margin-left:0}#stand button{padding:13px 12px;font-size:15px}.echtloopt #eTijd .knop{font-size:13px;padding:8px}.echtloopt #echt{gap:6px}}
 #wat{display:flex;flex-wrap:wrap;gap:12px 20px;margin:0 0 18px}#wat #stand{margin:0}#weerg{display:inline-flex;border:2px solid var(--inkt);border-radius:10px;overflow:hidden}#weerg button{font:700 16px/1 system-ui,sans-serif;border:0;background:var(--papier);color:var(--inkt);padding:13px 18px;min-height:44px;cursor:pointer}#weerg [aria-pressed=true]{background:var(--inkt);color:#fff}
 #meer[hidden],#eVersieL[hidden],#wRuimte[hidden],.voor .speler,body:not(.voor) #start,body:not(.voor) .voorblok{display:none!important}.voor .blad{visibility:hidden;height:0;padding-top:0;padding-bottom:0;border-width:0;overflow:hidden}
-#hoor{display:contents}#extra{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}#mPaneel{margin-bottom:16px}
+#hoor{display:contents}#oef[hidden],#oUit[hidden],#oef label[hidden],.oefen #stand,.oefen #wBlok,.oefen #wBeide,.oefen #keus>label,.oefen #kBestand,.oefen #extra>:not(#kPrint),.oefen #leerRij,.jam #hoor,.oefen:not(.voor) .stukkop{display:none!important}#oef{margin-bottom:16px}#oUit{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:14px 0}#oUit label{display:flex;align-items:center;gap:8px;color:var(--dof);font-size:15px}#oUit select{width:auto;max-width:230px}#oAkk{display:flex;flex-wrap:wrap;gap:8px}#oAkk button{font:700 15px/1 system-ui,sans-serif;color:var(--inkt);background:var(--papier);border:1.5px solid var(--lijn2);border-radius:8px;min-height:44px;min-width:48px;padding:0 12px;cursor:pointer}#oefHals{margin:14px 0;max-width:720px}#oefHals p{margin:6px 0}#oefHals svg{display:block;font-family:system-ui,sans-serif}#extra{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}#mPaneel{margin-bottom:16px}
 #start{position:fixed;left:0;right:0;bottom:0;z-index:8;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--inkt);text-align:center}#start .knop{width:100%;max-width:460px;min-height:56px;font-size:20px;background:var(--vuur)}.voor .vel{padding-bottom:130px}
 body:not(.voor) h1{font-size:22px;line-height:40px;margin-bottom:6px;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#meer{margin-top:10px;padding-top:10px;border-top:1px solid #57493a}#meer #hoor{display:flex;flex-wrap:wrap;gap:8px 14px}#eStand.stil,.echtloopt #lMaat{display:none}
 #wRuimte button{width:44px;height:44px;border:0;border-radius:10px;background:#dccfae;color:var(--inkt);font:700 22px/1 system-ui,sans-serif;cursor:pointer}#wRuimte button:disabled{opacity:.4}
@@ -108,6 +108,8 @@ body:not(.voor) h1{font-size:22px;line-height:40px;margin-bottom:6px;letter-spac
   <p class="sub voorblok" id="sub"></p>
   <div id="wat" class="voorblok"><div id="stand" role="group" aria-label="Wat speel je" hidden><button id="stAkk">Akkoorden</button><button id="stMak" hidden>Makkelijk</button><button id="stTab">Echte partij</button></div>
   <div id="weerg" role="group" aria-label="Weergave"><button id="wBlad">Klassiek</button><button id="wStrook">Schuif</button><button id="wBlok">Blokken</button><button id="wBeide">Schuif + blokken</button></div></div>
+  <div id="oef" class="voorblok" hidden><div class="keus"><label>Wat<select id="oSoort"></select></label><label>Grondtoon<select id="oGrond"></select></label><label>Plek op de hals<select id="oPlek"></select></label><label>Hoe<select id="oVolg"></select></label><label>Ritme<select id="oRitme"><option value="1">1 noot per tel</option><option value="2">2 noten per tel</option></select></label></div>
+  <div id="oUit"><label>Akkoorden uit <select id="oNummer"></select></label><span id="oAkk"></span></div><div id="oefHals"></div></div>
   <div class="keus voorblok" id="keus">
     <label>Nummer<select id="kNummer"></select></label>
     <label class="alleentab">Partij<select id="kPartij"></select></label>
@@ -162,6 +164,7 @@ body:not(.voor) h1{font-size:22px;line-height:40px;margin-bottom:6px;letter-spac
 <script src="greep.js"></script>
 <script src="akkoorden.js"></script>
 <script src="wakker.js"></script>
+<script src="oefenen.js"></script>
 <script src="tab.js"></script>
 </body>
 </html>

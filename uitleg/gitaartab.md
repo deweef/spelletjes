@@ -98,3 +98,11 @@
 Open: greep zelf verbeteren (tik op een noot, andere snaar), akkoorden en tekst voor de andere nummers, stand Makkelijk.
 Plan: Black Summer vergelijken met een gedownloade versie (onze versie intact laten).
 Mp3 → MIDI geprobeerd (29 dec, stuk van 80 s met een bekende MIDI ernaast): Demucs 6s (gewichten via huggingface.co) splitst 80 s in 24 s, daarna basic-pitch (onnx). Per achtste maat, octaaf niet meegeteld: gitaar en bas ± de helft goed, zang ± 60%. Te weinig voor een tab; hooguit als kladversie.
+
+## Toonladders en arpeggio's (`gitaartab/?oef`)
+Knop in `muziek/`, naast het stemapparaat. Zelfde pagina en speelscherm als de nummers, maar het "nummer" wordt gemaakt door `gitaartab/oefenen.js` (`Oefen`).
+- Keuzes (`localStorage gitaartab_oef`): `s` soort (`SOORT`: 5 toonladders, 5 arpeggio's), `r` grondtoon (0 = C), `p` plek (`laag`, `E`, `A`), `v` volgorde (`op`, `drie`, `omhoog`, `jam`), `n` noten per tel.
+- De schuifbare vormen staan in `SOORT` met vakje en vinger ten opzichte van de grondtoon; laag op de hals rekent hij uit (vinger = vakje). De vingers gaan via het `blad`-veld op plek 10.
+- **Jammen**: lege tab met een akkoordenschema (`schema`): mineur i-VI-III-VII, majeur I-V-vi-IV, blues 12 maten. Eén toonladder past bij het hele schema.
+- "Akkoorden uit": akkoorden van een eigen nummer, een tik zet het arpeggio klaar (`Oefen.akkoord`).
+- Herhaal staat aan; leren, Blokken en 'met de opname' zijn hier verborgen (`body.oefen`).
